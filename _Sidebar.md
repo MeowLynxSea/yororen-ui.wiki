@@ -62,11 +62,16 @@
 ### Inputs
 
 - [Checkbox](Component-Checkbox)
+- [ComboBox](Component-ComboBox)
+- [FilePathInput](Component-FilePathInput)
+- [KeybindingInput](Component-KeybindingInput)
+- [NumberInput](Component-NumberInput)
 - [PasswordInput](Component-PasswordInput)
 - [Radio](Component-Radio)
 - [RadioGroup](Component-RadioGroup)
 - [SearchInput](Component-SearchInput)
 - [Select](Component-Select)
+- [Slider](Component-Slider)
 - [Switch](Component-Switch)
 - [TextArea](Component-TextArea)
 - [TextEditState](Component-TextEditState)
