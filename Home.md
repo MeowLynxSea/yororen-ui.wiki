@@ -7,20 +7,19 @@ available Components and Widgets.
 
 ## Getting started
 
-- [Quick start](guides/Quick-Start.md)
-- [Recommended practices](guides/Recommended-Practices.md)
-- [Composing UI (common patterns)](guides/Composing-UI.md)
+- [Quick start](Guide-Quick-Start)
+- [Recommended practices](Guide-Recommended-Practices)
+- [Composing UI (common patterns)](Guide-Composing-UI)
 
 ## Design
 
-- [Design logic](design/Design-Logic.md)
-- [Virtualization (VirtualList / VirtualRow)](design/Virtualization.md)
-- [Keyed state (key / id)](design/Keyed-State.md)
-- [Layout rules (ListItem and sizing)](design/Layout-Rules.md)
+- [Design logic](Design-Logic)
+- [Virtualization (VirtualList / VirtualRow)](Design-Virtualization)
+- [Keyed state (key / id)](Design-Keyed-State)
+- [Layout rules (ListItem and sizing)](Design-Layout-Rules)
 
 ## Reference
 
-- [Components](reference/Components.md)
-- [Widgets](reference/Widgets.md)
-- [Changelog / release notes](reference/Changelog.md)
-
+- [Components](Components)
+- [Widgets](Widgets)
+- [Changelog / release notes](Changelog)
