@@ -58,7 +58,7 @@ fn render_form(window: &mut Window, cx: &mut gpui::App) -> impl gpui::IntoElemen
     };
 
     // 3) Derive what message to show.
-    let username_error = (username_len == 0).then_some("用户名不能为空");
+    let username_error = (username_len == 0).then_some("Username cannot be empty");
 
     // Java validation (demo logic): accept paths that end with `/java` or `\\java.exe`.
     let java_validation = if let Some(path) = java_path.read(cx).as_ref() {
@@ -79,8 +79,8 @@ fn render_form(window: &mut Window, cx: &mut gpui::App) -> impl gpui::IntoElemen
     };
 
     let java_error_message = match (java_path.read(cx).as_ref(), java_validation) {
-        (None, ValidationState::Error) => Some("请选择 Java 可执行文件（通常是 bin/java）"),
-        (Some(path), ValidationState::Error) => Some("无效的 Java 路径：请选择 bin/java"),
+        (None, ValidationState::Error) => Some("Choose a Java executable (usually bin/java)"),
+        (Some(_path), ValidationState::Error) => Some("Invalid Java path: choose bin/java"),
         _ => None,
     };
 
@@ -95,7 +95,7 @@ fn render_form(window: &mut Window, cx: &mut gpui::App) -> impl gpui::IntoElemen
                         .flex()
                         .items_center()
                         .gap_2()
-                        .child(label("显示说明").muted(true))
+                        .child(label("Show help").muted(true))
                         .child(
                             switch()
                                 .key(ElementId::from((ElementId::from("demo:form"), "help")))
@@ -113,7 +113,7 @@ fn render_form(window: &mut Window, cx: &mut gpui::App) -> impl gpui::IntoElemen
                         .flex()
                         .items_center()
                         .gap_2()
-                        .child(label("显示错误").muted(true))
+                        .child(label("Show errors").muted(true))
                         .child(
                             switch()
                                 .key(ElementId::from((ElementId::from("demo:form"), "error")))
@@ -129,11 +129,11 @@ fn render_form(window: &mut Window, cx: &mut gpui::App) -> impl gpui::IntoElemen
         )
         .child({
             let mut row = form_row(
-                "用户名",
+                "Username",
                 div().w(px(320.)).child(
                     text_input()
                         .key(ElementId::from((ElementId::from("demo:form"), "username")))
-                        .placeholder("请输入用户名…")
+                        .placeholder("Enter a username…")
                         .on_change({
                             let username = username.clone();
                             move |value, _window, cx| {
@@ -152,7 +152,7 @@ fn render_form(window: &mut Window, cx: &mut gpui::App) -> impl gpui::IntoElemen
             }
 
             if *show_help.read(cx) {
-                row = row.help(help_text("至少 3 个字符。"));
+                row = row.help(help_text("At least 3 characters."));
             }
 
             row
@@ -172,7 +172,7 @@ fn render_form(window: &mut Window, cx: &mut gpui::App) -> impl gpui::IntoElemen
                 input = input.status(status);
             }
 
-            let mut row = form_row("Java 路径", div().w(px(520.)).child(input))
+            let mut row = form_row("Java path", div().w(px(520.)).child(input))
                 .validation(java_validation);
 
             if *show_error.read(cx) {
@@ -182,7 +182,7 @@ fn render_form(window: &mut Window, cx: &mut gpui::App) -> impl gpui::IntoElemen
             }
 
             if *show_help.read(cx) {
-                row = row.help(help_text("请选择 Java 可执行文件（通常是 bin/java）。"));
+                row = row.help(help_text("Choose a Java executable (usually bin/java)."));
             }
 
             row

@@ -2,7 +2,7 @@
 
 A file/folder path selector.
 
-This control is read-only: users choose a path via the “选择…” button.
+This control is read-only: users choose a path via the "Choose..." button.
 
 ## Example
 
@@ -18,4 +18,3 @@ let view = file_path_input()
         // path: PathBuf
     });
 ```
-

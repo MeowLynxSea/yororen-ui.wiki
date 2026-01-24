@@ -19,7 +19,7 @@ Derive keys from your data model (id/uuid/path), not from call sites.
 
 For long scrollable content, use `VirtualList` + `VirtualRow`.
 
-Avoid rendering a single “giant item” that contains a huge subtree if you can split it into
+Avoid rendering a single "giant item" that contains a huge subtree if you can split it into
 rows — virtualization clips what’s offscreen, but it can’t make a single visible item cheap.
 
 ## Example

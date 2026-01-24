@@ -6,29 +6,31 @@ This component only renders the dialog panel (title/content/actions). It does **
 overlay placement, focus trapping, or keyboard dismissal. Those behaviors live at the application
 layer.
 
-## 适用场景
+## When to use
 
-- 你在 app/widget 层已经有 overlay（遮罩/层管理）能力，需要一个**统一样式的对话框面板**。
-- 需要标准化的 slots：标题 / 内容 / 底部按钮区。
+- You already have an overlay (mask/layer management) at the app/widget layer, and you need a
+  **consistent-styled dialog panel**.
+- You want standardized slots: title / content / action row.
 
-不适合：
+Not a good fit:
 
-- 你希望组件自己负责打开/关闭、遮罩、焦点锁定、Esc 关闭。
-  这些行为属于“交互生命周期管理”，建议放在 widget 层（例如未来的 `ModalLayer`）。
+- You want the component to manage open/close, overlay, focus trapping, and Esc-to-dismiss.
+  Those are part of interaction lifecycle management and should live at the widget layer
+  (for example, a future `ModalLayer`).
 
 ## API
 
-- `modal()`：构造器
-- `title(...)`：标题（可选）
-- `content(...)`：主体内容
-- `actions(...)`：底部按钮区（可选）
-- `width(px(...))`：宽度（默认 `520px`）
-- `bg(...) / border(...)`：覆盖 theme 色
+- `modal()`: constructor
+- `title(...)`: optional title
+- `content(...)`: main content
+- `actions(...)`: optional action row
+- `width(px(...))`: width (default: `520px`)
+- `bg(...) / border(...)`: override theme colors
 
-配套 helpers：
+Related helpers:
 
-- `modal_actions_row([...])`：右对齐按钮行
-- `modal_primary_action("...")`：主按钮样式（可用于 confirm）
+- `modal_actions_row([...])`: right-aligned button row
+- `modal_primary_action("...")`: primary button style (useful for confirm actions)
 
 ## Example
 
@@ -47,7 +49,7 @@ let view = modal()
     ]));
 ```
 
-## Example: 自定义宽度 + 更复杂内容
+## Example: Custom width + richer content
 
 ```rust
 use gpui::px;
@@ -58,7 +60,7 @@ let view = modal()
     .width(px(640.))
     .title("Advanced settings")
     .content(
-        label("这里可以放任意布局：表单、列表、说明文本等。")
+        label("Put any layout here: forms, lists, explanatory text, etc.")
     )
     .actions(modal_actions_row([
         button().variant(ActionVariantKind::Neutral).child("Close").into_any_element(),

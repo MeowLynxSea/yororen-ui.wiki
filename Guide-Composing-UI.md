@@ -56,7 +56,7 @@ Notes:
 - `VirtualRow(key)` must use a stable key derived from your model.
 - Keep spacing/dividers in the row shell (`gap_below` / `divider`).
 
-## 2) “Toolbar + content” layout
+## 2) "Toolbar + content" layout
 
 ```rust
 use gpui::{div, px};
@@ -83,4 +83,3 @@ let view = div()
         div().flex_grow().p_3().child("..."),
     );
 ```
-

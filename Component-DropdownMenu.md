@@ -4,36 +4,36 @@ A menu widget built on top of `Popover`.
 
 Use this for simple action menus (`MenuItem` + `Separator`).
 
-## 适用场景
+## When to use
 
-- “更多操作”菜单（Open / Rename / Delete）
-- 轻量的 command/action list
+- "More actions" menus (Open / Rename / Delete)
+- Lightweight command/action lists
 
-不适合：
+Not a good fit:
 
-- 需要复杂键盘导航/搜索的菜单（这类通常需要更强的 widget/ManagedView）
-- 大量选项（用 `ComboBox`）
+- Menus that need complex keyboard navigation/search (typically requires a stronger widget/ManagedView)
+- Large option sets (use `ComboBox`)
 
 ## API
 
-- `dropdown_menu()`：构造器
-- `id(...) / key(...)`：稳定 identity
-- `label(...)`：触发器按钮文字
-- `items([...])`：
+- `dropdown_menu()`: constructor
+- `id(...) / key(...)`: stable identity
+- `label(...)`: trigger button label
+- `items([...])`:
   - `DropdownItem::Item(DropdownMenuItem)`
   - `DropdownItem::Separator`
-- `DropdownMenuItem::new(id, label)`：
-  - `id: String`：你的业务 id
+- `DropdownMenuItem::new(id, label)`:
+  - `id: String`: your domain/business id
   - `label: SharedString`
-  - `.disabled(true)`：禁用
-- `on_select(|id, ev, window, cx| ...)`：点击某项触发（会先自动关闭菜单）
+  - `.disabled(true)`: disable the item
+- `on_select(|id, ev, window, cx| ...)`: fired when an item is clicked (menu closes first)
 
-## 交互与行为说明
+## Interaction and behavior
 
-- DropdownMenu 内部会自己维护“打开/关闭”状态。
-- 点击触发器会 toggle。
-- 点击菜单外部会关闭。
-- 点击菜单项会先关闭，再触发 `on_select`。
+- DropdownMenu maintains its own open/closed state.
+- Clicking the trigger toggles it.
+- Clicking outside closes it.
+- Clicking a menu item closes first, then calls `on_select`.
 
 ## Example
 
@@ -58,7 +58,7 @@ let view = dropdown_menu()
     });
 ```
 
-## Example: 指定宽度 / 对齐方式
+## Example: Width and placement
 
 ```rust
 use gpui::{ElementId, px};

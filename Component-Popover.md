@@ -1,43 +1,47 @@
 # Popover
 
-Popover 是一个**点击触发**的浮层容器，用来承载菜单/小面板，并且**锚定在触发器（trigger）下方**。
+Popover is a click-triggered floating container for menus or small panels, anchored under the
+trigger element.
 
-它的实现模型是：
+Implementation model:
 
-- `Popover` 本体是一个 `.relative()` 容器。
-- 菜单/面板是一个 `.absolute()` 子元素，通过 `gpui::deferred(...)` 以较高优先级绘制在上层。
+- The `Popover` itself is a `.relative()` container.
+- The menu/panel is an `.absolute()` child, drawn on top with higher priority via
+  `gpui::deferred(...)`.
 
-## 适用场景
+## When to use
 
-- 头像菜单、更多操作菜单
-- 轻量设置面板（如“排序 / 视图 / 过滤”）
-- 承载 `DropdownMenu`（DropdownMenu 是基于 Popover 的封装）
+- Avatar menus, "more actions" menus
+- Lightweight settings panels (for example: sort / view / filter)
+- Hosting `DropdownMenu` (`DropdownMenu` is built on top of `Popover`)
 
-不适合：
+Not a good fit:
 
-- 需要全屏遮罩、焦点锁定、Esc 关闭等“对话框行为”的场景（这通常属于 app/widget 层）。
+- Cases that require full-screen overlay, focus trapping, Esc-to-dismiss, and other "dialog"
+  behaviors (these typically belong in the app/widget layer).
 
 ## API
 
-- `popover()`：构造器（默认会用 caller location 生成 id）
-- `id(...) / key(...)`：稳定 identity（建议在可重复渲染/列表中使用 `key(...)`）
-- `open(bool)`：由调用方控制是否展开
-- `placement(PopoverPlacement)`：
-  - `BottomStart`：触发器左下对齐
-  - `BottomEnd`：触发器右下对齐
-- `width(px(...))`：固定宽度（未设置时由内容自然决定）
-- `bg(...) / border(...)`：覆盖默认 theme 色
-- `trigger(...)`：触发器元素（按钮/图标/任意元素）
-- `content(...)`：浮层内容
-- `on_close(|window, cx| ...)`：点击浮层外部自动触发（用于把 `open` 置为 `false`）
+- `popover()`: constructor (by default uses caller location to generate an id)
+- `id(...) / key(...)`: stable identity (use `key(...)` in lists/repeated rendering)
+- `open(bool)`: controlled by the caller
+- `placement(PopoverPlacement)`:
+  - `BottomStart`: align to trigger's bottom-left
+  - `BottomEnd`: align to trigger's bottom-right
+- `width(px(...))`: fixed width (otherwise sizes to content)
+- `bg(...) / border(...)`: override default theme colors
+- `trigger(...)`: trigger element (button/icon/any element)
+- `content(...)`: popover content
+- `on_close(|window, cx| ...)`: triggered when clicking outside (typically used to set `open = false`)
 
-## 交互与行为说明
+## Interaction and behavior
 
-- Popover 不“自带打开逻辑”：点击触发器如何切换 `open` 完全由调用方决定。
-- 点击浮层外部会触发 `on_close`（如果你没有提供 `on_close`，Popover 不会自动关闭）。
-- Popover 的关闭逻辑通常需要 `window.refresh()`（因为 `use_keyed_state` 更新后需要刷新帧）。
+- Popover does not implement open/toggle logic: how clicking the trigger changes `open` is entirely
+  up to the caller.
+- Clicking outside triggers `on_close` (if you don't provide `on_close`, Popover will not auto-close).
+- Closing typically requires `window.refresh()` (because `use_keyed_state` updates need a frame refresh).
 
-## Example: 基础用法
+## Example: Basic usage
 
 ```rust
 use gpui::{ElementId, px};
@@ -71,7 +75,7 @@ let view = popover()
     .content(label("Popover content"));
 ```
 
-## Example: 右对齐菜单
+## Example: Right-aligned menu
 
 ```rust
 use yororen_ui::component::{button, popover, PopoverPlacement};
@@ -79,6 +83,6 @@ use yororen_ui::component::{button, popover, PopoverPlacement};
 let view = popover()
     .open(true)
     .placement(PopoverPlacement::BottomEnd)
-    .trigger(button().child("⋯"))
+    .trigger(button().child("..."))
     .content("Right aligned popover");
 ```
