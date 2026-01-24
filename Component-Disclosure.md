@@ -18,6 +18,10 @@ let expanded = disclosure().expanded(true);
 - Tree rows (expand/collapse)
 - Collapsible sections
 
+## Recipes
+
+- `Guide-Recipes-ListTreeRow`
+
 ## API
 
 - `disclosure()`: constructor

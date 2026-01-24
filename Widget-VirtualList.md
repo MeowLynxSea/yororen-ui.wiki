@@ -16,6 +16,10 @@ If you’re building a list of “rows”, the recommended pattern is:
 - Long scrolling lists (settings pages, search results, file trees)
 - Any UI where you want smooth scrolling and you can structure content as rows
 
+## Recipes
+
+- `Guide-Recipes-VirtualList-Search`
+
 Not a good fit:
 
 - A single giant scroll view that is one huge item (virtualization can’t help if one item is huge)

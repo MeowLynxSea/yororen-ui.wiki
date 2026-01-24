@@ -14,6 +14,10 @@ Not a good fit:
 
 - A full form framework (schema-driven validation, submission lifecycle, etc.)
 
+## Recipes
+
+- `Guide-Recipes-Settings-Form`
+
 ## Building blocks
 
 - `form()`: vertical container that spaces rows.

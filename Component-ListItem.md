@@ -24,6 +24,10 @@ let row = list_item()
 - Search results
 - File trees (often combined with `Disclosure`)
 
+## Recipes
+
+- `Guide-Recipes-ListTreeRow`
+
 ## API
 
 - `list_item()`: constructor

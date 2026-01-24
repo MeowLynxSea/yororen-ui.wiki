@@ -9,6 +9,13 @@
 - [Recommended practices](Guide-Recommended-Practices)
 - [Composing UI](Guide-Composing-UI)
 
+## Recipes
+
+- [Settings form](Guide-Recipes-Settings-Form)
+- [Search + results list](Guide-Recipes-VirtualList-Search)
+- [Context menu](Guide-Recipes-ContextMenu)
+- [Tree row](Guide-Recipes-ListTreeRow)
+
 ## Design
 
 - [Design logic](Design-Logic)
@@ -36,7 +43,6 @@
 - [Divider](Component-Divider)
 - [Heading](Component-Heading)
 - [Icon](Component-Icon)
-- [IconButton](Component-IconButton)
 - [Image](Component-Image)
 - [Label](Component-Label)
 - [Spacer](Component-Spacer)
@@ -55,6 +61,7 @@
 
 - [Button](Component-Button)
 - [ButtonGroup](Component-ButtonGroup)
+- [IconButton](Component-IconButton)
 - [ShortcutHint](Component-ShortcutHint)
 - [SplitButton](Component-SplitButton)
 - [ToggleButton](Component-ToggleButton)

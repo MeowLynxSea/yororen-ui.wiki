@@ -15,6 +15,10 @@ Implementation model:
 - Lightweight settings panels (for example: sort / view / filter)
 - Hosting `DropdownMenu` (`DropdownMenu` is built on top of `Popover`)
 
+## Recipes
+
+- `Guide-Recipes-ContextMenu`
+
 Not a good fit:
 
 - Cases that require full-screen overlay, focus trapping, Esc-to-dismiss, and other "dialog"

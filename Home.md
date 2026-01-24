@@ -11,6 +11,15 @@ available Components and Widgets.
 - [Recommended practices](Guide-Recommended-Practices)
 - [Composing UI (common patterns)](Guide-Composing-UI)
 
+## Recipes
+
+Practical end-to-end examples you can copy and adapt:
+
+- [Settings form (Form + inputs + validation)](Guide-Recipes-Settings-Form)
+- [Search + results list (SearchInput + VirtualList)](Guide-Recipes-VirtualList-Search)
+- [Context menu on a list row (ContextMenuTrigger + Popover)](Guide-Recipes-ContextMenu)
+- [Tree row (VirtualRow + ListItem + Disclosure)](Guide-Recipes-ListTreeRow)
+
 ## Design
 
 - [Design logic](Design-Logic)

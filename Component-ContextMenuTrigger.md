@@ -20,6 +20,10 @@ let view = context_menu_trigger().on_open(|_ev, _window, _cx| {
 - Add a context menu trigger to rows/cards
 - Implement file-tree or list item menus
 
+## Recipes
+
+- `Guide-Recipes-ContextMenu`
+
 ## API
 
 - `context_menu_trigger()`: constructor

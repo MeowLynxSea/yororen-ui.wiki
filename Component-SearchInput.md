@@ -30,6 +30,10 @@ let view = search_input()
 - Search bars
 - Filtering inputs where the clear button improves UX
 
+## Recipes
+
+- `Guide-Recipes-VirtualList-Search`
+
 ## API
 
 - `search_input()`: constructor

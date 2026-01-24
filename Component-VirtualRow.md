@@ -24,6 +24,10 @@ let row = virtual_row(("item", 42))
 - Any row rendered inside `VirtualList`
 - Any UI where rows can be recycled/reordered and you need stable identities
 
+## Recipes
+
+- `Guide-Recipes-ListTreeRow`
+
 ## API
 
 - `virtual_row(key)` / `VirtualRow::key(key)`: provide stable per-row key (required)
