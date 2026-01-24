@@ -36,6 +36,7 @@ Each component has a dedicated page with example code.
 
 ## Inputs
 
+- [Form](Component-Form)
 - [TextInput](Component-TextInput)
 - [PasswordInput](Component-PasswordInput)
 - [TextArea](Component-TextArea)
