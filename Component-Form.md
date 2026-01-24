@@ -5,6 +5,15 @@ Form primitives for building labeled settings/forms.
 This is a **component-level** primitive set (visual building blocks), not a full "form" framework.
 Validation rules and data storage live in your view/state.
 
+## When to use
+
+- Settings screens and preference panes
+- Any UI that needs consistent label/control alignment and validation messaging
+
+Not a good fit:
+
+- A full form framework (schema-driven validation, submission lifecycle, etc.)
+
 ## Building blocks
 
 - `form()`: vertical container that spaces rows.
@@ -12,6 +21,24 @@ Validation rules and data storage live in your view/state.
 - `help_text("...")`: secondary guidance text.
 - `inline_error("...")`: inline error message.
 - `validation_state_icon(...)`: small status marker.
+
+## API
+
+The Form module is a set of small helpers rather than one big type:
+
+- `form()`: vertical container that spaces rows.
+- `form_row(label, control)`: build a labeled row.
+  - `.validation(ValidationState)`: attach validation state.
+  - `.help(help_text("..."))`: attach help text.
+  - `.error(inline_error("..."))`: attach inline error text.
+- `help_text("...")`: secondary guidance text.
+- `inline_error("...")`: inline error message.
+- `validation_state_icon(ValidationState)`: small status marker.
+
+## Defaults
+
+- `form()` spaces rows vertically.
+- `form_row(...)` aligns label and control with consistent spacing.
 
 ## Example
 

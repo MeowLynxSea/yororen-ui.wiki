@@ -32,6 +32,11 @@ Related helpers:
 - `modal_actions_row([...])`: right-aligned button row
 - `modal_primary_action("...")`: primary button style (useful for confirm actions)
 
+## Defaults
+
+- Width: `520px`
+- Background: theme-driven (`theme.surface.raised` by default)
+
 ## Example
 
 ```rust

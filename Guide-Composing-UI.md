@@ -9,7 +9,7 @@ Use this pattern for settings screens, search results, file trees, etc.
 ```rust
 use gpui::{div, px, AnyElement, ListAlignment};
 use yororen_ui::{
-    component::{label, list_item, virtual_row, LabelTone},
+    component::{label, list_item, virtual_row},
     widget::{virtual_list, virtual_list_state, VirtualListController},
 };
 
@@ -43,7 +43,7 @@ impl MyView {
             virtual_row(("row", ix))
                 .gap_below(px(6.))
                 .child(
-                    list_item().content(label(text).tone(LabelTone::Strong))
+                    list_item().content(label(text).strong(true))
                 )
                 .into_any_element()
         })
@@ -60,7 +60,7 @@ Notes:
 
 ```rust
 use gpui::{div, px};
-use yororen_ui::component::{button, heading};
+use yororen_ui::component::{button, heading, HeadingLevel};
 
 let view = div()
     .flex()
@@ -75,7 +75,7 @@ let view = div()
             .flex()
             .items_center()
             .justify_between()
-            .child(heading("Settings").h2())
+            .child(heading("Settings").level(HeadingLevel::H2))
             .child(button().child("Save")),
     )
     .child(

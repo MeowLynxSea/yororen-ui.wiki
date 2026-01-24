@@ -34,6 +34,13 @@ Not a good fit:
 - `content(...)`: popover content
 - `on_close(|window, cx| ...)`: triggered when clicking outside (typically used to set `open = false`)
 
+## Defaults
+
+- `open(false)`
+- Placement: `BottomStart`
+- Background: `theme.surface.raised`
+- Border: `theme.border.default`
+
 ## Interaction and behavior
 
 - Popover does not implement open/toggle logic: how clicking the trigger changes `open` is entirely

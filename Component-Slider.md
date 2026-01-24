@@ -23,3 +23,33 @@ let view = slider()
     });
 ```
 
+## When to use
+
+- Volume/opacity/percentage controls
+- Continuous values where quick adjustment is more important than exact typing
+
+## API
+
+- `slider()`: constructor
+- `id(...) / key(...)`: stable identity
+- `range(min, max)`
+- `step(f32)`: optional snapping step
+- `value(f32)`: initial/controlled value
+- `disabled(bool)`
+- `on_change(|value, window, cx| ...)`
+- Styling: `height/bg/fill/border/focus_border`
+
+## Notes
+
+- When `on_change` is omitted, Slider owns internal value state.
+
+## Defaults
+
+- Range: `0.0..=1.0`
+- Height: `36px`
+- Track height: `6px` (internal)
+
+## Tips
+
+- Provide a stable `key(...)` in repeated rows to avoid state bleed.
+- Use `step(...)` when you want snapping (e.g. whole-number percentages).

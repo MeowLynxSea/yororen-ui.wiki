@@ -2,6 +2,9 @@
 
 A password input field.
 
+This component provides a secure text input experience (masking characters) and standard editing
+behavior.
+
 ## Example
 
 ```rust
@@ -15,3 +18,25 @@ let view = password_input()
         // ...
     });
 ```
+
+## When to use
+
+- Password fields and secret inputs
+
+## API
+
+- `password_input()`: constructor
+- `id(...) / key(...)`: stable identity
+- `placeholder("...")`
+- `disabled(bool)`
+- `on_change(|value, window, cx| ...)`: fired on content change
+- Styling: `bg/border/focus_border/text_color/height`
+
+## Defaults
+
+- Height: `36px`
+- Placeholder: empty string
+
+## Notes
+
+- Requires one-time registration via `yororen_ui::component::init(cx)`.

@@ -2,6 +2,17 @@
 
 Single-line text input.
 
+TextInput owns cursor/selection state and is optimized for “uncontrolled” usage.
+
+## When to use
+
+- Forms and settings where users type short values (names, ids, paths)
+- Search bars (or use the higher-level `SearchInput`)
+
+Not a good fit:
+
+- Multi-line input (use `TextArea`)
+
 ## Example
 
 ```rust
@@ -65,3 +76,23 @@ Use `.content(...)` only for explicit one-off sync points, such as:
 - loading a saved profile into the input
 
 When you need frequent updates, prefer the uncontrolled pattern above.
+
+## API
+
+- `text_input()`: constructor
+- `id(...) / key(...)`: stable identity
+- `placeholder("...")`
+- `disabled(bool)`
+- `content(SharedString)`: set content (controlled sync; see notes)
+- `on_change(|value, window, cx| ...)`
+- `on_submit(|value, window, cx| ...)`
+- Styling: `bg/border/focus_border/text_color/height`
+
+## Defaults
+
+- Height: `36px`
+- Placeholder: empty string
+
+## Notes
+
+- Requires one-time registration via `yororen_ui::component::init(cx)`.

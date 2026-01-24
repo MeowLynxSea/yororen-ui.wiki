@@ -2,6 +2,9 @@
 
 A multi-line text input.
 
+TextArea owns full text editing state (cursor/selection/marked text) and supports keyboard
+navigation.
+
 ## Example
 
 ```rust
@@ -17,3 +20,39 @@ let view = text_area()
         // ...
     });
 ```
+
+## When to use
+
+- Multi-line notes/comments
+- Text editors for small documents
+
+## API
+
+- `text_area()`: constructor
+- `id(...) / key(...)`: stable identity
+- `placeholder("...")`
+- `disabled(bool)`
+- `wrap(WrapMode)`:
+  - `None` (default)
+  - `Soft`
+- `enter_behavior(EnterBehavior)`:
+  - `Newline` (default)
+  - `Submit`
+  - `Disabled`
+- `on_change(|value, window, cx| ...)`
+- Styling: `bg/border/focus_border/text_color/height`
+
+## Notes
+
+- Requires one-time registration via `yororen_ui::component::init(cx)`.
+
+## Defaults
+
+- Height: `120px`
+- Wrap mode: `WrapMode::None`
+- Enter behavior: `EnterBehavior::Newline`
+
+## Tips
+
+- Use `WrapMode::Soft` for note-taking fields.
+- Use `EnterBehavior::Submit` for chat/command inputs where Enter should submit.

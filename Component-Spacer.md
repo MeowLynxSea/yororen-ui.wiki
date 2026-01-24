@@ -2,6 +2,8 @@
 
 A flexible spacer that grows to fill remaining space.
 
+This is equivalent to a `div().flex_grow()` convenience.
+
 ## Example
 
 ```rust
@@ -15,3 +17,20 @@ let view = div()
     .child(spacer())
     .child(button().child("Right"));
 ```
+
+## When to use
+
+- Toolbars: push items to the right
+- “Left / center / right” layouts
+
+## API
+
+- `spacer()`: constructor
+
+## Defaults
+
+- Sets `flex_grow()`
+
+## Notes
+
+- Use inside `flex()` containers; it sets `flex_grow()`.

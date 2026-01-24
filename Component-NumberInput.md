@@ -21,3 +21,38 @@ let view = number_input()
     });
 ```
 
+## When to use
+
+- Numeric settings where step buttons are convenient
+- Values with min/max bounds
+
+Not a good fit:
+
+- Free-form numeric typing with partial input (this component intentionally sanitizes input)
+
+## API
+
+- `number_input()`: constructor
+- `id(...) / key(...)`: stable identity
+- `value(f64)`: initial/controlled value
+- `min(f64)` / `max(f64)`: bounds
+- `step(f64)`: step amount (0 becomes 1)
+- `placeholder("...")`
+- `disabled(bool)`
+- `on_change(|value, window, cx| ...)`: fired when value changes
+- Styling: `bg/border/focus_border/text_color/height`
+
+## Interaction and behavior
+
+- The input is kept controlled: it always reflects the current numeric value.
+- Typing sanitizes to digits + at most one `.`; other characters are ignored.
+- The `-`/`+` buttons apply `step` and clamp to `min/max`.
+
+## Defaults
+
+- Step: `1.0` (if you set `step(0.0)`, it is treated as `1.0`)
+- Placeholder: `"0"`
+
+## Tips
+
+- Prefer `NumberInput` when you want bounded values; prefer `TextInput` when you need permissive typing.

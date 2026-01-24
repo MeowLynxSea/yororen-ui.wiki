@@ -29,6 +29,12 @@ This is just the visual element (one toast). List/queue placement belongs in a w
 - When you set `width` or `max_width`, the internal text area switches to a flexible layout so
   ellipsis/wrapping works correctly.
 
+## Defaults
+
+- `kind(ToastKind::Neutral)`
+- `icon(true)`
+- `wrap(false)` (single-line + ellipsis)
+
 ## Example
 
 ```rust

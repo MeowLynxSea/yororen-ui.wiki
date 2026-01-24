@@ -28,6 +28,11 @@ Not a good fit:
   - `.disabled(true)`: disable the item
 - `on_select(|id, ev, window, cx| ...)`: fired when an item is clicked (menu closes first)
 
+## Defaults
+
+- Menu open state is internal.
+- Placement: `BottomStart` (via underlying `Popover`)
+
 ## Interaction and behavior
 
 - DropdownMenu maintains its own open/closed state.
