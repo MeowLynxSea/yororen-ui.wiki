@@ -64,6 +64,7 @@
 - [Checkbox](Component-Checkbox)
 - [ComboBox](Component-ComboBox)
 - [FilePathInput](Component-FilePathInput)
+- [Form](Component-Form)
 - [KeybindingInput](Component-KeybindingInput)
 - [NumberInput](Component-NumberInput)
 - [PasswordInput](Component-PasswordInput)
