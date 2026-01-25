@@ -15,6 +15,7 @@
 - [Search + results list](Guide-Recipes-VirtualList-Search)
 - [Context menu](Guide-Recipes-ContextMenu)
 - [Tree row](Guide-Recipes-ListTreeRow)
+- [Empty state](Guide-Recipes-EmptyState)
 
 ## Design
 
@@ -97,3 +98,11 @@
 - [DropdownMenu](Component-DropdownMenu)
 - [Modal](Component-Modal)
 - [Toast](Component-Toast)
+
+### Progress / Status
+
+- [Spinner](Component-Spinner)
+- [ProgressBar](Component-ProgressBar)
+- [ProgressCircle](Component-ProgressCircle)
+- [Skeleton](Component-Skeleton)
+- [EmptyState](Component-EmptyState)
