@@ -30,6 +30,7 @@ let strong = label("Strong").strong(true);
 - `mono(bool)`: use monospace font
 - `ellipsis(bool)`: single-line truncation
 - `lines(usize)`: clamp to max lines
+- `preview_lines(usize)`: clamp a multi-paragraph preview to max lines and append `⋯`
 
 ## Defaults
 
@@ -41,6 +42,7 @@ let strong = label("Strong").strong(true);
 
 - Use `ellipsis(true)` for single-line rows in `VirtualList`.
 - Use `lines(n)` for multi-line secondary text that still needs clamping.
+- Use `preview_lines(n)` for previews of long / multi-paragraph content that opens in a modal.
 
 ## Example: Ellipsis and line clamping
 
@@ -49,6 +51,10 @@ use yororen_ui::component::label;
 
 let single_line = label("A very long title").ellipsis(true);
 let two_lines = label("A longer description that can wrap").lines(2);
+
+let preview = label("Paragraph 1\n\nParagraph 2")
+    .whitespace_normal()
+    .preview_lines(3);
 ```
 
 ## Notes
