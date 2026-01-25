@@ -41,6 +41,7 @@
 
 - [Avatar](Component-Avatar)
 - [Badge](Component-Badge)
+- [Card](Component-Card)
 - [Divider](Component-Divider)
 - [Heading](Component-Heading)
 - [Icon](Component-Icon)

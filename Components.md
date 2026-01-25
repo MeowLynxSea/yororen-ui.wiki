@@ -45,6 +45,7 @@ See: `Guide-Quick-Start`.
 - [Image](Component-Image)
 - [Avatar](Component-Avatar)
 - [Badge](Component-Badge)
+- [Card](Component-Card)
 - [Tag](Component-Tag)
 - [Divider](Component-Divider)
 - [Spacer](Component-Spacer)
