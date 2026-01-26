@@ -24,6 +24,8 @@ fn init_theme(cx: &mut App) {
 }
 ```
 
+See `Guide-Theming` for custom palettes.
+
 Inside render functions you can access theme colors via `ActiveTheme`.
 
 ## 3) Provide assets (icons)
