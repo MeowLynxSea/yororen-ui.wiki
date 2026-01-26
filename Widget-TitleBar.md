@@ -24,6 +24,8 @@ Not a good fit:
 
 - `titlebar(cx: &mut App) -> Entity<TitleBar>`: construct with default items
 - `titlebar_with_items(cx: &mut App, items) -> Entity<TitleBar>`: construct with custom items
+- `titlebar_with_config(cx: &mut App, config) -> Entity<TitleBar>`: construct with default items + a configurable title/badge
+- `titlebar_with_items_and_config(cx: &mut App, items, config) -> Entity<TitleBar>`: construct with custom items + a configurable title/badge
 
 Advanced building blocks:
 
@@ -43,7 +45,7 @@ Reading state:
 
 ```rust
 use gpui::{App, div};
-use yororen_ui::widget::{TitleBar, titlebar_with_items};
+use yororen_ui::widget::{TitleBar, TitleBarConfig, titlebar_with_items_and_config};
 
 struct Root {
     title_bar: gpui::Entity<TitleBar>,
@@ -53,7 +55,11 @@ struct Root {
 impl Root {
     fn new(cx: &mut App, pages: Vec<gpui::AnyView>) -> Self {
         Self {
-            title_bar: titlebar_with_items(cx, ["Home", "Explore", "Settings"]),
+            title_bar: titlebar_with_items_and_config(
+                cx,
+                ["Home", "Explore", "Settings"],
+                TitleBarConfig::new("My App").badge("Beta"),
+            ),
             pages,
         }
     }
