@@ -45,3 +45,11 @@ let list = virtual_list(state, move |ix, _window, _cx| -> AnyElement {
         .into_any_element()
 });
 ```
+
+
+## 4) Hover refresh when needed
+
+If a hover background doesn't clear immediately after the mouse leaves (until some other widget
+repaints the window), attach an `on_hover` handler that calls `window.refresh()`.
+
+See `Guide-Hover`.
