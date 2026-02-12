@@ -29,6 +29,7 @@ let strong = label("Strong").strong(true);
 - `inherit_color(bool)`: do not set a default color (use parent)
 - `mono(bool)`: use monospace font
 - `ellipsis(bool)`: single-line truncation
+- `wrap()`: enable automatic text wrapping
 - `lines(usize)`: clamp to max lines
 - `preview_lines(usize)`: clamp a multi-paragraph preview to max lines and append `⋯`
 
@@ -43,6 +44,7 @@ let strong = label("Strong").strong(true);
 - Use `ellipsis(true)` for single-line rows in `VirtualList`.
 - Use `lines(n)` for multi-line secondary text that still needs clamping.
 - Use `preview_lines(n)` for previews of long / multi-paragraph content that opens in a modal.
+- Use `wrap()` for descriptions that need to wrap to multiple lines. Requires parent container with `w_full()`.
 
 ## Example: Ellipsis and line clamping
 
@@ -55,6 +57,15 @@ let two_lines = label("A longer description that can wrap").lines(2);
 let preview = label("Paragraph 1\n\nParagraph 2")
     .whitespace_normal()
     .preview_lines(3);
+```
+
+## Example: Automatic text wrapping
+
+```rust
+use yororen_ui::component::label;
+
+let wrapping_description = label("A long description that should wrap to multiple lines when it exceeds the container width")
+    .wrap();
 ```
 
 ## Notes
