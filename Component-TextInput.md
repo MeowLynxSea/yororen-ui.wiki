@@ -80,10 +80,11 @@ When you need frequent updates, prefer the uncontrolled pattern above.
 ## API
 
 - `text_input()`: constructor
-- `id(...) / key(...)`: stable identity
+- `id(...) / key(...)`: stable identity (required for keyed state management)
 - `placeholder("...")`
 - `disabled(bool)`
 - `content(SharedString)`: set content (controlled sync; see notes)
+- `max_length(usize)`: maximum number of characters allowed
 - `on_change(|value, window, cx| ...)`
 - `on_submit(|value, window, cx| ...)`
 - Styling: `bg/border/focus_border/text_color/height`

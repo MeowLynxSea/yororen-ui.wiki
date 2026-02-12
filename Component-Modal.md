@@ -25,6 +25,8 @@ Not a good fit:
 - `content(...)`: main content
 - `actions(...)`: optional action row
 - `width(px(...))`: width (default: `520px`)
+- `closable(bool)`: show close button in header
+- `on_close(|window, cx| ...)`: callback when close button is clicked
 - `bg(...) / border(...)`: override theme colors
 
 Related helpers:
@@ -71,4 +73,18 @@ let view = modal()
         button().variant(ActionVariantKind::Neutral).child("Close").into_any_element(),
         button().variant(ActionVariantKind::Primary).child("Save").into_any_element(),
     ]));
+```
+
+## Example: Closable modal
+
+```rust
+use yororen_ui::component::{label, modal};
+
+let view = modal()
+    .title("Settings")
+    .closable(true)
+    .on_close(|window, cx| {
+        // Handle close - e.g., hide the modal
+    })
+    .content(label("Modal content here"));
 ```

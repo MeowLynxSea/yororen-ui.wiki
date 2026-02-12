@@ -28,8 +28,8 @@ Not a good fit:
 
 ## API
 
-- `button()`: constructor (uses caller location to generate a default id)
-- `id(...)`: stable identity override
+- `button()`: constructor
+- `id(...) / key(...)`: stable identity (optional, only needed for state management)
 - `clickable(bool)`: whether it should respond to clicks (default: `true`)
 - `disabled(bool)`: disable interaction + apply disabled styles
 - `variant(ActionVariantKind)`: theme variant (`Neutral` / `Primary` / `Danger`)
@@ -46,8 +46,7 @@ Not a good fit:
 ## Interaction and behavior
 
 - `disabled(true)` prevents click handlers from running.
-- If you render many buttons at the same call site (lists), provide a stable `id(...)` (or render
-  them under `VirtualRow`, which provides per-row namespacing).
+- If you render many buttons at the same call site (lists) and need state tracking, provide a stable `id(...)` (or render them under `VirtualRow`, which provides per-row namespacing).
 
 ## Example: Variant + disabled
 

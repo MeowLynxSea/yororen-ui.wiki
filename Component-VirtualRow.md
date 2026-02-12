@@ -36,7 +36,7 @@ let row = virtual_row(("item", 42))
 
 ## Notes
 
-- VirtualRow also installs a per-row element namespace so `Location::caller()` ids inside row
+- VirtualRow also installs a per-row element namespace so element IDs inside row
   content do not collide across recycled rows.
 
 ## Defaults
