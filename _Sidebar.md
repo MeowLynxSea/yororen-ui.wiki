@@ -23,6 +23,7 @@
 - [Keyed state](Design-Keyed-State)
 - [Layout rules](Design-Layout-Rules)
 - [Virtualization](Design-Virtualization)
+- [Accessibility](Design-Accessibility)
 
 ## Reference
 
