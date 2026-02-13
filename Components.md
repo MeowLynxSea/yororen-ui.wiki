@@ -88,8 +88,9 @@ See: `Guide-Quick-Start`.
 
 ## List / Data
 
-- [ListItem](Component-ListItem)
 - [Disclosure](Component-Disclosure)
+- [ListItem](Component-ListItem)
+- [Tree](Component-Tree)
 - [VirtualRow](Component-VirtualRow)
 
 ## Overlays
