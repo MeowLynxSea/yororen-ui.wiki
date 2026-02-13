@@ -8,6 +8,7 @@
 - [Quick start](Guide-Quick-Start)
 - [Recommended practices](Guide-Recommended-Practices)
 - [Composing UI](Guide-Composing-UI)
+- [Animation](Guide-Animation)
 
 ## Recipes
 
