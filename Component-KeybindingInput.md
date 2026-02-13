@@ -35,6 +35,7 @@ let view = keybinding_input()
 - `id(...) / key(...)`: stable identity
 - `value(SharedString)`: set current binding (controlled)
 - `placeholder("...")`
+- `localized()`: use i18n placeholders (see [Internationalization](Design-Internationalization))
 - `disabled(bool)`
 - `on_change(|binding, window, cx| ...)`: fired when a chord is committed
 - Styling: `bg/border/focus_border/text_color/height`

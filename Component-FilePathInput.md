@@ -37,6 +37,7 @@ Not a good fit:
 - `id(...) / key(...)`: stable identity
 - `value(PathBuf)`: initial value
 - `placeholder("...")`
+- `localized()`: use i18n placeholder (see [Internationalization](Design-Internationalization))
 - `disabled(bool)`
 - `status(FilePathStatus)`:
   - `Ok` / `Warning` / `Error`

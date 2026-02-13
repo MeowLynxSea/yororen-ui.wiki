@@ -24,6 +24,7 @@
 - [Layout rules](Design-Layout-Rules)
 - [Virtualization](Design-Virtualization)
 - [Accessibility](Design-Accessibility)
+- [Internationalization](Design-Internationalization)
 
 ## Reference
 

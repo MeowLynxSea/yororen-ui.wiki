@@ -38,6 +38,7 @@ Not a good fit:
 - `SelectOption::new(value, label)` + `.disabled(true)`
 - `value(String)`: set selected value (controlled)
 - `placeholder("...")`
+- `localized()`: use i18n placeholder (see [Internationalization](Design-Internationalization))
 - `disabled(bool)`
 - `menu_width(px(...))`: explicit menu width
 - `on_change(|value, ev, window, cx| ...)`

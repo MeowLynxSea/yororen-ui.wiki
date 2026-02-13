@@ -107,6 +107,8 @@ When you provide a custom theme, you must provide a complete `Theme` value for t
   - `elevation_1`
   - `elevation_2`
 
+- `text_direction`: text direction (`Ltr` or `Rtl`). See [Internationalization](Design-Internationalization) for RTL support.
+
 ### `ActionVariant`
 
 Each action variant must provide:

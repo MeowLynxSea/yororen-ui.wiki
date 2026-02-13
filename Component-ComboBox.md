@@ -42,6 +42,7 @@ Not a good fit:
 - `ComboBoxOption::new(value, label)` + `.disabled(true)`
 - `value(String)`: set current selected value (when controlled)
 - `placeholder("...")`
+- `localized()`: use i18n placeholders (see [Internationalization](Design-Internationalization))
 - `disabled(bool)`
 - `max_results(usize)`: cap filtered results (default: `12`)
 - `menu_width(px(...))`: explicit menu width
