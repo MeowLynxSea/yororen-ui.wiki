@@ -11,7 +11,8 @@ This is just the visual element (one toast). List/queue placement belongs in a w
 
 ## API
 
-- `toast("...")`: constructor
+- `toast()`: constructor
+- `.message("...")`: set the toast message
 - `kind(ToastKind)`:
   - `Neutral | Success | Warning | Error | Info`
 - `icon(bool)`: whether to show the leading icon (default: `true`)
@@ -40,7 +41,9 @@ This is just the visual element (one toast). List/queue placement belongs in a w
 ```rust
 use yororen_ui::component::{toast, ToastKind};
 
-let view = toast("Saved").kind(ToastKind::Success);
+let view = toast()
+    .message("Saved")
+    .kind(ToastKind::Success);
 ```
 
 ## Example: Fixed width
@@ -49,7 +52,8 @@ let view = toast("Saved").kind(ToastKind::Success);
 use gpui::px;
 use yororen_ui::component::{toast, ToastKind};
 
-let view = toast("Fixed width")
+let view = toast()
+    .message("Fixed width")
     .kind(ToastKind::Info)
     .width(px(260.));
 ```
@@ -60,7 +64,8 @@ let view = toast("Fixed width")
 use gpui::px;
 use yororen_ui::component::{toast, ToastKind};
 
-let view = toast("A longer message that should wrap")
+let view = toast()
+    .message("A longer message that should wrap")
     .kind(ToastKind::Error)
     .max_width(px(360.))
     .wrap(true);

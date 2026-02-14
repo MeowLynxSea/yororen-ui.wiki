@@ -8,14 +8,14 @@ Select is the lightweight dropdown for small option sets.
 
 ```rust
 use gpui::ElementId;
-use yororen_ui::component::{select, SelectOption};
+use yororen_ui::component::{select, select_option};
 
 let region = select()
     .key(ElementId::from((ElementId::from("settings"), "region")))
     .placeholder("Region")
     .options([
-        SelectOption::new("us", "US"),
-        SelectOption::new("eu", "EU"),
+        select_option().value("us").label("US"),
+        select_option().value("eu").label("EU"),
     ])
     .on_change(|value, _ev, _window, _cx| {
         // ...
@@ -35,7 +35,7 @@ Not a good fit:
 - `select()`: constructor
 - `id(...) / key(...)`: stable identity
 - `options([...])` / `option(SelectOption)`
-- `SelectOption::new(value, label)` + `.disabled(true)`
+- `select_option()` + `.value("...").label("...")` + `.disabled(true)`
 - `value(String)`: set selected value (controlled)
 - `placeholder("...")`
 - `localized()`: use i18n placeholder (see [Internationalization](Design-Internationalization))
