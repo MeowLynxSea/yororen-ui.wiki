@@ -5,7 +5,7 @@ Displays a user/avatar image.
 Avatar is a small image container with sensible defaults for user icons. Use `.w()` and `.h()`
 (or `.size()`) to set dimensions.
 
-- Default size: `40px` (via theme `size_10()`)
+- Default size: `40px`
 - Default shape: `AvatarShape::Circle`
 - Optional status dot: `.status(color)`
 
@@ -53,7 +53,7 @@ Not a good fit:
 
 ## Defaults
 
-- Size: `40px` (theme `size_10()`)
+- Size: `40px`
 - Shape: `Circle`
 - Fallback content: `"?"` when no image is provided
 

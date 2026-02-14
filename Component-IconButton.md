@@ -11,7 +11,8 @@ the only content.
 use gpui::px;
 use yororen_ui::component::{icon, icon_button, IconName};
 
-let close = icon_button(icon(IconName::Close).size(px(14.)))
+let close = icon_button()
+    .icon(icon(IconName::Close).size(px(14.)))
     .on_click(|_ev, _window, _cx| {
         // ...
     });
@@ -24,7 +25,8 @@ let close = icon_button(icon(IconName::Close).size(px(14.)))
 
 ## API
 
-- `icon_button(icon)`: constructor
+- `icon_button()`: constructor
+- `.icon(icon)`: set the icon (can also use `IconName` directly)
 - `id(...)`: stable identity
 - `clickable(bool)`
 - `disabled(bool)`
@@ -49,7 +51,7 @@ let close = icon_button(icon(IconName::Close).size(px(14.)))
 use gpui::px;
 use yororen_ui::component::{icon, icon_button, IconName};
 
-let view = icon_button(icon(IconName::Close)).icon_size(px(12.));
+let view = icon_button().icon(icon(IconName::Close)).icon_size(px(12.));
 ```
 
 ## Example: Variant
@@ -58,5 +60,5 @@ let view = icon_button(icon(IconName::Close)).icon_size(px(12.));
 use yororen_ui::component::{icon, icon_button, IconName};
 use yororen_ui::theme::ActionVariantKind;
 
-let danger_close = icon_button(icon(IconName::Close)).variant(ActionVariantKind::Danger);
+let danger_close = icon_button().icon(icon(IconName::Close)).variant(ActionVariantKind::Danger);
 ```
