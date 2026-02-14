@@ -23,22 +23,32 @@ populating it later through the state management.
 ## Example
 
 ```rust
-use yororen_ui::component::{tree, tree_data::{TreeNode, TreeState, SelectionMode, ArcTreeNode};
+use yororen_ui::component::{
+    tree,
+    tree_data::{TreeNodeBuilder, TreeState, SelectionMode, ArcTreeNode, SimpleTreeNode}
+};
 
+// Simple usage with default ArcTreeNode
 let state = TreeState::new();
-let nodes = vec![
-    TreeNode::new("root", ArcTreeNode::new("Root"))
-        .expanded(true)
-        .children(vec![
-            TreeNode::new("child1", ArcTreeNode::new("Child 1")),
-            TreeNode::new("child2", ArcTreeNode::new("Child 2")),
-        ])
-];
+let root = TreeNodeBuilder::new("root", ArcTreeNode::new("Root"))
+    .expanded(true)
+    .child(TreeNodeBuilder::new("child1", ArcTreeNode::new("Child 1")).build())
+    .child(TreeNodeBuilder::new("child2", ArcTreeNode::new("Child 2")).build())
+    .build();
+
+let nodes: Vec<SimpleTreeNode> = vec![root];
 
 tree(state, &nodes)
     .selection_mode(SelectionMode::Multiple)
     .show_checkbox(true);
 ```
+
+## Type Aliases
+
+For most use cases, use the type aliases to avoid complex generics:
+
+- `SimpleTreeNode` - `TreeNode<ArcTreeNode>` for common tree nodes
+- `SimpleFlatTreeNode` - `FlatTreeNode<ArcTreeNode>` for flattened nodes
 
 ## When to use
 
