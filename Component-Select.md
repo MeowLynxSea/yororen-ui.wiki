@@ -17,7 +17,7 @@ let region = select()
         select_option().value("us").label("US"),
         select_option().value("eu").label("EU"),
     ])
-    .on_change(|value, _ev, _window, _cx| {
+    .on_change(|value, _window, _cx| {
         // ...
     });
 ```
@@ -41,7 +41,9 @@ Not a good fit:
 - `localized()`: use i18n placeholder (see [Internationalization](Design-Internationalization))
 - `disabled(bool)`
 - `menu_width(px(...))`: explicit menu width
-- `on_change(|value, ev, window, cx| ...)`
+- `on_change(|value, window, cx| ...)`: change handler with window and app context
+- `on_change_simple(|value| ...)`: simplified handler that only receives the value
+- `on_change_with_event(|value, ev, window, cx| ...)`: handler with click event
 - Styling: `bg/border/focus_border/text_color/height`
 
 ## Interaction and behavior
@@ -53,7 +55,7 @@ Not a good fit:
 
 - Height: `36px`
 - Placeholder: `"Select…"`
-- If you omit `on_change` and `value`, Select owns an internal selected value.
+- If you omit `on_change`, `on_change_simple`, and `value`, Select owns an internal selected value.
 
 ## Notes
 

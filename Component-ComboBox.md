@@ -46,7 +46,8 @@ Not a good fit:
 - `disabled(bool)`
 - `max_results(usize)`: cap filtered results (default: `12`)
 - `menu_width(px(...))`: explicit menu width
-- `on_change(|value, ev, window, cx| ...)`: fired when an option is selected
+- `on_change(|value, ev, window, cx| ...)`: change handler with event, window and app context
+- `on_change_simple(|value| ...)`: simplified handler that only receives the value
 - Styling: `bg/border/focus_border/text_color/height`
 
 ## Interaction and behavior
@@ -62,6 +63,7 @@ Not a good fit:
 - Placeholder: `"Select…"`
 - Default menu width: `420px` if `menu_width` is not provided
 - Max results: `12`
+- If you omit `on_change`, `on_change_simple`, and `value`, ComboBox owns an internal selected value.
 
 ## Notes
 
