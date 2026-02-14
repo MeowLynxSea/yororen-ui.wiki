@@ -2,21 +2,27 @@
 
 Displays a user/avatar image.
 
-Avatar is a small image container with sensible defaults for user icons.
+Avatar is a small image container with sensible defaults for user icons. Use `.w()` and `.h()`
+(or `.size()`) to set dimensions.
 
-- Default size: `size_10()` (theme-sized square)
+- Default size: `40px` (via theme `size_10()`)
 - Default shape: `AvatarShape::Circle`
 - Optional status dot: `.status(color)`
 
 ## Example
 
 ```rust
-use gpui::{Image, px};
+use gpui::{px, Image};
 use std::sync::Arc;
 use yororen_ui::component::{avatar, AvatarShape};
 
-let image: Option<Arc<Image>> = None;
-let view = avatar(image).shape(AvatarShape::Circle);
+// Loading from bytes (e.g., file or network)
+let image_bytes = std::fs::read("path/to/avatar.png").ok();
+let image = image_bytes.and_then(|bytes| yororen_ui::component::image_from_bytes(bytes).ok());
+let view = avatar(image.map(Arc::new))
+    .w(px(40.))
+    .h(px(40.))
+    .shape(AvatarShape::Circle);
 ```
 
 ## When to use
@@ -37,6 +43,7 @@ Not a good fit:
   - `Square`
 - `bg(Hsla)`: background behind the image / fallback
 - `status(Hsla)`: render a small status dot (online / busy / etc.)
+- Styling: use `.w(px(...))` and `.h(px(...))` (or `.size(px(...))`) to set dimensions
 
 ## Layout and behavior
 
@@ -46,7 +53,7 @@ Not a good fit:
 
 ## Defaults
 
-- Size: `size_10()`
+- Size: `40px` (theme `size_10()`)
 - Shape: `Circle`
 - Fallback content: `"?"` when no image is provided
 

@@ -41,7 +41,7 @@ let asymmetric = card()
 - `card()`: constructor (uses caller location to generate a default id)
 - `id(...)` / `key(...)`: stable identity override
 - `bg(Hsla)` / `border(Hsla)`: override fill/border colors
-- `glass(alpha: f32)`: translucent background derived from theme
+- `glass(alpha: f32)`: translucent background derived from theme (valid range: 0.0-1.0, where 0 is fully transparent and 1 is opaque)
 - `padding_all(DefiniteLength)` / `padding(Edges<DefiniteLength>)`: configure padding
 
 ## Notes

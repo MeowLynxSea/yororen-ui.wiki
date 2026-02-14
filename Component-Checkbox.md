@@ -29,7 +29,7 @@ let view = checkbox()
 ## API
 
 - `checkbox()`: constructor
-- `id(...) / key(...)`: stable identity
+- `id(...) / key(...)`: stable identity (recommended for keyed state management; auto-generated if not provided)
 - `checked(bool)`: set current value
 - `disabled(bool)`: disable interaction + apply disabled styles
 - `tone(Hsla)`: override the checked accent color

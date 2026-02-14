@@ -2,7 +2,8 @@
 
 A horizontal or vertical divider line.
 
-Divider is a visual separator that spans the available space.
+Divider is a visual separator that spans the available space. Use horizontal dividers to separate
+content sections vertically, or vertical dividers to separate items in toolbars and sidebars.
 
 ## When to use
 

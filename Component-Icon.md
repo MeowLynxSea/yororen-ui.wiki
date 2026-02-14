@@ -50,6 +50,8 @@ Common ones:
 ## Notes
 
 - If neither `.color(...)` nor `.inherit_color(true)` is set, Icon uses `theme.content.primary`.
+- Built-in icons require that you provide Yororen UI assets at app startup.
+  See `Guide-Quick-Start` (assets section).
 
 ## Example: Inherit text color
 
@@ -61,8 +63,3 @@ let view = text("Info")
     .text_color(gpui::rgb(0xFF0000).into())
     .with_icon(icon(IconName::Info).size(px(14.)).inherit_color(true));
 ```
-
-## Notes
-
-- Built-in icons require that you provide Yororen UI assets at app startup.
-  See `Guide-Quick-Start` (assets section).

@@ -21,7 +21,7 @@ let view = radio().checked(true);
 ## API
 
 - `radio()`: constructor
-- `id(...) / key(...)`: stable identity
+- `id(...) / key(...)`: stable identity (recommended for keyed state management; auto-generated if not provided)
 - `checked(bool)`
 - `disabled(bool)`
 - `tone(Hsla)`: override accent when checked

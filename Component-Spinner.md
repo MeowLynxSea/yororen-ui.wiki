@@ -2,7 +2,8 @@
 
 An animated indeterminate loading indicator.
 
-`Spinner` is a lightweight progress/status primitive for “work in progress” states.
+`Spinner` is a lightweight progress/status primitive for "work in progress" states. It consumes
+minimal visual space and is ideal for inline loading feedback.
 
 ## When to use
 

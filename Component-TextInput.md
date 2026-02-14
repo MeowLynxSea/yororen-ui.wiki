@@ -86,7 +86,7 @@ When you need frequent updates, prefer the uncontrolled pattern above.
 - `content(SharedString)`: set content (controlled sync; see notes)
 - `max_length(usize)`: maximum number of characters allowed
 - `on_change(|value, window, cx| ...)`
-- `on_submit(|value, window, cx| ...)`
+- `on_submit(|value: SharedString, window: &mut gpui::Window, cx: &mut App| ...)`
 - Styling: `bg/border/focus_border/text_color/height`
 
 ## Defaults

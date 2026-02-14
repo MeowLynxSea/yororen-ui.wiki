@@ -4,8 +4,8 @@ Displays an image with loading + fallback placeholders.
 
 `Image` supports two sources:
 
-- Embedded `Arc<gpui::Image>`
-- A file path (`PathBuf`)
+- Embedded `Arc<gpui::Image>`: Load from bytes using `image_from_bytes()`, typically PNG or JPEG format
+- A file path (`PathBuf`): Direct file system path to an image file
 
 ## Example
 
@@ -14,7 +14,13 @@ use std::sync::Arc;
 use gpui::Image;
 use yororen_ui::component::image;
 
-let img: Arc<Image> = yororen_ui::component::image_from_bytes(vec![]);
+// Load from file path
+let path = std::path::PathBuf::from("path/to/image.png");
+let view = image(path);
+
+// Or load from bytes
+let bytes = std::fs::read("path/to/image.png").unwrap();
+let img: Arc<Image> = yororen_ui::component::image_from_bytes(bytes).unwrap();
 let view = image(img);
 ```
 
@@ -36,7 +42,9 @@ Helper:
 
 ## Notes
 
+- Supported formats: PNG, JPEG, WebP (via gpui's Image decoding)
 - The view uses `with_loading(...)` and `with_fallback(...)` placeholders.
+- For large images, consider using lazy loading or downscaling to reduce memory usage.
 
 ## Defaults
 

@@ -26,7 +26,7 @@ Not a good fit:
   - `id: String`: your domain/business id
   - `label: SharedString`
   - `.disabled(true)`: disable the item
-- `on_select(|id, ev, window, cx| ...)`: fired when an item is clicked (menu closes first)
+- `on_select(|id: String, ev: &ClickEvent, window: &mut gpui::Window, cx: &mut gpui::App| ...)`: fired when an item is clicked (menu closes first)
 
 ## Defaults
 
