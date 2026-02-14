@@ -19,9 +19,9 @@ Guideline:
 - Keys should come from your data model (id/uuid/path).
 - Do not use call-site location as identity when virtualization can recycle rows.
 
-## Components requiring explicit IDs
+## Components using keyed state
 
-Some components **require** an explicit `id(...)` call because they use `gpui::Window::use_keyed_state` internally:
+The following components use `gpui::Window::use_keyed_state` internally to manage state:
 
 - `TextInput`
 - `Select`
@@ -41,7 +41,7 @@ Some components **require** an explicit `id(...)` call because they use `gpui::W
 - `ToggleButton`
 - `SplitButton`
 
-These components will panic if rendered without an ID. Provide stable, unique IDs for proper state management.
+These components will automatically generate a unique ID (e.g., `ui:text-input:a1b2c3d4-...`) if no ID is provided via `.id()`. However, for proper state management across re-renders, it is recommended to provide stable, unique IDs using `.id()`.
 
 ## Example
 

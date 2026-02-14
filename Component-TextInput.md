@@ -80,7 +80,7 @@ When you need frequent updates, prefer the uncontrolled pattern above.
 ## API
 
 - `text_input()`: constructor
-- `id(...) / key(...)`: stable identity (required for keyed state management)
+- `id(...) / key(...)`: stable identity (recommended for keyed state management; auto-generated if not provided)
 - `placeholder("...")`
 - `disabled(bool)`
 - `content(SharedString)`: set content (controlled sync; see notes)
