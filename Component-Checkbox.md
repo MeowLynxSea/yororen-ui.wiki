@@ -16,7 +16,7 @@ use yororen_ui::component::checkbox;
 let view = checkbox()
     .key(("settings", "auto-save"))
     .checked(true)
-    .on_toggle(|checked, _ev, _window, _cx| {
+    .on_toggle(|checked, _ev: Option<&gpui::ClickEvent>, _window, _cx| {
         // ...
     });
 ```
@@ -33,7 +33,7 @@ let view = checkbox()
 - `checked(bool)`: set current value
 - `disabled(bool)`: disable interaction + apply disabled styles
 - `tone(Hsla)`: override the checked accent color
-- `on_toggle(|checked, ev, window, cx| ...)`: fired on click
+- `on_toggle(|checked, ev: Option<&gpui::ClickEvent>, window, cx| ...)`: fired on click, `ev` is `Some(event)` for user clicks, `None` for programmatic changes
 
 ## Interaction and behavior
 

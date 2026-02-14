@@ -16,7 +16,7 @@ use yororen_ui::component::switch;
 let view = switch()
     .key(("settings", "notifications"))
     .checked(true)
-    .on_toggle(|checked, _ev, _window, _cx| {
+    .on_toggle(|checked, _ev: Option<&gpui::ClickEvent>, _window, _cx| {
         // ...
     });
 ```
@@ -32,7 +32,7 @@ let view = switch()
 - `checked(bool)`
 - `disabled(bool)`
 - `tone(Hsla)`: override accent when checked
-- `on_toggle(|checked, ev, window, cx| ...)`
+- `on_toggle(|checked, ev: Option<&gpui::ClickEvent>, window, cx| ...)`: `ev` is `Some(event)` for user clicks, `None` for programmatic changes
 
 ## Defaults
 

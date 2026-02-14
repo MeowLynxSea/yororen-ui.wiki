@@ -25,7 +25,7 @@ use yororen_ui::component::toggle_button;
 let view = toggle_button("Bold")
     .key(("toolbar", "bold"))
     .default_selected(false)
-    .on_toggle(|selected, _ev, _window, _cx| {
+    .on_toggle(|selected, _ev: Option<&gpui::ClickEvent>, _window, _cx| {
         // ...
     });
 ```
@@ -43,7 +43,7 @@ let view = toggle_button("Bold")
 - `disabled(bool)`
 - `variant(ActionVariantKind)`
 - `group("...")`: group id for mutually exclusive selection
-- `on_toggle(|selected, ev, window, cx| ...)`
+- `on_toggle(|selected, ev: Option<&gpui::ClickEvent>, window, cx| ...)`: `ev` is `Some(event)` for user clicks, `None` for programmatic changes
 - Styling: `bg/selected_bg/hover_bg`
 
 ## Interaction and behavior
