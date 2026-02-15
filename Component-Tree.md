@@ -80,13 +80,19 @@ For most use cases, use the type aliases to avoid complex generics:
 - `.indent(px)`: Indent width
 - `.row_height(px)`: Row height for virtualization
 - `.on_click(handler)`: Click handler
-- `.on_select(handler)`: Selection handler
+- `.on_item_click(|id, event, window, cx| ...)`: Click handler that receives the clicked item's `ElementId` along with the click event and context
+- `.on_select(|id| ...)`: Selection handler that receives the selected item's `ElementId`
+- `.on_check(|id, checked_state| ...)`: Checkbox state change handler that receives the item's `ElementId` and new `TreeCheckedState`
 - `.on_toggle_expand(handler)`: Expand/collapse handler
+- `.select(id)`: Programmatically select a node (respects `SelectionMode`)
 - `.toggle_expand(id)`: Toggle programmatically
 - `.expand(id)`: Expand node
 - `.collapse(id)`: Collapse node
 - `.expand_all()`: Expand all nodes
 - `.collapse_all()`: Collapse all nodes
+- `.state()`: Returns `&TreeState` — read access to the current tree state
+- `.state_mut()`: Returns `&mut TreeState` — mutable access to the tree state
+- `.flattened_nodes()`: Returns `&[FlatTreeNode]` — the flattened list of currently visible nodes (useful for virtualization or external iteration)
 
 ### SelectionMode
 

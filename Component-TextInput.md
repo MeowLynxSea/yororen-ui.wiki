@@ -96,4 +96,4 @@ When you need frequent updates, prefer the uncontrolled pattern above.
 
 ## Notes
 
-- Requires one-time registration via `yororen_ui::component::init(cx)`.
+- Relies on keyboard shortcuts registered during component library initialization (`yororen_ui::component::init(cx)`). No separate registration is needed for `TextInput` itself.

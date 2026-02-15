@@ -66,6 +66,39 @@ fn init_theme(cx: &mut App) {
 }
 ```
 
+### Customizing specific colors
+
+Start from a default theme and override individual fields. The example below changes the
+focus ring to indigo and uses a tinted canvas background:
+
+```rust
+use gpui::{rgb, App};
+use yororen_ui::theme::{GlobalTheme, Theme, ThemeSet};
+
+fn init_theme(cx: &mut App) {
+    let mut light = Theme::default_light();
+
+    // Brand-colored focus ring
+    light.border.focus = rgb(0x6366F1).into();
+
+    // Slightly tinted canvas background
+    light.surface.canvas = rgb(0xF0F4FF).into();
+
+    // Custom primary action color (e.g. indigo button)
+    light.action.primary.bg = rgb(0x6366F1).into();
+    light.action.primary.hover_bg = rgb(0x4F46E5).into();
+    light.action.primary.active_bg = rgb(0x4338CA).into();
+
+    cx.set_global(GlobalTheme::new_with_themes(
+        cx.window_appearance(),
+        ThemeSet::new(light).dark(Theme::default_dark()),
+    ));
+}
+```
+
+> **Tip**: You can apply the same technique to build a fully custom dark theme by starting
+> from `Theme::default_dark()` and overriding the fields you need.
+
 ## Theme contract (required colors)
 
 Yororen UI's `Theme` is not just a "primary color". It's a full color contract used across

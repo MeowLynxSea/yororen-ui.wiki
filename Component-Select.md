@@ -34,7 +34,8 @@ Not a good fit:
 
 - `select()`: constructor
 - `id(...) / key(...)`: stable identity
-- `options([...])` / `option(SelectOption)`
+- `options([...])`: set all options at once (use when the full list is known upfront)
+- `option(SelectOption)`: append a single option (use when building options incrementally, e.g. in a loop)
 - `select_option()` + `.value("...").label("...")` + `.disabled(true)`
 - `value(String)`: set selected value (controlled)
 - `placeholder("...")`
