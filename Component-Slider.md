@@ -13,11 +13,20 @@ Notes:
 use gpui::ElementId;
 use yororen_ui::component::slider;
 
-let view = slider()
-    .key(ElementId::from(("settings", "volume")))
+// Controlled (external value)
+let view = slider("volume-slider")
     .range(0.0, 100.0)
     .step(1.0)
     .value(50.0)
+    .on_change(|value, _window, _cx| {
+        // value: f32
+    });
+
+// Uncontrolled (internal state with initial value)
+let view = slider("volume-slider")
+    .range(0.0, 100.0)
+    .step(1.0)
+    .default_value(50.0)
     .on_change(|value, _window, _cx| {
         // value: f32
     });
@@ -30,18 +39,21 @@ let view = slider()
 
 ## API
 
-- `slider()`: constructor
+- `slider(id)`: constructor (requires element id)
 - `id(...) / key(...)`: stable identity
 - `range(min, max)`
 - `step(f32)`: optional snapping step
-- `value(f32)`: initial/controlled value
+- `value(f32)`: controlled value (external state)
+- `default_value(f32)`: initial value (uncontrolled/internal state)
 - `disabled(bool)`
 - `on_change(|value, window, cx| ...)`
 - Styling: `height/bg/fill/border/focus_border`
 
 ## Notes
 
-- When `on_change` is omitted, Slider owns internal value state.
+- **Controlled mode**: Use `value()` when you want external control of the value. The parent component manages the state.
+- **Uncontrolled mode**: Use `default_value()` when you want internal state management. The slider manages its own state.
+- If neither `value` nor `default_value` is provided, defaults to `min`.
 
 ## Defaults
 
