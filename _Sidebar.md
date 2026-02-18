@@ -9,6 +9,7 @@
 - [Recommended practices](Guide-Recommended-Practices)
 - [Composing UI](Guide-Composing-UI)
 - [Animation](Guide-Animation)
+- [Notification](Guide-Notification)
 
 ## Recipes
 

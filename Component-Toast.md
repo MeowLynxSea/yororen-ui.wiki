@@ -9,6 +9,10 @@ This is just the visual element (one toast). List/queue placement belongs in a w
 - A single status notification (saved, network error, syncing, etc.)
 - Stacking, queuing, and auto-dismiss behavior should be handled at a higher layer (widget/app)
 
+## Related
+
+- For toast queue management, persistence, and callbacks, see [NotificationCenter](Guide-Notification)
+
 ## API
 
 - `toast()`: constructor
@@ -21,6 +25,8 @@ This is just the visual element (one toast). List/queue placement belongs in a w
   - `true`: allow wrapping (typically used with `max_width`)
 - `width(px(...))`: fixed width
 - `max_width(px(...))`: max width (overflow either wraps or ellipsizes depending on `wrap`)
+- `content(...)`: custom content element (overrides `.message()`)
+- `trailing(...)`: element to render at the end of the toast row (e.g., close button)
 - `bg(...) / fg(...)`: override default theme colors
 
 ## Layout behavior
@@ -69,4 +75,23 @@ let view = toast()
     .kind(ToastKind::Error)
     .max_width(px(360.))
     .wrap(true);
+```
+
+## Example: Custom content
+
+```rust
+use yororen_ui::component::{toast, ToastKind, label};
+
+let view = toast()
+    .kind(ToastKind::Info)
+    .wrap(true)
+    .max_width(px(300.))
+    .content(
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(label("Custom title").strong(true).inherit_color(true))
+            .child(label("Custom message body").inherit_color(true))
+    );
 ```
