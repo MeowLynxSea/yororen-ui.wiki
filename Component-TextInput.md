@@ -2,7 +2,7 @@
 
 Single-line text input.
 
-TextInput owns cursor/selection state and is optimized for “uncontrolled” usage.
+TextInput owns cursor/selection state and is optimized for "uncontrolled" usage.
 
 ## When to use
 
@@ -32,50 +32,61 @@ let input = text_input()
 
 - TextInput owns internal cursor/selection state, so stable `key(...)` is recommended in lists.
 
-## Avoid common pitfalls
+## Controlling Input Value
 
-### Prefer "uncontrolled" input (recommended)
+### `.content()` (Controlled)
 
-In most cases, let `TextInput` own its editing state (cursor/selection) and use `on_change` to
-observe the latest value.
+Sets a **persistent** content value. The input will sync with external state on every render.
 
-This avoids performance issues and keeps typing smooth.
+**Use when:**
+- You need the input value to always match external state
+- Loading a form with pre-filled data that should stay in sync
+
+**Avoid when:**
+- User is actively typing (causes sync loops, cursor jumps, typing lag)
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::text_input;
-
+// OK: Initial value loading
 let input = text_input()
-    .key(ElementId::from(("profile", "username")))
-    .placeholder("Username")
-    .on_change(|value, _window, cx| {
-        // Store value somewhere if needed (validation, enable/disable buttons, etc.).
-        // Keep this handler lightweight.
-        let _ = value;
-        cx.notify();
+    .content(saved_value)
+    .on_change(|value, window, cx| { /* ... */ });
+
+// Avoid: Continuous sync during typing
+let input = text_input()
+    .content(state_value)  // Don't do this if state_value updates on every keystroke
+    .on_change(|value, window, cx| {
+        state_value = value;  // Creates sync loop!
     });
 ```
 
-### Be careful with `.content(...)` ("controlled" input)
+### `.set_content()` (One-time)
 
-`TextInput` supports setting its content via `.content(...)`, but you should not feed `.content(...)`
-back into the same `TextInput` on every render (e.g. `.content(state_value)` where `state_value` is
-updated from `on_change`).
+Sets content **once** programmatically without creating a sync loop.
 
-That pattern forces a sync loop (internal edit state -> external state -> re-sync back into the
-input), which can cause:
+**Use when:**
+- Clear button: reset input to empty after form submission
+- Initial load: set default value on first render
+- External action: populate input from saved data
 
-- noticeable typing lag
-- cursor/selection jumps
-- extra layout work every keystroke
+```rust
+// Clear after submission
+let input = text_input()
+    .on_submit(|value, window, cx| {
+        // Submit logic...
+    })
+    .set_content("");  // Clear after submit
 
-Use `.content(...)` only for explicit one-off sync points, such as:
+// Initial load
+let input = text_input()
+    .set_content(initial_value);  // Only applies once on first render
+```
 
-- initial value
-- programmatic reset ("Clear" button)
-- loading a saved profile into the input
+### Summary
 
-When you need frequent updates, prefer the uncontrolled pattern above.
+| Method | Sync Type | Use Case |
+|--------|-----------|----------|
+| `.content()` | Persistent | Pre-filled forms, read-only displays |
+| `.set_content()` | One-time | Clear button, initial load, reset |
 
 ## API
 
@@ -83,7 +94,8 @@ When you need frequent updates, prefer the uncontrolled pattern above.
 - `id(...) / key(...)`: stable identity (recommended for keyed state management; auto-generated if not provided)
 - `placeholder("...")`
 - `disabled(bool)`
-- `content(SharedString)`: set content (controlled sync; see notes)
+- `content(SharedString)`: controlled sync (see notes above)
+- `set_content(SharedString)`: one-time set (see notes above)
 - `max_length(usize)`: maximum number of characters allowed
 - `on_change(|value, window, cx| ...)`
 - `on_submit(|value: SharedString, window: &mut gpui::Window, cx: &mut App| ...)`
