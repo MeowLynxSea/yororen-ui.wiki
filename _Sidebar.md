@@ -95,6 +95,7 @@
 - [Disclosure](Component-Disclosure)
 - [ListItem](Component-ListItem)
 - [Tree](Component-Tree)
+- [TreeItem](Component-TreeItem)
 - [VirtualRow](Component-VirtualRow)
 
 ### Overlays

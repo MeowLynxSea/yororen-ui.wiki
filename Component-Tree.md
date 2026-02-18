@@ -73,6 +73,8 @@ For most use cases, use the type aliases to avoid complex generics:
 - `SimpleTreeNode` - `TreeNode<ArcTreeNode>` for common tree nodes
 - `SimpleFlatTreeNode` - `FlatTreeNode<ArcTreeNode>` for flattened nodes
 
+Also see `flatten_tree()` function for converting hierarchical nodes to a flattened list.
+
 ## When to use
 
 - File browsers
@@ -114,8 +116,9 @@ For most use cases, use the type aliases to avoid complex generics:
 - `.virtualized(bool)`: Enable virtualization for large trees. When enabled, the tree will use a virtualized list rendering for efficient scrolling of large datasets
 - `.list_state(ListState)`: Set the list state for virtualized rendering. Should be called when `.virtualized(true)` is enabled
 - `.height(px)`: Set a fixed height for the virtualized tree. This is needed for the virtualized list to calculate scroll bounds
-- `.on_click(handler)`: Click handler
+- `.on_click(handler)`: Click handler that receives only the click event (without element ID). Useful for handling clicks on empty space in the tree
 - `.on_item_click(|id, event, window, cx| ...)`: Click handler that receives the clicked item's `ElementId` along with the click event and context
+- `.on_item_context_menu(|id, event, window, cx| ...)`: Right-click (context menu) handler for individual items. Triggered when the user right-clicks a row
 - `.on_select(|id| ...)`: Selection handler that receives the selected item's `ElementId`
 - `.on_check(|id, checked_state| ...)`: Checkbox state change handler that receives the item's `ElementId` and new `TreeCheckedState`
 - `.on_toggle_expand(handler)`: Expand/collapse handler
@@ -147,14 +150,42 @@ For most use cases, use the type aliases to avoid complex generics:
 - `.expanded(bool)`: Initial expansion state
 - `.selected(bool)`: Initial selection
 - `.checked(TreeCheckedState)`: Checkbox state
-- `.children(vec)`: Child nodes
-- `.has_children(bool)`: Mark as having children
+- `.child(TreeNode)`: Add a child node (automatically sets `has_children` to true)
+- `.has_children(bool)`: Mark as having children (usually auto-set by `.child()`)
 
 ### ArcTreeNode
 
 - `ArcTreeNode::new(label)`: Create a simple tree node with label
 - `.with_icon(icon)`: Set icon path
 - `.disabled(bool)`: Set disabled state
+
+### FlatTreeNode
+
+A flattened representation of a tree node for rendering:
+
+- `FlatTreeNode::id`: The original node ID
+- `FlatTreeNode::data`: The node data
+- `FlatTreeNode::depth`: Depth level in the tree
+- `FlatTreeNode::expanded`: Whether the node is expanded
+- `FlatTreeNode::selected`: Whether the node is selected
+- `FlatTreeNode::checked`: Checkbox state
+- `FlatTreeNode::has_children`: Whether the node has children
+- `FlatTreeNode::index`: Index in the flattened list
+
+### flatten_tree
+
+Utility function to flatten a tree structure into a list:
+
+```rust
+use yororen_ui::component::tree_data::flatten_tree;
+
+let flattened = flatten_tree(&nodes, &expanded_ids, false);
+```
+
+Parameters:
+- `nodes`: The tree nodes to flatten
+- `expanded_ids`: Map of node IDs to their expanded state
+- `include_hidden`: Whether to include hidden (collapsed) nodes
 
 ### TreeNodeData Trait
 
@@ -175,3 +206,50 @@ impl TreeNodeData for MyData {
 - For large trees, consider virtualization with `.virtualized(true)`
 - When using virtualization, rounded corners and padding styles set via Styled are NOT preserved. If you need these styles in virtualized mode, wrap the tree in a parent div instead
 - The tree's expansion and selection state is persisted via keyed state, so it survives across re-renders even when the tree is reconstructed with new nodes
+- For drag and drop functionality, use the `TreeDragController` and `TreeDragState` types from the `tree_drag` module
+
+## Drag and Drop
+
+The tree provides drag and drop support through separate types in the `tree_drag` module:
+
+```rust
+use yororen_ui::component::tree_drag::{TreeDragController, TreeDragPreview};
+use gpui::px;
+
+// Create a drag controller
+let mut drag_controller = TreeDragController::new(px(32.)).on_drop(|dragged_id, target_id, position| {
+    println!("Dropped {:?} onto {:?} at {:?}", dragged_id, target_id, position);
+});
+
+// Start a drag operation
+drag_controller.start_drag(node_id.clone(), mouse_position);
+
+// Create a preview element
+let preview = TreeDragPreview::new("Node Name").width(px(200.)).height(px(32.));
+
+// End drag and handle drop
+if let Some((dragged, target, position)) = drag_controller.end_drag() {
+    // Handle the drop
+}
+```
+
+### Drag and Drop API
+
+- `TreeDragController::new(row_height)`: Create a new drag controller
+- `.on_drop(handler)`: Set callback for when a drop occurs
+- `.start_drag(id, position)`: Start a drag operation
+- `.end_drag()`: End the drag operation and return drop result
+- `.cancel_drag()`: Cancel the drag operation
+- `.is_dragging()`: Check if currently dragging
+- `.dragged_id()`: Get the dragged node ID
+- `.drop_target()`: Get the current drop target
+
+- `TreeDragPreview::new(text)`: Create a preview element
+- `.width(px)`: Set preview width
+- `.height(px)`: Set preview height
+
+### DropPosition
+
+- `DropPosition::Before`: Dropped above the target node
+- `DropPosition::After`: Dropped below the target node
+- `DropPosition::On`: Dropped onto the target node (as a child)
