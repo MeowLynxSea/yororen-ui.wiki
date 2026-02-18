@@ -12,6 +12,7 @@ This is just the visual element (one toast). List/queue placement belongs in a w
 ## Related
 
 - For toast queue management, persistence, and callbacks, see [NotificationCenter](Guide-Notification)
+- [Demos](Demos) - Complete working examples
 
 ## API
 

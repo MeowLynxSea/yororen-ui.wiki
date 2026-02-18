@@ -7,6 +7,7 @@ The NotificationCenter provides a unified way to show toast notifications across
 ## Related
 
 - For the basic toast visual component, see [Toast](Component-Toast)
+- [Demos](Demos) - Complete working examples
 
 ## When to use
 

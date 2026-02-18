@@ -11,6 +11,10 @@
 - [Animation](Guide-Animation)
 - [Notification](Guide-Notification)
 
+## Demos
+
+- [Demos](Demos)
+
 ## Recipes
 
 - [Settings form](Guide-Recipes-Settings-Form)
