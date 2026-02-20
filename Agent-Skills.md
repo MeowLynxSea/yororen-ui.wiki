@@ -21,7 +21,14 @@ The skills are split into small modules so the agent loads only what it needs:
 
 ```toml
 [dependencies]
-yororen_ui = { git = "https://github.com/MeowLynxSea/yororen-ui.git", tag = "v0.1.0" }
+yororen_ui = "0.2"
+```
+
+Or from GitHub:
+
+```toml
+[dependencies]
+yororen_ui = { git = "https://github.com/MeowLynxSea/yororen-ui.git", tag = "v0.2.0" }
 ```
 
 ## Install
