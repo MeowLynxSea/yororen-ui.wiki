@@ -10,6 +10,7 @@ available Components and Widgets.
 - [Quick start](Guide-Quick-Start)
 - [Recommended practices](Guide-Recommended-Practices)
 - [Composing UI (common patterns)](Guide-Composing-UI)
+- [Agent Skills (install)](Agent-Skills)
 
 ## Recipes
 

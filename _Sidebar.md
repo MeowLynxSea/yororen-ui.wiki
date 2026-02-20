@@ -10,6 +10,7 @@
 - [Composing UI](Guide-Composing-UI)
 - [Animation](Guide-Animation)
 - [Notification](Guide-Notification)
+- [Agent Skills](Agent-Skills)
 
 ## Demos
 
