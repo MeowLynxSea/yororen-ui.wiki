@@ -28,7 +28,7 @@ cd demo/<demo-name> && cargo run
 **Purpose**: A minimal counter application demonstrating the most fundamental yororen-ui concepts.
 
 **Key Features**:
-- Simple global state management (`Arc<Mutex<T>>`)
+- Simple global state management (`gpui::Entity<T>`)
 - Button click event handling (`on_click`)
 - Reactive UI updates (`cx.notify()`)
 

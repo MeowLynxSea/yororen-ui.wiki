@@ -118,3 +118,8 @@ Many input components in Yororen UI support both controlled and uncontrolled mod
 - **Uncontrolled**: The component manages its own internal state using keyed state.
 
 The helper functions in this module make it easy to implement both patterns consistently across components.
+
+## Note on `gpui::Entity<T>` Updates
+
+Yororen UI uses `gpui::Entity<T>` for internal widget state and some demos use it for app state.
+In `gpui-ce 0.3`, an `Entity::update(...)` does not automatically redraw: call `cx.notify()` inside the update closure when you want a refresh.
