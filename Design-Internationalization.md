@@ -327,103 +327,161 @@ formatter.format_date(timestamp);        // "2024-01-01"
 
 ## RTL Support
 
-Yororen UI provides complete RTL (right-to-left) layout support for Arabic, Hebrew, and other RTL languages.
+Yororen UI provides complete RTL (right-to-left) layout support for Arabic, Hebrew, and other RTL languages. All components automatically respond to the current text direction.
+
+### Reading Text Direction
+
+Components should read the text direction from the theme for consistency:
+
+```rust
+let direction = cx.theme().text_direction;
+let is_rtl = direction.is_rtl();
+```
 
 ### RTL Layout Helper Functions
 
-The `yororen_ui::rtl` module provides a set of helper functions to easily implement RTL layouts:
+The `yororen_ui::rtl` module provides helper functions to implement RTL layouts:
 
 ```rust
-use yororen_ui::i18n::{TextDirection, I18nContext};
-use yororen_ui::rtl::{
-    text_align_start,
-    text_align_end,
-    flip_left_right,
-    is_row_reverse,
-    place_start,
-    place_end,
-};
+use yororen_ui::i18n::TextDirection;
+use yororen_ui::rtl;
 
-// Get current text direction
-let direction = cx.i18n().text_direction();
+let direction = cx.theme().text_direction;
 ```
 
 #### Text Alignment
 
 ```rust
-// Returns correct start alignment based on text direction
-let align = text_align_start(direction);
-// LTR: TextAlign::Left
-// RTL: TextAlign::Right
-
-// Returns correct end alignment based on text direction
-let align = text_align_end(direction);
-// LTR: TextAlign::Right
-// RTL: TextAlign::Left
+let align = rtl::text_align_start(direction); // LTR: Left,  RTL: Right
+let align = rtl::text_align_end(direction);   // LTR: Right, RTL: Left
 ```
 
-#### Flipping Directional Elements
+#### Flex Direction
 
 ```rust
-// Flip left/right icons in RTL mode (e.g., forward/back arrows)
-let icon = flip_left_right(direction, "chevron-right", "chevron-left");
+let flex = rtl::flex_row(direction); // LTR: Row, RTL: RowReverse
+let flex = rtl::flex_col(direction); // Column (with ColumnReverse for vertical flip)
 ```
 
-#### Layout Direction
+#### Justification
 
 ```rust
-// Returns whether row direction should be reversed
-let reversed = is_row_reverse(direction);
-// Used for flex-direction in flex layouts
+let justify = rtl::justify_start(); // JustifyContent::FlexStart
+let justify = rtl::justify_end();   // JustifyContent::FlexEnd
 ```
 
-#### Absolute Positioning
+#### Padding / Margin
 
 ```rust
-// Place element at logical start position
-place_start(&mut style, direction, px(10.0));
-// RTL: style.inset.right = 10px
-// LTR: style.inset.left = 10px
-
-// Place element at logical end position
-place_end(&mut style, direction, px(10.0));
-// RTL: style.inset.left = 10px
-// LTR: style.inset.right = 10px
+rtl::padding_start(&mut style, direction, px(8.));  // LTR: left,  RTL: right
+rtl::padding_end(&mut style, direction, px(8.));    // LTR: right, RTL: left
+rtl::margin_start(&mut style, direction, px(8.));   // LTR: left,  RTL: right
+rtl::margin_end(&mut style, direction, px(8.));     // LTR: right, RTL: left
 ```
+
+#### Absolute Positioning (Inset)
+
+```rust
+rtl::place_start(&mut style, direction, px(10.)); // LTR: inset.left,  RTL: inset.right
+rtl::place_end(&mut style, direction, px(10.));   // LTR: inset.right, RTL: inset.left
+rtl::place_start_0(&mut style, direction);        // Set logical start to 0
+rtl::place_end_0(&mut style, direction);          // Set logical end to 0
+```
+
+#### Corner Radius
+
+```rust
+rtl::corner_radius_start(&mut style, direction, px(4.));     // LTR: left corners,  RTL: right corners
+rtl::corner_radius_end(&mut style, direction, px(4.));       // LTR: right corners, RTL: left corners
+rtl::corner_radius_start_none(&mut style, direction);        // Remove logical start radius
+rtl::corner_radius_end_none(&mut style, direction);          // Remove logical end radius
+```
+
+#### Icon / Value Flipping
+
+```rust
+let arrow = rtl::flip_left_right(direction, ArrowDirection::Right, ArrowDirection::Left);
+```
+
+### RTL-Aware Components
+
+The following components automatically handle RTL layout:
+
+**Text & Display:** `label`, `heading`, `badge`, `text`, `tooltip`
+
+**Buttons & Actions:** `button`, `button_group`, `icon_button`, `toggle_button`, `split_button`, `tag`
+
+**Inputs:** `text_input`, `text_area`, `password_input`, `search_input`, `number_input`, `file_path_input`, `keybinding_input`, `combo_box`, `select`
+
+**Lists & Trees:** `list_item`, `tree_item`, `tree_node`, `virtual_row`
+
+**Form:** `form`, `form_row`, `inline_error`, `validation_icon`
+
+**Selection:** `checkbox`, `radio`, `radio_group`, `switch`, `slider`, `dropdown_menu`
+
+**Feedback:** `toast`, `progress`, `skeleton`, `empty_state`
+
+**Overlays:** `modal`, `popover`, `notification_host`
+
+**Widgets:** `titlebar`, `disclosure`, `avatar`
 
 ### RTL Layout Principles
 
-When RTL mode is enabled, the UI should follow these principles:
+When RTL mode is enabled, the UI follows these principles:
 
 1. **Horizontal Layout Mirroring**
-   - `flex-start` ↔ `flex-end` (and vice versa)
-   - Left margin → Right margin
-   - Right margin → Left margin
+   - Row flex containers use `RowReverse`
+   - Logical `start` maps to physical `right`, `end` maps to physical `left`
+   - Padding, margin, and insets operate on logical sides
 
 2. **Text Alignment**
-   - Default right alignment
-   - Use `text_align_start()` and `text_align_end()` helper functions
+   - Default alignment follows `text_align_start(direction)`
+   - Label, heading, and badge default to right-aligned in RTL
 
 3. **Icon Flipping**
-   - Directional icons (arrows, navigation icons) need horizontal flipping
-   - Use `flip_left_right()` helper function
+   - Disclosure arrows point left when collapsed in RTL
+   - Directional icons should use `flip_left_right()`
 
-4. **Input Direction**
-   - Text input flows from right to left
+4. **Input & Cursor**
+   - Text inputs paint from the right edge in RTL
+   - Mouse click-to-cursor mapping accounts for RTL origin
 
-5. **Scrollbars**
-   - Vertical scrollbars appear on the left side
+5. **Component-Specific Behavior**
+   - **Slider**: fill grows from the right, knob positioned from the right
+   - **Switch**: checked knob appears on the left (logical "on" side)
+   - **Progress**: indeterminate animation and fill anchored to right
+   - **Split button**: dropdown menu opens to the left, corners adjusted
+   - **Avatar**: status dot positioned on the left in RTL
+   - **Titlebar**: navigator slider animates from the right edge
+   - **Notifications**: host positioned at top-left in RTL
+
+### Modal Actions Row
+
+The `modal_actions_row` helper requires the text direction to ensure correct button ordering:
+
+```rust
+use yororen_ui::component::modal_actions_row;
+use yororen_ui::theme::ActiveTheme;
+
+.modal_actions_row(
+    cx.theme().text_direction,
+    [
+        button().child("Cancel").into_any_element(),
+        button().child("Confirm").into_any_element(),
+    ],
+)
+```
 
 ### Detecting RTL at Runtime
 
 ```rust
-use yororen_ui::i18n::I18nContext;
+use yororen_ui::theme::ActiveTheme;
 
 // Check if currently in RTL mode
-let is_rtl = cx.i18n().is_rtl();
+let is_rtl = cx.theme().is_rtl();
 
 // Get text direction
-let direction = cx.i18n().text_direction();
+let direction = cx.theme().text_direction;
 ```
 
 ---

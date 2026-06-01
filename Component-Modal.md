@@ -31,7 +31,7 @@ Not a good fit:
 
 Related helpers:
 
-- `modal_actions_row([...])`: right-aligned button row
+- `modal_actions_row(direction, [...])`: right-aligned button row (pass `cx.theme().text_direction` for RTL support)
 - `modal_primary_action("...")`: primary button style (useful for confirm actions)
 
 ## Defaults
@@ -50,10 +50,13 @@ use yororen_ui::theme::ActionVariantKind;
 let view = modal()
     .title("Delete server?")
     .content("This action cannot be undone.")
-    .actions(modal_actions_row([
-        button().variant(ActionVariantKind::Neutral).child("Cancel").into_any_element(),
-        button().variant(ActionVariantKind::Danger).child("Delete").into_any_element(),
-    ]));
+    .actions(modal_actions_row(
+        cx.theme().text_direction,
+        [
+            button().variant(ActionVariantKind::Neutral).child("Cancel").into_any_element(),
+            button().variant(ActionVariantKind::Danger).child("Delete").into_any_element(),
+        ],
+    ));
 ```
 
 ## Example: Custom width + richer content
@@ -69,10 +72,13 @@ let view = modal()
     .content(
         label("Put any layout here: forms, lists, explanatory text, etc.")
     )
-    .actions(modal_actions_row([
-        button().variant(ActionVariantKind::Neutral).child("Close").into_any_element(),
-        button().variant(ActionVariantKind::Primary).child("Save").into_any_element(),
-    ]));
+    .actions(modal_actions_row(
+        cx.theme().text_direction,
+        [
+            button().variant(ActionVariantKind::Neutral).child("Close").into_any_element(),
+            button().variant(ActionVariantKind::Primary).child("Save").into_any_element(),
+        ],
+    ));
 ```
 
 ## Example: Closable modal
