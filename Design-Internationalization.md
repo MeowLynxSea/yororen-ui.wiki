@@ -1,5 +1,14 @@
 # Internationalization (i18n)
 
+> **v0.3 split:** `yororen-ui` keeps the i18n **mechanism** in core
+> (`I18n`, `Locale`, `TextDirection`, `Translate`, `cx.t()`,
+> formatters, embedded `en` / `zh-CN` / `ar` JSON files) but the
+> 9-language hardcoded `DefaultPlaceholders` table is now considered
+> **legacy** — the recommended way to set placeholders is to pass them
+> explicitly via `.placeholder(...)` on each component (or via a
+> user-supplied `yororen-ui-locale-*` package). See
+> [`MIGRATION.md`](../../MIGRATION.md#4-placeholder-strings--opt-in-explicit-overrides).
+
 The internationalization framework provides multi-language support for UI components, including translation system, plural forms handling, number/date formatting, and RTL (right-to-left) layout support.
 
 ## Core Concepts
@@ -535,23 +544,34 @@ let is_rtl = cx.i18n().is_rtl();
 
 ## Translation Resource Files
 
-### File Location
+### File Location (v0.3)
 
-Translation files are stored in the `locales/` directory at the repository root:
+The **embedded** translation files shipped inside `yororen-ui-core`
+cover the three languages the core team maintains:
 
 ```
-locales/
+crates/yororen-ui-core/locales/
 ├── en.json    # English (default)
 ├── zh-CN.json # Simplified Chinese
-├── zh-TW.json # Traditional Chinese
-├── ja.json    # Japanese
-├── ko.json    # Korean
-├── fr.json    # French
-├── de.json    # German
-├── es.json    # Spanish
-├── ar.json    # Arabic (RTL)
-└── he.json    # Hebrew (RTL)
+└── ar.json    # Arabic (RTL)
 ```
+
+Additional languages can be loaded at runtime via
+`I18n::load_translations(locale, map)` (or by depending on a separate
+`yororen-ui-locale-*` crate that does this for you). The full list of
+language codes the runtime understands is `SupportedLocale` in
+`yororen_ui::i18n`.
+
+> **v0.2 → v0.3 note:** Earlier versions embedded nine JSON files
+> (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `fr`, `de`, `es`, `ar`, `he`)
+> inside the single `yororen-ui` crate. v0.3 narrowed this to three
+> in `yororen-ui-core`; add more by depending on a locale package or
+> shipping your own JSON.
+>
+> The legacy 9-language hardcoded placeholder table still lives in
+> `yororen-ui-core::i18n::defaults::DefaultPlaceholders` for backwards
+> compatibility, but is treated as deprecated. Prefer
+> `.placeholder("…")` on each component.
 
 ### Translation File Format
 

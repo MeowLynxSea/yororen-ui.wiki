@@ -1,15 +1,39 @@
 # Theming
 
-Yororen UI ships with built-in light/dark palettes, but you can also provide your own.
+> **v0.3:** The default light/dark palette now ships in the
+> `yororen-ui-theme-system` crate (re-exported from the meta-crate as
+> `yororen_ui::theme_system`). Components read **colors** and **design
+> tokens** from the same `cx.theme()`; tokens let you resize the entire UI
+> without touching component code.
 
 ## How theming works
 
 - Yororen UI stores the active palette in a `gpui::Global` called `GlobalTheme`.
 - Components access it via `ActiveTheme` (`cx.theme()`).
+- `Theme::tokens` exposes `DesignTokens` (sizes, radii, spacing,
+  typography, motion, and per-control geometry).
 
-## Default behavior
+## Recommended install (v0.3)
 
-If you install the default global theme:
+```rust
+use gpui::App;
+use yororen_ui::theme_system;
+
+fn init_theme(cx: &mut App) {
+    theme_system::install(cx, cx.window_appearance());
+}
+```
+
+`theme_system::install` builds a `ThemeSet` containing the default light
+and dark palettes and registers it as the global theme. If your app has
+its own asset bundle you can still ship your own colors — depend on
+`yororen-ui-core` directly and call `GlobalTheme::new_with_themes(...)`
+yourself (see below).
+
+## Default behavior (core only)
+
+If you depend on `yororen-ui-core` directly (without the theme package)
+and want the default palette without the helper, you can still call:
 
 ```rust
 use gpui::App;
@@ -168,4 +192,86 @@ Each status variant must provide:
   - `action.primary.bg` vs `action.primary.fg`
   - `status.*.bg` vs `status.*.fg`
 - Keep `content.on_primary` / `content.on_status` as "text on top of a solid color" values.
+
+## Validating a theme (CI)
+
+The `theme::validate` function returns a list of `Issue`s for a given
+`Theme`. The bundled light/dark palettes always pass with zero issues —
+run it on your custom themes in CI to catch low-contrast text and
+out-of-range token values before shipping.
+
+```rust
+use yororen_ui::theme::{validate, IssueKind};
+
+let issues = validate(&theme);
+for issue in &issues {
+    eprintln!("[theme] {}", issue.message);
+}
+assert!(issues.is_empty(), "theme validation failed");
+```
+
+Currently `validate` checks:
+
+- Contrast ratio for `surface.base`/`content.primary`,
+  `action.{neutral,primary,danger}`, all `status.*` (min 4.5:1),
+  and `border.focus` on `surface.base` (min 3.0:1).
+- Switch geometry: `tokens.control.switch.knob_size` must fit within
+  `track_h - padding*2`.
+- Range checks on `motion.pulse_min_opacity` / `motion.pulse_max_opacity`
+  (must lie in `[0.0, 1.0]`).
+
+`IssueKind` is a public enum (`ContrastTooLow`, `TokenOutOfRange`,
+`StatusTextInvisible`, `MalformedControlGeometry`) so you can write
+asserts in tests.
+
+## Design tokens (v0.3)
+
+Every `Theme` carries a `DesignTokens` struct that components read
+instead of hardcoded `px(...)` literals. Override fields in your custom
+theme to reshape the entire UI without editing component code.
+
+```rust
+use gpui::px;
+use yororen_ui::theme::{GlobalTheme, ThemeSet};
+
+let mut dark = yororen_ui::theme_system::dark();
+
+// Larger switch thumb for a denser, more "physical" feel
+dark.tokens.control.switch.knob_size = px(18.);
+
+// Slightly tighter spacing globally
+dark.tokens.spacing.gap_2 = px(6.);
+
+// Slow down modal motion
+dark.tokens.motion.duration_modal_fade = std::time::Duration::from_millis(280);
+
+cx.set_global(GlobalTheme::new_with_themes(
+    cx.window_appearance(),
+    ThemeSet::new(yororen_ui::theme_system::light()).dark(dark),
+));
+```
+
+Available namespaces (see `yororen_ui::theme::tokens`):
+
+- `tokens.sizes` — control heights (`control_h_xxs` … `control_h_xl`),
+  icon sizes (`icon_xxs` … `icon_xl`), avatar sizes, `status_dot`.
+- `tokens.radii` — `none`, `xs` (2), `sm` (4), `md` (6), `lg` (8),
+  `xl` (12), `pill` (9999).
+- `tokens.spacing` — `gap_0` … `gap_7` and `inset_xs` … `inset_xl`.
+- `tokens.typography` — `font_size_xxs` … `font_size_2xl`, line heights,
+  `weight_*`, `family_default`, `family_mono`.
+- `tokens.motion` — `duration_*` (in `Duration`) and `easing_*`
+  (`EasingFn` = `fn(f32) -> f32`), plus `pulse_*_opacity`,
+  `slide_distance`, `bounce_distance`.
+- `tokens.control` — one sub-struct per component
+  (`button`, `input`, `switch`, `checkbox`, `radio`, `select`,
+  `combo_box`, `slider`, `toast`, `modal`, `popover`, `dropdown`,
+  `badge`, `tag`, `skeleton`, `progress`, `avatar`, `tooltip`,
+  `disclosure`, `keybinding_input`, `split_button`, `search_input`,
+  `number_input`, `file_path_input`, `icon_button`, `toggle_button`,
+  `empty_state`, `list_item`, `tree_item`, `card`, `divider`, `form`,
+  `notification`, `focus_ring`).
+
+**Defaults are pinned to the v0.2 pixel values** so existing apps see
+no visual change after the v0.3 migration.
 

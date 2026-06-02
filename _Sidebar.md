@@ -3,11 +3,16 @@
 - [Home](Home)
 - [About](About)
 
+## Migration
+
+- [v0.2 → v0.3 guide](../../MIGRATION.md) — breaking release notes
+
 ## Guides
 
 - [Quick start](Guide-Quick-Start)
 - [Recommended practices](Guide-Recommended-Practices)
 - [Composing UI](Guide-Composing-UI)
+- [Theming](Guide-Theming)
 - [Animation](Guide-Animation)
 - [Notification](Guide-Notification)
 - [Agent Skills](Agent-Skills)

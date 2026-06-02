@@ -1,14 +1,22 @@
 # Demos
 
-This document showcases the four official yororen-ui demos, each focusing on different core features and use cases.
+> **v0.3:** Demos now live inside the workspace at
+> `crates/yororen-ui-demos/<name>/`. They are still separate
+> `cargo run`-able crates (each has its own `Cargo.toml`); they just
+> moved under the `crates/` directory and were reorganized into a
+> `yororen-ui-demos` workspace member.
+
+This document showcases the official yororen-ui demos, each focusing on different core features and use cases.
 
 ## Running Demos
 
-All demos are located in the `demo/` directory. Run them with:
+All demos live under `crates/yororen-ui-demos/`. Run them with:
 
 ```bash
-cd demo/<demo-name> && cargo run
+cd crates/yororen-ui-demos/<demo-name> && cargo run
 ```
+
+The top-level `cargo run -p <demo-name>` works from the workspace root too.
 
 ## Demo Overview
 
@@ -18,12 +26,14 @@ cd demo/<demo-name> && cargo run
 | [TodoList](#todolist) | Todo app template | Building full apps |
 | [FileBrowser](#file-browser) | File browser | Complex hierarchical data |
 | [ToastNotification](#toast-notification) | Toast demo | User feedback |
+| [PopoverPlacement](#popover-placement) | Popover anchoring demo | Anchor/placement tuning |
+| [TreeExpanded](#tree-expanded) | Tree expand/collapse demo | Tree component features |
 
 ---
 
 ## Counter
 
-**Path**: `demo/counter`
+**Path**: `crates/yororen-ui-demos/counter`
 
 **Purpose**: A minimal counter application demonstrating the most fundamental yororen-ui concepts.
 
@@ -37,14 +47,14 @@ cd demo/<demo-name> && cargo run
 **Run**:
 
 ```bash
-cd demo/counter && cargo run
+cd crates/yororen-ui-demos/counter && cargo run
 ```
 
 ---
 
 ## TodoList
 
-**Path**: `demo/todolist`
+**Path**: `crates/yororen-ui-demos/todolist`
 
 **Purpose**: A todo list application template demonstrating standard patterns and best practices for building complete yororen-ui applications.
 
@@ -59,14 +69,14 @@ cd demo/counter && cargo run
 **Run**:
 
 ```bash
-cd demo/todolist && cargo run
+cd crates/yororen-ui-demos/todolist && cargo run
 ```
 
 ---
 
 ## File Browser
 
-**Path**: `demo/file_browser`
+**Path**: `crates/yororen-ui-demos/file_browser`
 
 **Purpose**: A fully functional file browser demo showing how to render and interact with complex hierarchical data structures.
 
@@ -81,14 +91,14 @@ cd demo/todolist && cargo run
 **Run**:
 
 ```bash
-cd demo/file_browser && cargo run
+cd crates/yororen-ui-demos/file_browser && cargo run
 ```
 
 ---
 
 ## Toast Notification
 
-**Path**: `demo/toast_notification`
+**Path**: `crates/yororen-ui-demos/toast_notification`
 
 **Purpose**: Demonstrates the Toast notification component with various styles and usage patterns.
 
@@ -104,7 +114,38 @@ cd demo/file_browser && cargo run
 **Run**:
 
 ```bash
-cd demo/toast_notification && cargo run
+cd crates/yororen-ui-demos/toast_notification && cargo run
+```
+
+---
+
+## Popover Placement
+
+**Path**: `crates/yororen-ui-demos/popover_placement`
+
+**Purpose**: A small playground for `Popover` anchoring, offsets, and
+`PopoverPlacement` options. Useful for visually comparing the
+different placements when designing toolbars or menus.
+
+**Run**:
+
+```bash
+cd crates/yororen-ui-demos/popover_placement && cargo run
+```
+
+---
+
+## Tree Expanded
+
+**Path**: `crates/yororen-ui-demos/tree_expanded`
+
+**Purpose**: A focused demo of the `Tree` / `TreeItem` components with
+expand/collapse, drag-and-drop, and selection.
+
+**Run**:
+
+```bash
+cd crates/yororen-ui-demos/tree_expanded && cargo run
 ```
 
 ---

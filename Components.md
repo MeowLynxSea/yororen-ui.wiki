@@ -1,5 +1,12 @@
 # Components
 
+> **v0.3:** Components are unchanged at the API level. Internally every
+> one of them now reads geometry / typography / motion from
+> `cx.theme().tokens` instead of hardcoded `px(...)` values — see
+> `Guide-Theming` for the new `DesignTokens` namespaces, and the
+> [v0.3 changelog](Changelog#v03-2026-06-02--breaking-release) for the
+> upgrade story.
+
 This is an index of Components exposed by `yororen_ui::component`.
 
 Each component has a dedicated page with example code.

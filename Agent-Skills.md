@@ -12,7 +12,7 @@ The skills are split into small modules so the agent loads only what it needs:
 - `yororen-ui-user`: Router + output standards (when to use which module)
 - `yororen-ui-app-core`: App bootstrap (assets/theme/i18n/window) and project layout
 - `yororen-ui-state-inputs`: State + forms + modals + input best practices (avoid TextInput sync loops)
-- `yororen-ui-recipes`: End-to-end examples based on the demos (especially `demo/todolist`)
+- `yororen-ui-recipes`: End-to-end examples based on the demos (especially `crates/yororen-ui-demos/todolist`)
 
 ## Prerequisites
 
@@ -21,14 +21,14 @@ The skills are split into small modules so the agent loads only what it needs:
 
 ```toml
 [dependencies]
-yororen_ui = "0.2"
+yororen_ui = "0.3"
 ```
 
 Or from GitHub:
 
 ```toml
 [dependencies]
-yororen_ui = { git = "https://github.com/MeowLynxSea/yororen-ui.git", tag = "v0.2.0" }
+yororen_ui = { git = "https://github.com/MeowLynxSea/yororen-ui.git", tag = "v0.3.0" }
 ```
 
 ## Install
@@ -84,5 +84,5 @@ Practical approach:
 
 - Run `cargo metadata --format-version 1` in the app repo.
 - Find the `yororen_ui` package `manifest_path`.
-- Read docs/examples in that checkout (`README.md`, `demo/todolist/`, and `src/component/text_input.rs`).
+- Read docs/examples in that checkout (`README.md`, `crates/yororen-ui-demos/todolist/`, and `src/component/text_input.rs` in the core crate).
 
