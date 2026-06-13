@@ -130,8 +130,8 @@ instead of leaking raw `common.cancel` keys into the UI.
 ## Installing a locale
 
 Three locale crates ship — `yororen-ui-locale-en`,
-`yororen-ui-locale-zh-CN`, `yororen-ui-brutalism-renderer`'s sibling
-`yororen-ui-locale-ar`. Each exposes `translation_map() -> TranslationMap`
+`yororen-ui-locale-zh-CN`, and `yororen-ui-locale-ar`. Each
+exposes `translation_map() -> TranslationMap`
 and `install(cx: &mut gpui::App)`.
 
 The canonical install paths:

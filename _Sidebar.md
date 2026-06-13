@@ -5,7 +5,7 @@
 
 ## Migration
 
-- [Migration (v0.2 → v0.3)](Migration) — breaking release notes
+- [Migration (v0.2 → v0.3)](Migration) — single-crate → workspace, headless + JSON theme + renderer registry
 
 ## Guides
 

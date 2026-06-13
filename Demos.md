@@ -97,10 +97,15 @@ default and the brutalism renderer at runtime.
   **overlays**, **lists**.
 - A **virtualized list** of 10 000 rows demonstrating the
   headless `VirtualList` controller.
-- A **notification host** (`notification_host()`) wired to a
-  `NotificationCenter` global, with `ToastKind` (Neutral /
+- A **custom notification host** (see
+  [`gallery_demo/src/notifications_host.rs`](https://github.com/your-org/yororen-ui/blob/main/crates/yororen-ui-demos/gallery_demo/src/notifications_host.rs)
+  for the canonical `deferred_host` implementation) wired to
+  a `NotificationCenter` global, with `ToastKind` (Neutral /
   Success / Warning / Error / Info) exercised from the
-  toolbar.
+  toolbar. The v0.3 `notification_host()` factory in
+  `yororen-ui-default-renderer` is **dead code** — see
+  [Widgets](Widgets#planned-widgets-not-yet-shipped) for the
+  file:line citation.
 
 **Best for**: The single best reference when you need to
 copy a known-working pattern for any component, theme

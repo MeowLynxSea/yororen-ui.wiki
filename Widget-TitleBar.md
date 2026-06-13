@@ -263,9 +263,11 @@ Key shape decisions that match the planned `TitleBar`:
   [Heading](Component-Heading) and a subtle [Tag](Component-Tag).
 - **Trailing slot** owns the nav strip — a row of
   [ToggleButton](Component-ToggleButton) children with a single
-  `selected` field on your view state (`current_tab` here). Use
-  `cx.listener(|this, _ev, _w, cx| this.current_tab = ix)` to
-  keep `&mut Self` access in the closure.
+  `selected` field on your view state (`current_tab` here). The
+  planned gpui-ce 0.4 callback shape will likely use
+  `cx.listener(|this, _ev, _w, cx| this.current_tab = ix)`;
+  on gpui-ce 0.3 today, the working pattern is
+  `move |_, _, _| { entity.update(cx, |v, _| v.current_tab = ix) }`.
 - **Height** is whatever you set via `.h(...)`; the planned
   default of `h_10()` is `px(40.)` (matches Tailwind's `h-10`
   at the default 4-px grid).

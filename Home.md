@@ -1,7 +1,10 @@
 # Yororen UI Wiki
 
 This wiki documents **Yororen UI v0.3.0** — the headless-component,
-swappable-renderer build of the library. Earlier v0.2-era wiki pages
+swappable-renderer build of the library. v0.3 is a breaking release:
+v0.2 was a single crate with internal `component` and `widget`
+modules and a strong-typed Rust `Theme` struct (no JSON theme, no
+renderer registry, no headless layer). Earlier v0.2-era wiki pages
 have been rewritten; if a sample you read here fails to compile,
 double-check the version banner at the top of the page.
 
@@ -70,7 +73,9 @@ Practical end-to-end examples, copy-and-adapt:
 
 ## Demos
 
-Six runnable demos live in `crates/yororen-ui-demos/`:
+Six runnable demos live in `crates/yororen-ui-demos/` (each is a
+workspace member; the root `Cargo.toml` `[workspace] members` list
+is the source of truth for what builds):
 
 - `counter` — minimal counter, the canonical first example.
 - `gallery_demo` — every component in one scrolling window.
@@ -79,6 +84,13 @@ Six runnable demos live in `crates/yororen-ui-demos/`:
 - `theme_showcase` — live theme switching across multiple JSON
   themes.
 - `variant_showcase` — action / status / control variants.
+
+Older v0.2-era demo folders (`flavor_gallery`, `theme_compare`,
+`todolist`, `file_browser`, `popover_placement`, `tree_expanded`,
+`toast_notification`, `headless demo`, `i18n_showcase`, `modal_a11y`,
+`meta`) still exist on disk but are listed under `[workspace] exclude`
+until each is ported to the v0.3 headless API — they are written in
+the v0.2 component shape and do not compile.
 
 See [Demos](Demos) for what each one demonstrates and how to run it.
 

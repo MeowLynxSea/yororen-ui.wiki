@@ -29,11 +29,10 @@ use yororen_ui::headless::popover::{popover, PopoverState, PopoverPlacement};
 use yororen_ui::headless::label::label;
 use gpui::Entity;
 
-let toast_state: Entity<PopoverState> = cx.new(|cx| {
-    let mut s = PopoverState::new(cx);
+let toast_state: Entity<PopoverState> = PopoverState::new(&mut **cx);
+toast_state.update(cx, |s, _cx| {
     s.set_placement(PopoverPlacement::TopEnd);
     s.set_dismiss_on_outside_click(true);
-    s
 });
 
 popover("toast", toast_state)

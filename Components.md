@@ -251,8 +251,16 @@ context for the seven text inputs. It is idempotent (a
 `OnceLock` inside the crate) — calling it more than once is
 safe. The renderer wires the actions; this call only
 registers the keymap. The default-renderer's `install`
-call still does everything else you need (theme + the 38
-`TokenXxxRenderer` impls + notification host auto-bind).
+call still does everything else you need (theme + the
+54 default renderer impls + notification host auto-bind).
+
+> **Note on "38"**: the default-renderer and brutalism-renderer
+> crate-level docs and the brutalism `register_brutal_renderers`
+> comment both self-describe as "38" — that number is a stale
+> comment from the v0.2 design phase. The actual source-of-truth
+> count is **54** markers, one per headless component, listed in
+> `crates/yororen-ui-core/src/renderer/markers.rs` (see
+> [Design-Three-Layer-Architecture](Design-Three-Layer-Architecture#the-54-markers-and-54-trait-slots)).
 
 ## Marker types
 

@@ -33,8 +33,16 @@ that to `with_assets` instead.
 
 One call. This loads `system-light.json` or `system-dark.json`
 (chosen by `cx.window_appearance()`), installs the global
-`Theme`, and registers **38 default `TokenXxxRenderer` impls**
-against the core `RendererRegistry`.
+`Theme`, and registers the **54 default `XxxRenderer` impls**
+(one per headless component) against the core `RendererRegistry`.
+
+> **Note on "38"**: the default-renderer and brutalism-renderer
+> crate-level docs and the brutalism `register_brutal_renderers`
+> comment both self-describe as "38" — that number is a stale
+> comment from the v0.2 design phase. The actual source-of-truth
+> count is **54** markers, listed in
+> `crates/yororen-ui-core/src/renderer/markers.rs` (see
+> [Design-Three-Layer-Architecture](Design-Three-Layer-Architecture#the-54-markers-and-54-trait-slots)).
 
 ```rust
 use gpui::App;
@@ -168,7 +176,10 @@ fn main() {
     let app = Application::new().with_assets(UiAsset);
 
     app.run(|cx: &mut App| {
-        // 1) Renderer + theme (38 default TokenXxxRenderer impls).
+        // 1) Renderer + theme (54 default XxxRenderer impls — see
+        //    crates/yororen-ui-core/src/renderer/markers.rs for the
+        //    canonical list; the older "38" count is a stale
+        //    v0.2-era comment).
         renderer::install(cx, cx.window_appearance());
 
         // 2) Text-input keymap (idempotent — safe to call twice).
@@ -231,4 +242,4 @@ init** — themed component rendered before `install` ran, or
   patterns
 - [Guide-Recommended-Practices](Guide-Recommended-Practices) —
   the 6–10 rules every app converges on
-- [Migration guide v0.2 → v0.3](../../MIGRATION.md)
+- [Migration guide v0.2 → v0.3](Migration)

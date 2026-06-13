@@ -17,7 +17,7 @@
 # Cargo.toml
 [dependencies]
 yororen-ui = "0.3"          # meta-crate — re-exports core + default-renderer
-# yororen-ui-theme-system is gone. Themes are JSON files now.
+# No theme-* crate dep. Themes are JSON files now.
 ```
 
 ```rust
@@ -35,17 +35,18 @@ app.run(|cx| {
 ### Highlights
 
 - **Cargo workspace split.** `yororen-ui` is now a workspace of
-  four member crates, plus three locale crates and a demos folder:
+  member crates, three locale crates, and a demos folder:
   - `yororen-ui-core` — headless primitives (`headless::XxxProps`),
     animation, a11y, RTL, i18n mechanism, the `RendererRegistry`
     global, the markers module, the `Theme` type, and 13 embedded
-    universal SVG icons.
-  - `yororen-ui-default-renderer` — the 38 default
-    `TokenXxxRenderer` impls, the `install` / `install_with`
+    universal SVG icons. **54 component markers** are defined here
+    in `src/renderer/markers.rs`.
+  - `yororen-ui-default-renderer` — 54 default `TokenXxxRenderer`
+    impls (one per marker), the `install` / `install_with`
     bootstrap, and the bundled `system-light.json` /
     `system-dark.json` themes.
   - `yororen-ui-brutalism-renderer` (optional, behind the
-    `brutalism` feature) — 38 brutalist `BrutalXxxRenderer` impls
+    `brutalism` feature) — 54 brutalist `BrutalXxxRenderer` impls
     and the bundled `brutalism-light.json` / `brutalism-dark.json`
     themes.
   - `yororen-ui` (meta-crate) — re-exports the three above so a
@@ -61,30 +62,25 @@ app.run(|cx| {
   [Theming](Guide-Theming) for the path conventions and the
   authoring workflow.
 
-- **38 default renderers + 38 brutalism renderers.** Each headless
-  factory has exactly one trait slot. The default renderer fills
-  all 38 with `TokenXxxRenderer` impls (rounded look, soft shadow,
-  subtle motion). The brutalism renderer fills all 38 with
-  `BrutalXxxRenderer` impls (sharp corners, thick black borders,
-  hard offset shadows, monospace typography, high-contrast solid
-  colors). Install the one you want at boot — the rest of the app
-  doesn't change.
+- **54 default renderers + 54 brutalism renderers.** Each headless
+  factory has exactly one trait slot in the
+  `yororen-ui-core::renderer::markers` registry. The default
+  renderer fills all 54 with `TokenXxxRenderer` impls (rounded
+  look, soft shadow, subtle motion). The brutalism renderer fills
+  all 54 with `BrutalXxxRenderer` impls (sharp corners, thick
+  black borders, hard offset shadows, monospace typography,
+  high-contrast solid colors). Install the one you want at boot —
+  the rest of the app doesn't change.
 
 - **Brutalism feature flag.** The brutalism renderer is gated
   behind `features = ["brutalism"]`. Apps that never use it pay no
   compile time or binary size cost.
 
-- **Brutalism renderer replaces the removed `mini` renderer
-  feature.** The v0.2-era "mini" renderer was a 4-component demo;
-  brutalism is a full 38-component alternative, not a demo. It is
-  the canonical answer to "I want a different look without writing
-  my own renderer crate".
-
-- **`RendererRegistry` lives in core.** The registry is no longer
-  embedded inside `Theme`. It is a global installed by
-  `renderer::install`, keyed on the 38 markers in
+- **`RendererRegistry` lives in core.** The registry is keyed on
+  the 54 markers in
   `yororen-ui-core::renderer::markers`. Third-party renderer crates
-  can add their own markers for custom components.
+  can add their own markers for custom components and register
+  them via `cx.register_renderer_arc::<markers::X, dyn XxxRenderer>(...)`.
 
 - **Demos relocated to `crates/yororen-ui-demos/`.** The
   `demo/<name>/` folder is gone. Demos are workspace members now,
@@ -99,7 +95,7 @@ app.run(|cx| {
     themes.
   - `variant_showcase` — action / status / control variants.
   See [Demos](Demos) for what each one demonstrates and how to run
-  it. Older demo folders (`todolist`, `file_browser`,
+  it. Older v0.2-era demo folders (`todolist`, `file_browser`,
   `popover_placement`, `tree_expanded`, `toast_notification`,
   `flavor_gallery`, `theme_compare`, `i18n_showcase`,
   `modal_a11y`, `meta`, `headless demo`) are still in
@@ -115,10 +111,12 @@ app.run(|cx| {
   [Composing UI](Guide-Composing-UI) pages that match the v0.3
   API surface.
 
-### Headless API is unchanged
+### Headless API — what v0.3 lands
 
-The headless factory calls are the public contract and did not
-move:
+The headless factory calls in `yororen_ui::headless::*` are the
+v0.3 contract. v0.2 did not have a headless layer; v0.2 components
+lived under `yororen_ui::component::*` and v0.2 widgets under
+`yororen_ui::widget::*`, both of which are removed in v0.3.
 
 ```rust
 use yororen_ui::headless::button::button;
@@ -132,11 +130,9 @@ let themed = button("save", cx)
 let _ = label("count", "0", cx).render(cx);
 ```
 
-The `.apply(div)` pathway is unchanged and still does a11y only
-(focus handle, click handler, id). The v0.3.0 `.raw_hover(...)`
-knob has been removed — the headless core no longer injects any
-visual feedback. To get an opacity dip on hover, chain
-`.hover(|s| s.opacity(0.9))` after `.apply(...)`.
+The `.apply(div)` pathway still does a11y only (focus handle,
+click handler, id); the visual feedback is now the renderer's
+responsibility, supplied through the renderer trait impl.
 
 ### What is *not* in v0.3.0
 
@@ -149,55 +145,79 @@ visual feedback. To get an opacity dip on hover, chain
 
 ### Removed (from v0.2)
 
-- `yororen-ui-theme-system` Rust crate — replaced by
-  `themes/system-light.json` / `system-dark.json` in the
-  default-renderer crate.
-- `yororen-ui-theme-catppuccin`, `yororen-ui-theme-material`,
-  `yororen-ui-theme-mini` Rust crates — convert to JSON files.
-- The `mini` renderer feature — replaced by the
-  `brutalism` feature / `yororen-ui-brutalism-renderer` crate,
-  which is a full 38-component alternative, not a 4-component
-  demo.
-- `theme_system::install` / `theme_system::light()` /
-  `theme_system::dark()` — use `yororen_ui::renderer::install`
-  / `themes::system_light` / `themes::system_dark`.
+- `yororen_ui::component::*` module — the 50+ direct component
+  types from v0.2 (`component::button`, `component::text_input`,
+  `component::card`, …) are gone. Use the headless factories in
+  `yororen_ui::headless::*` instead.
+- `yororen_ui::widget::*` module — the v0.2 widgets
+  (`widget::titlebar`, `widget::virtual_list`) are gone.
+  `titlebar` no longer ships in v0.3; `virtual_list` is now a
+  headless factory in `yororen_ui::headless::virtual_list::*`.
+- `yororen_ui::theme::Theme` (the strong-typed Rust struct from
+  v0.2) — replaced by `Theme::from_json(...)` / `Theme::from_value(...)`.
+  v0.2's `Theme::default_dark()` / `default_light()` builders are
+  gone; you load a bundled JSON theme (`themes/system-light.json`
+  or `themes/system-dark.json`) via
+  `yororen_ui::renderer::install(cx, appearance)` instead.
+- The v0.2 install pattern (no helper existed in v0.2 — apps
+  constructed `Theme::default_dark()` themselves and set the
+  global) — replaced by `yororen_ui::renderer::install(cx, appearance)`
+  for the default renderer, or
+  `yororen_ui::brutalism_renderer::install(cx)` /
+  `install_with_default_theme(cx)` /
+  `install_with(cx, Theme::from_json(...)?)` for customisation.
 - `theme.renderers.get_button()` for new code (still works for
-  backward compat) — use `cx.renderer_arc::<markers::Button, dyn ButtonRenderer>()`.
-- `.raw_hover(...)` on headless props — chain `.hover(...)` after
-  `.apply(...)` instead.
+  backward compat in v0.2.x apps) — use
+  `cx.renderer_arc::<markers::Button, dyn ButtonRenderer>()`.
 - The 5 app-specific `IconName` variants (`Microsoft`,
   `Minecraft`, `Modpack`, `Server`, `PingIndicator`) — load them
   via `IconPath::External("icons/your.svg")` and ship the SVG with
   your app's `AssetSource`.
 
+> **Note on `yororen-ui-theme-*` crates.** The crate names
+> `yororen-ui-theme-system`, `yororen-ui-theme-catppuccin`,
+> `yororen-ui-theme-material`, and `yororen-ui-theme-mini` did
+> not exist in v0.2 and are not part of any v0.2 → v0.3 upgrade.
+> They briefly appeared during a v0.3 intermediate state and were
+> dropped (commit `af490386 chore(workspace): drop 4 theme-*
+> crates in favor of bundled JSON themes`). If you see wiki pages
+> or older migration notes claiming v0.2 had these crates or a
+> `theme_system::install(cx, …)` helper, that prose is wrong and
+> has been rewritten.
+
 ### Migration TL;DR (full guide: [Migration](Migration))
 
 ```rust
 // main.rs — before (v0.2)
-use yororen_ui::theme_system;
-theme_system::install(cx, cx.window_appearance());
+use yororen_ui::theme::Theme;
+use yororen_ui::component::button::button;
+
+let theme = Theme::default_dark();
+// ... construct theme + assets yourself; v0.2 had no install helper
 
 // main.rs — after (v0.3)
 use yororen_ui::renderer;
+use yororen_ui::headless::button::button;
+
 renderer::install(cx, cx.window_appearance());
+let themed = button("save", cx).caption("Save").render(cx);
 ```
 
 ```toml
 # Cargo.toml — before
 [dependencies]
 yororen-ui = "0.2"
-yororen-ui-theme-system = "0.2"
 
 # Cargo.toml — after
 [dependencies]
 yororen-ui = "0.3"
-# yororen-ui-theme-system is gone. Themes are JSON files.
+# No theme-* crate dep. Themes are JSON files, bundled in the default-renderer crate.
 ```
 
-See the [Migration guide](Migration) for the full 8-section
-walkthrough (workspace change, install, JSON-backed theme,
-`RendererRegistry` move, brutalism, removed theme crates,
-headless API unchanged, summary checklist).
+See the [Migration guide](Migration) for the full walkthrough
+(workspace change, headless API move, JSON-backed theme,
+`RendererRegistry` move, brutalism, callback pattern
+`cx.entity().clone()`, render-arity changes for IME inputs).
 
 ## Earlier versions
 

@@ -2,9 +2,9 @@
 
 Eight rules every v0.3 app converges on. They are not aesthetic
 preferences — each one corresponds to a real failure mode in
-the five live demos (`counter`, `layers_demo`, `inputs_demo`,
-`gallery_demo`, `theme_showcase`) or in the headless factory
-contracts.
+the six live demos (`counter`, `gallery_demo`, `inputs_demo`,
+`layers_demo`, `theme_showcase`, `variant_showcase`) or in the
+headless factory contracts.
 
 ## 1) Clone the entity once per `on_*` closure
 

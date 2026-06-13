@@ -13,7 +13,7 @@ you compose at the import boundary:
 | Layer | Crate | Role |
 |---|---|---|
 | **headless** | [`yororen-ui-core`](https://crates.io/crates/yororen-ui-core) | data + state machine + a11y. No visual decisions. |
-| **renderer** | [`yororen-ui-default-renderer`](https://crates.io/crates/yororen-ui-default-renderer) (or `-brutalism-`) | turns props into a styled `Div`. 38 trait impls. |
+| **renderer** | [`yororen-ui-default-renderer`](https://crates.io/crates/yororen-ui-default-renderer) (or `-brutalism-`) | turns props into a styled `Div`. 54 marker slots, filled with `Token*` or `Brutal*` impls. |
 | **theme** | a JSON file | palette + tokens the renderer reads by path. |
 
 The meta-crate [`yororen-ui`](https://crates.io/crates/yororen-ui)
@@ -74,7 +74,10 @@ The full architecture write-up lives in
 
 The library is at **v0.3.0** (released 2026-06-12). v0.3 is the
 first release built on the headless core + swappable renderer
-split. v0.2-era wiki pages have been rewritten; see the
+split. v0.2 was a single crate (`yororen_ui`) with internal
+`component` and `widget` modules and a strong-typed Rust `Theme`
+struct (no JSON theme, no renderer registry, no headless layer);
+v0.2-era wiki pages have been rewritten to match v0.3. See the
 [Migration guide](Migration) and the [Changelog](Changelog) for the
 full list of breaking changes.
 
@@ -82,7 +85,9 @@ v0.3.0 ships:
 
 - 6 demos in `crates/yororen-ui-demos/` (counter, gallery_demo,
   inputs_demo, layers_demo, theme_showcase, variant_showcase).
-- 38 default + 38 brutalism renderers.
+- 54 default `TokenXxxRenderer` impls and 54 brutalism
+  `BrutalXxxRenderer` impls, one per marker slot in
+  `yororen-ui-core/src/renderer/markers.rs`.
 - 3 bundled locales (`en`, `zh-CN`, `ar`).
 - 1 system theme per light/dark mode for the default renderer; 1
   per light/dark for the brutalism renderer.

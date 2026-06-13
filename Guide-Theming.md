@@ -34,8 +34,16 @@ fn init_renderer(cx: &mut App) {
 
 This is the one-call bootstrap. It picks `system-light.json` or
 `system-dark.json` by OS appearance, installs the global
-`Theme`, and registers the 38 default `TokenXxxRenderer` impls
-against the core `RendererRegistry`.
+`Theme`, and registers the **54 default `XxxRenderer` impls**
+(one per headless component) against the core `RendererRegistry`.
+
+> **Note on "38"**: the default-renderer and brutalism-renderer
+> crate-level docs and the brutalism `register_brutal_renderers`
+> comment both self-describe as "38" — that number is a stale
+> comment from the v0.2 design phase. The actual source-of-truth
+> count is **54** markers, listed in
+> `crates/yororen-ui-core/src/renderer/markers.rs` (see
+> [Design-Three-Layer-Architecture](Design-Three-Layer-Architecture#the-54-markers-and-54-trait-slots)).
 
 If you build your own theme (brand palette, high-contrast
 variant, dark mode for a specific vertical), depend on

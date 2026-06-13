@@ -70,7 +70,11 @@ let modal_host = modal("settings", app.modal_state.clone())
     .child(/* ... */)
     .render(cx);
 
-let toast_host = /* notification_host element, priority 3 */;
+// (your app's custom notification host, see
+//  gallery_demo/src/notifications_host.rs::deferred_host for the
+//  canonical v0.3 pattern; the `notification_host()` factory in
+//  yororen-ui-default-renderer is dead code and not a public API)
+let toast_host = /* your deferred host, priority 3 */;
 
 deferred(content.with_priority(0))
     .with_priority(0)
