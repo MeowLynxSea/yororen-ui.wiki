@@ -44,7 +44,7 @@ The full architecture write-up lives in
   (`en`, `zh-CN`, `ar`) ship in the meta-crate; `ar` flips the layout
   to RTL via `cx.i18n().text_direction()`. App strings are JSON
   `TranslationMap`s layered on top.
-- **Embedded assets.** 13 universal SVG icons live in
+- **Embedded assets.** 20+ universal SVG icons live in
   `yororen-ui-core/assets/icons/`; a `CompositeAssetSource` lets your
   app ship its own alongside.
 
@@ -74,12 +74,8 @@ The full architecture write-up lives in
 
 The library is at **v0.3.0** (released 2026-06-12). v0.3 is the
 first release built on the headless core + swappable renderer
-split. v0.2 was a single crate (`yororen_ui`) with internal
-`component` and `widget` modules and a strong-typed Rust `Theme`
-struct (no JSON theme, no renderer registry, no headless layer);
-v0.2-era wiki pages have been rewritten to match v0.3. See the
-[Migration guide](Migration) and the [Changelog](Changelog) for the
-full list of breaking changes.
+split. See the [Changelog](Changelog) for the v0.3.0 release
+notes.
 
 v0.3.0 ships:
 

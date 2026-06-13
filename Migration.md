@@ -1,9 +1,6 @@
 # Migration guide — v0.2 → v0.3
 
-> This page **is** the v0.2 → v0.3 migration guide. It is the
-> single source of truth — the repo-root `MIGRATION.md` is now
-> a thin redirect to this page. If you spot a drift, fix it
-> here.
+> This page **is** the v0.2 → v0.3 migration guide. 
 
 # v0.2 → v0.3 Migration Guide
 

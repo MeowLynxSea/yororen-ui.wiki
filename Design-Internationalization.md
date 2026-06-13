@@ -5,8 +5,7 @@
 > formatters, embedded `en` / `zh-CN` / `ar` JSON files). The
 > 9-language hardcoded `DefaultPlaceholders` table is now considered
 > **legacy** — the recommended way to set placeholders is to pass
-> them explicitly via `.placeholder(...)` on each component. See
-> the v0.2 → v0.3 migration guide for the full rationale.
+> them explicitly via `.placeholder(...)` on each component.
 
 The i18n framework provides multi-language support, plural forms,
 number / date / currency formatting, and RTL (right-to-left) layout

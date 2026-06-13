@@ -1,8 +1,8 @@
 # TitleBar
 
-> **v0.3 status: planned.** `TitleBar` is referenced in
+> **Status: planned.** `TitleBar` is referenced in
 > [Widgets](Widgets) and the meta-crate `README`, but **no
-> implementation ships in v0.3**. There is no
+> implementation ships yet**. There is no
 > `yororen_ui::widget::TitleBar`, no `TitleBarConfig`, no
 > `titlebar_with_items_and_config(...)`, no `Navigator`, and no
 > `Entity<TitleBarState>` anywhere in the workspace. The only
@@ -13,9 +13,8 @@
 
 This page exists so the [Widgets](Widgets) sidebar link resolves
 to something useful. The sections below describe the **planned**
-v0.4 shape (the v0.2-era API documented in the previous
-revision of this page) and a **v0.3 workaround** that builds
-equivalent window chrome from existing primitives.
+shape and a **current workaround** that builds equivalent window
+chrome from existing primitives.
 
 ## When to use (planned)
 
@@ -30,7 +29,7 @@ Not a good fit:
   simple "tabs" model; you may want your own widget and state
   model for hierarchical routing.
 
-## Planned sections (v0.4)
+## Planned sections
 
 The planned `TitleBar` exposes three slots the caller composes
 into:
@@ -48,11 +47,11 @@ Customization: each slot is a `Div` children list the caller
 composes via the `*_with_items` / `*_with_config` constructors
 below.
 
-## Planned API (v0.4, not shipped)
+## Planned API (not shipped)
 
-> None of the symbols below exist in v0.3. They are listed so
-> the wiki cross-link is honest about what was promised in
-> v0.2-era docs and what still needs to land.
+> None of the symbols below exist yet. They are listed so
+> the wiki cross-link is honest about what was promised and
+> what still needs to land.
 
 State ownership (planned): the `TitleBar` widget **owns an
 `Entity<TitleBarState>`** — the current page index lives on the
@@ -84,19 +83,19 @@ page to render. This matches the [Widgets](Widgets) page's
 
 ### Planned notes
 
-These are the planned v0.4 behaviors — they are **not**
-implemented in v0.3:
+These are the planned behaviors — they are **not**
+implemented yet:
 
 - On macOS, `TitleBar` reserves space for the traffic lights
   when the window is not fullscreen.
 - Double-clicking the title bar triggers window zoom / maximize.
 
-## Planned example (v0.4 — will not compile in v0.3)
+## Planned example (will not compile yet)
 
 > **This example is illustrative.** The exact public `TitleBar`
 > struct field layout, `TitleBarConfig` builder methods, and
 > `titlebar_with_items_and_config` parameter order are not yet
-> fixed — they are the **planned** v0.4 surface documented in
+> fixed — they are the **planned** surface documented in
 > the tables above. Once `TitleBar` lands, the field names
 > below (`nav_items`, `title`, `badge`, `current_page`) and
 > the constructor call should match the real source; until
@@ -104,7 +103,7 @@ implemented in v0.3:
 > Rust.
 
 ```rust
-// v0.4 SHAPE — does not compile against v0.3.
+// PLANNED SHAPE — does not compile against the current source.
 // Planned surface only; field names + constructor order are
 // illustrative and will be confirmed against the real source
 // when TitleBar lands.
@@ -114,7 +113,7 @@ use yororen_ui::widget::{
     titlebar_with_items_and_config,
 };
 
-/// `Root` is a v0.4 application shell. The TitleBar entity
+/// `Root` is the planned application shell. The TitleBar entity
 /// owns the current page index — your root view reads it to
 /// decide which page to render.
 struct Root {
@@ -189,7 +188,7 @@ struct is well-formed enough to be a meaningful sketch:
 | `badge` | The string passed to `TitleBarConfig::badge(...)`. | Mirrors the config's optional `badge` field. |
 | `last_page` | The most recent `current_page(cx)` value. | Derived from the entity each frame. |
 
-## What to use today (v0.3) — worked example
+## What to use today — worked example
 
 Until `TitleBar` lands, build window chrome yourself from
 existing primitives. The example below is a 3-tab navigation
@@ -215,7 +214,7 @@ impl Render for Root {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Center: title + optional badge. `tag` exposes
         // disabled / closable / selected / on_click — no `variant`
-        // builder in v0.3; the renderer picks the default look.
+        // builder yet; the renderer picks the default look.
         let center = div()
             .flex()
             .flex_row()
@@ -264,9 +263,7 @@ Key shape decisions that match the planned `TitleBar`:
 - **Trailing slot** owns the nav strip — a row of
   [ToggleButton](Component-ToggleButton) children with a single
   `selected` field on your view state (`current_tab` here). The
-  planned gpui-ce 0.4 callback shape will likely use
-  `cx.listener(|this, _ev, _w, cx| this.current_tab = ix)`;
-  on gpui-ce 0.3 today, the working pattern is
+  callback shape on gpui-ce 0.3 today is
   `move |_, _, _| { entity.update(cx, |v, _| v.current_tab = ix) }`.
 - **Height** is whatever you set via `.h(...)`; the planned
   default of `h_10()` is `px(40.)` (matches Tailwind's `h-10`
@@ -284,10 +281,10 @@ lights paint over your chrome and reserve the left padding via
 
 ## See also
 
-- [Widgets](Widgets) — v0.3 widget index.
+- [Widgets](Widgets) — widget index.
 - [Composing UI](Guide-Composing-UI) — patterns for assembling
-  a window chrome from existing primitives in v0.3.
+  a window chrome from existing primitives.
 - [Heading](Component-Heading), [Tag](Component-Tag),
   [ToggleButton](Component-ToggleButton),
   [IconButton](Component-IconButton) — primitives used in the
-  v0.3 workaround.
+  workaround.

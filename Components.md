@@ -1,6 +1,6 @@
 # Components
 
-> **v0.3:** Components live in `yororen-ui-core/src/headless/`
+> Components live in `yororen-ui-core/src/headless/`
 > as factory functions returning `XxxProps` builders. Every
 > factory has a `.render(cx)` method that resolves through
 > `cx.renderer_arc::<markers::Xxx, dyn XxxRenderer>()` and
@@ -15,11 +15,6 @@
 > `yororen_ui::headless::button::button` is the canonical,
 > preferred path — use it when there is any naming-collision
 > risk.
->
-> There is **no `yororen_ui::component` module** in v0.3.
-> The v0.2-era flat `yororen_ui::component::button` import
-> path is gone; use `yororen_ui::headless::button` (or
-> the preferred fully-qualified path) instead.
 
 This page indexes every component shipped under
 `yororen_ui::headless`. Each entry links to its dedicated
@@ -233,9 +228,9 @@ user-facing components).
 > full recipe.
 >
 > The legacy wiki pages [Component-Toast](Component-Toast)
-> and [Component-Helpers](Component-Helpers) document v0.2
-> APIs and are **not** updated for v0.3; treat them as
-> historical until a v0.3 port lands.
+> and [Component-Helpers](Component-Helpers) document older
+> APIs and are **not** updated; treat them as
+> historical until a port lands.
 
 ## One-time startup calls
 
@@ -253,14 +248,6 @@ safe. The renderer wires the actions; this call only
 registers the keymap. The default-renderer's `install`
 call still does everything else you need (theme + the
 54 default renderer impls + notification host auto-bind).
-
-> **Note on "38"**: the default-renderer and brutalism-renderer
-> crate-level docs and the brutalism `register_brutal_renderers`
-> comment both self-describe as "38" — that number is a stale
-> comment from the v0.2 design phase. The actual source-of-truth
-> count is **54** markers, one per headless component, listed in
-> `crates/yororen-ui-core/src/renderer/markers.rs` (see
-> [Design-Three-Layer-Architecture](Design-Three-Layer-Architecture#the-54-markers-and-54-trait-slots)).
 
 ## Marker types
 

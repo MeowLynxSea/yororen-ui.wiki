@@ -5,7 +5,7 @@
 
 ## Migration
 
-- [Migration (v0.2 → v0.3)](Migration) — single-crate → workspace, headless + JSON theme + renderer registry
+- [Migration](Migration) — single-crate → workspace, headless + JSON theme + renderer registry
 
 ## Guides
 
@@ -98,7 +98,6 @@
 - [Slider](Component-Slider)
 - [Switch](Component-Switch)
 - [TextArea](Component-TextArea)
-- [TextEditState](Component-TextEditState)
 - [TextInput](Component-TextInput)
 
 ### List / Data
@@ -114,12 +113,9 @@
 - [Popover](Component-Popover)
 - [DropdownMenu](Component-DropdownMenu)
 - [Modal](Component-Modal)
-- [Toast](Component-Toast)
 
 ### Progress / Status
 
-- [Spinner](Component-Spinner)
 - [ProgressBar](Component-ProgressBar)
-- [ProgressCircle](Component-ProgressCircle)
 - [Skeleton](Component-Skeleton)
 - [EmptyState](Component-EmptyState)

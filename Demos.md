@@ -1,11 +1,8 @@
 # Demos
 
-> **v0.3:** All six demos are workspace members under
+> All six demos are workspace members under
 > `crates/yororen-ui-demos/`. The `Cargo.toml` `[workspace]`
 > `members` list is the source of truth for what builds.
-> Twelve more v0.2-era demo folders still exist on disk but
-> are listed under `[workspace] exclude` until each is ported
-> to the v0.3 headless API — do not claim they run.
 
 This page lists the six demos that ship with the v0.3
 workspace, each focused on a different aspect of the
@@ -102,8 +99,8 @@ default and the brutalism renderer at runtime.
   for the canonical `deferred_host` implementation) wired to
   a `NotificationCenter` global, with `ToastKind` (Neutral /
   Success / Warning / Error / Info) exercised from the
-  toolbar. The v0.3 `notification_host()` factory in
-  `yororen-ui-default-renderer` is **dead code** — see
+  toolbar. The `notification_host()` factory in
+  `yororen-ui-default-renderer` is dead code — see
   [Widgets](Widgets#planned-widgets-not-yet-shipped) for the
   file:line citation.
 
@@ -160,7 +157,7 @@ cargo run -p inputs-demo
 **Package**: `layers-demo`
 
 **Purpose**: Three side-by-side panels demonstrating the
-v0.3 three-layer architecture in action — the same
+three-layer architecture in action — the same
 `headless::button` factory, three completely different
 visual outcomes.
 
@@ -241,7 +238,7 @@ different `action.<variant>.*` slot from the theme JSON.
 
 - Exercises the three shipped `ActionVariantKind`s:
   `Neutral`, `Primary`, `Danger`.
-- Shows the v0.3 headless API path: variant is read by the
+- Shows the headless API path: variant is read by the
   renderer's `ButtonRenderState` (built per-render inside
   `default_render`). To exercise a non-default variant the
   demo pulls the renderer through the new core registry:
@@ -266,13 +263,12 @@ cargo run -p variant-showcase-demo
 
 ---
 
-## Demos on the exclude list (not yet ported to v0.3)
+## Demos on the exclude list (not yet ported)
 
-The `Cargo.toml` `[workspace] exclude` list contains twelve
-v0.2-era demo folders. They are still on the v0.2 component
-shape and do not compile against the v0.3 headless API.
-They stay excluded until each is ported. **Do not claim any
-of them runs.**
+The `Cargo.toml` `[workspace] exclude` list contains a
+handful of demo folders. They are not yet ported to the
+current headless API and do not compile. **Do not claim
+any of them runs.**
 
 - `flavor_gallery`
 - `theme_compare`

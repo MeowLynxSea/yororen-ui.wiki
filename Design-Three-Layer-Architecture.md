@@ -117,13 +117,6 @@ That's **54 markers**, each paired with a corresponding `XxxRenderer`
 trait in `yororen-ui-core/src/renderer/<name>.rs` — so 54 trait
 slots. The default and brutalism renderers each implement all 54.
 
-> Note on "38": the `yororen-ui-default-renderer` and
-> `yororen-ui-brutalism-renderer` crate-level docs and the brutalism
-> `register_brutal_renderers` comment both self-describe as "38" —
-> that number is a stale comment from the v0.2 design phase. The
-> actual source-of-truth count is 54 (see
-> `crates/yororen-ui-core/src/renderer/markers.rs`).
-
 ## The three render pathways
 
 Every headless factory exposes **both** `.apply(div)` and `.render(cx)`

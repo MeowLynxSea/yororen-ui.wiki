@@ -1,16 +1,7 @@
 # Yororen UI Wiki
 
 This wiki documents **Yororen UI v0.3.0** — the headless-component,
-swappable-renderer build of the library. v0.3 is a breaking release:
-v0.2 was a single crate with internal `component` and `widget`
-modules and a strong-typed Rust `Theme` struct (no JSON theme, no
-renderer registry, no headless layer). Earlier v0.2-era wiki pages
-have been rewritten; if a sample you read here fails to compile,
-double-check the version banner at the top of the page.
-
-> **Upgrading from v0.2?** v0.3 is a breaking release. Start at
-> [Migration (v0.2 → v0.3)](Migration), then read
-> [Changelog](Changelog).
+swappable-renderer build of the library.
 
 ## What is Yororen UI?
 
@@ -85,20 +76,13 @@ is the source of truth for what builds):
   themes.
 - `variant_showcase` — action / status / control variants.
 
-Older v0.2-era demo folders (`flavor_gallery`, `theme_compare`,
-`todolist`, `file_browser`, `popover_placement`, `tree_expanded`,
-`toast_notification`, `headless demo`, `i18n_showcase`, `modal_a11y`,
-`meta`) still exist on disk but are listed under `[workspace] exclude`
-until each is ported to the v0.3 headless API — they are written in
-the v0.2 component shape and do not compile.
-
 See [Demos](Demos) for what each one demonstrates and how to run it.
 
 ## Reference
 
 - [Components](Components) — index of all component pages.
 - [Widgets](Widgets) — index of all widget pages.
-- [Migration (v0.2 → v0.3)](Migration) — breaking-change walkthrough
+- [Migration](Migration) — breaking-change walkthrough
   with before/after code.
 - [Changelog](Changelog) — release notes for v0.3.0.
 

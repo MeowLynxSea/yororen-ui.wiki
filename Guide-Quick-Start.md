@@ -1,8 +1,7 @@
 # Quick start
 
-> **v0.3 note:** Yororen UI v0.3 is a **headless-API** rewrite. The
-> runtime still bundles the same `yororen_ui` meta-crate you
-> import, but every primitive is now a **headless factory** that
+> **Note:** This page assumes Yororen UI v0.3, the headless-API
+> rewrite. Every primitive is a **headless factory** that
 > returns a props builder (`button`, `text_input`, `virtual_list`,
 > `modal`, …). The visual layer is chosen separately via
 > `renderer::install(cx, …)`. The defaults work out of the box;
@@ -35,14 +34,6 @@ One call. This loads `system-light.json` or `system-dark.json`
 (chosen by `cx.window_appearance()`), installs the global
 `Theme`, and registers the **54 default `XxxRenderer` impls**
 (one per headless component) against the core `RendererRegistry`.
-
-> **Note on "38"**: the default-renderer and brutalism-renderer
-> crate-level docs and the brutalism `register_brutal_renderers`
-> comment both self-describe as "38" — that number is a stale
-> comment from the v0.2 design phase. The actual source-of-truth
-> count is **54** markers, listed in
-> `crates/yororen-ui-core/src/renderer/markers.rs` (see
-> [Design-Three-Layer-Architecture](Design-Three-Layer-Architecture#the-54-markers-and-54-trait-slots)).
 
 ```rust
 use gpui::App;
@@ -178,8 +169,7 @@ fn main() {
     app.run(|cx: &mut App| {
         // 1) Renderer + theme (54 default XxxRenderer impls — see
         //    crates/yororen-ui-core/src/renderer/markers.rs for the
-        //    canonical list; the older "38" count is a stale
-        //    v0.2-era comment).
+        //    canonical list).
         renderer::install(cx, cx.window_appearance());
 
         // 2) Text-input keymap (idempotent — safe to call twice).
@@ -242,4 +232,3 @@ init** — themed component rendered before `install` ran, or
   patterns
 - [Guide-Recommended-Practices](Guide-Recommended-Practices) —
   the 6–10 rules every app converges on
-- [Migration guide v0.2 → v0.3](Migration)

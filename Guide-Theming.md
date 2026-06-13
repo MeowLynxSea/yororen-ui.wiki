@@ -1,6 +1,6 @@
 # Theming
 
-> **v0.3 note:** The theme is now a JSON-backed
+> **Note:** The theme is a JSON-backed
 > `pub struct Theme(pub serde_json::Value)`. There is no Rust
 > schema — renderers read paths like `action.primary.bg` via
 > `cx.theme().get_color(…)`, and your code can do the same. The
@@ -21,7 +21,7 @@
   falls back to renderer defaults via `get_color`'s
   `Option<Hsla>` return type.
 
-## Recommended install (v0.3 default)
+## Recommended install (default)
 
 ```rust
 use gpui::App;
@@ -36,14 +36,6 @@ This is the one-call bootstrap. It picks `system-light.json` or
 `system-dark.json` by OS appearance, installs the global
 `Theme`, and registers the **54 default `XxxRenderer` impls**
 (one per headless component) against the core `RendererRegistry`.
-
-> **Note on "38"**: the default-renderer and brutalism-renderer
-> crate-level docs and the brutalism `register_brutal_renderers`
-> comment both self-describe as "38" — that number is a stale
-> comment from the v0.2 design phase. The actual source-of-truth
-> count is **54** markers, listed in
-> `crates/yororen-ui-core/src/renderer/markers.rs` (see
-> [Design-Three-Layer-Architecture](Design-Three-Layer-Architecture#the-54-markers-and-54-trait-slots)).
 
 If you build your own theme (brand palette, high-contrast
 variant, dark mode for a specific vertical), depend on
