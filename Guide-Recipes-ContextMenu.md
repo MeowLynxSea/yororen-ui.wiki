@@ -1,7 +1,7 @@
-# Recipe: Context menu on a list row (`context_menu_trigger` + `popover`)
+# Recipe: Context menu on a list row (`popover` + right-click)
 
-This recipe shows how to attach a right-click context menu to a
-row using the v0.3 headless API.
+This recipe shows how to attach a right-click context menu to
+a row using the v0.3 headless API.
 
 Goal:
 
@@ -11,44 +11,43 @@ Goal:
 
 ## Building blocks
 
-- **`context_menu_trigger`** — headless factory that wires a
-  right-click handler. Lives in
-  `crates/yororen-ui-core/src/headless/context_menu_trigger.rs`.
-  Exposes `.on_show(point, window, cx)` — your callback opens
-  the popover. `context_menu_trigger(id, cx)` takes 2 args.
 - **`popover`** — headless composite that anchors content next
   to its trigger. Lives in
   `crates/yororen-ui-core/src/headless/popover.rs`. Owns an
   `Entity<PopoverState>` with `open()` / `close()` / `toggle()`.
   The renderer floats the content beside the trigger when
   `state.is_open()`.
-- **`dropdown_menu`** / **`menu`** — body variants. `menu`
-  (headless body-only shell) plus `DropdownItem::Item(...)` /
-  `DropdownItem::Separator` are the menu primitives; the
-  `dropdown_menu` factory wraps a trigger + content. See
-  [Component-DropdownMenu](Component-DropdownMenu).
+- **`menu`** — headless body-only shell that renders one row
+  per `DropdownItem`. Lives in
+  `crates/yororen-ui-core/src/headless/menu.rs`. The renderer's
+  click handler fires `state.on_select`.
+- **Right-click on a `div`** — wire `.on_mouse_down(MouseButton::Right, …)`
+  on the row. There is no `context_menu_trigger` primitive in
+  v0.3 (it was removed because it added no behaviour over a
+  plain `div().on_mouse_down(...)`); do it directly on the row.
 
-## Pattern: popover-with-menu triggered by right click
+## Pattern: popover-driven menu triggered by right click
 
-The clean shape is a `popover` whose `trigger` is a
-`context_menu_trigger`-wrapped row, and whose `content` is a
-`dropdown_menu` driven by an `Entity<DropdownMenuState>`. The
-right-click handler opens the popover; the dropdown's
-`set_on_select` callback dispatches the action.
+The clean shape is a `popover` whose `trigger` is a row that
+captures right-click, and whose `content` is a `menu` driven
+by an `Entity<MenuState>`. The right-click handler opens the
+popover; the menu's `set_on_select` callback dispatches the
+action and closes the popover.
 
 ```rust
-use gpui::{Context, IntoElement, ParentElement, Render, SharedString, Window, div};
-use yororen_ui::headless::context_menu_trigger::context_menu_trigger;
+use gpui::{Context, IntoElement, MouseButton, ParentElement, Render, SharedString, Window, div};
+use yororen_ui::headless::button::button;
 use yororen_ui::headless::dropdown_menu::{
-    DropdownItem, DropdownMenuItem, DropdownMenuState, dropdown_menu,
+    DropdownItem, DropdownMenuItem,
 };
 use yororen_ui::headless::list_item::list_item;
+use yororen_ui::headless::menu::{menu, MenuState};
 use yororen_ui::headless::popover::{PopoverState, popover};
 
 pub struct RowWithMenu {
     pub row_label:     String,
     pub popover_state: gpui::Entity<PopoverState>,
-    pub menu_state:    gpui::Entity<DropdownMenuState>,
+    pub menu_state:    gpui::Entity<MenuState>,
 }
 
 impl RowWithMenu {
@@ -56,7 +55,7 @@ impl RowWithMenu {
         Self {
             row_label: "Row".into(),
             popover_state: PopoverState::new(cx),
-            menu_state:    DropdownMenuState::new(cx),
+            menu_state:    MenuState::new(cx),
         }
     }
 }
@@ -68,9 +67,9 @@ impl Render for RowWithMenu {
         let popover_for_open  = popover_state.clone();
         let popover_for_close = popover_state.clone();
 
-        // Wire the menu items + on_select once per render (cheap;
-        // `DropdownMenuState` stores the callbacks for the renderer's
-        // click handlers to fire).
+        // Wire the menu items + on_select once per render
+        // (cheap; `MenuState` stores the callbacks for the
+        // renderer's click handlers to fire).
         menu_state.update(cx, |s, _cx| {
             s.set_items(vec![
                 DropdownItem::Item(DropdownMenuItem::new("open",   "Open")),
@@ -90,29 +89,25 @@ impl Render for RowWithMenu {
             });
         });
 
-        // The trigger: a list_item wrapped in context_menu_trigger.
-        // Right-click fires on_show → we open the popover.
+        // The trigger: a row that captures right-click. There is
+        // no `context_menu_trigger` factory — wire the
+        // mouse-down handler directly on the row.
+        let popover_state_for_open = popover_state.clone();
         let row = list_item("row-content", self.row_label.clone(), cx)
             .selected(false)
-            .render(cx);
+            .render(cx)
+            .on_mouse_down(MouseButton::Right, move |_ev, _window, cx| {
+                popover_state_for_open.update(cx, |s, _cx| s.toggle());
+            });
 
-        let trigger = context_menu_trigger("row-trigger", &mut *cx)
-            .on_show({
-                let popover_state = popover_state.clone();
-                move |_point, _w, cx| {
-                    popover_state.update(cx, |s, _cx| s.toggle());
-                }
-            })
-            .apply(row);
-
-        // The body: a dropdown_menu driven by menu_state.
-        let content = dropdown_menu("row-menu", menu_state.clone()).render(cx);
+        // The body: a menu driven by menu_state.
+        let content = menu("row-menu", menu_state.clone()).render(cx);
 
         // The popover composes trigger + content. The renderer
-        // floats `content` next to `trigger` when popover_state
+        // floats `content` next to `row` when popover_state
         // is open.
         popover("row-menu", popover_for_open)
-            .trigger(trigger.into_any_element())
+            .trigger(row.into_any_element())
             .content(content)
             .render(cx)
     }
@@ -121,18 +116,12 @@ impl Render for RowWithMenu {
 
 ### Notes
 
-- `context_menu_trigger(id, cx)` returns a
-  `ContextMenuTriggerProps` that supports `.on_show(point,
-  window, cx)` and `.apply(div)` — the `apply` path wires the
-  right-click mouse handler. There's no `.render(cx)` because
-  the visual is whatever div you pass to `apply` (here, a
-  `list_item`).
-- Right-click position is delivered to `on_show` via
-  `&gpui::Point<gpui::Pixels>` — useful if you want to anchor
-  the popover at the cursor rather than at the trigger bounds.
-  The default popover placement is `BottomStart` of the
-  trigger; for cursor-anchored menus, set
-  `PopoverState::set_placement` to your preferred value.
+- Right-click is captured with `.on_mouse_down(MouseButton::Right, …)`
+  on the row. The closure receives `&MouseDownEvent`, which
+  carries the screen `position: Point<Pixels>` if you want
+  to anchor the popover at the cursor rather than at the
+  trigger bounds; call `PopoverState::set_placement` to your
+  preferred value.
 - The popover's `dismiss_on_outside_click` and
   `dismiss_on_escape` are both `true` by default — clicking
   outside or pressing Escape closes the menu without extra
@@ -144,9 +133,6 @@ impl Render for RowWithMenu {
   item variant. `DropdownItem::Separator` draws a divider.
   There is no separate `menu_item` factory — items are
   constructed directly and passed via `set_items(Vec<DropdownItem>)`.
-- `popover.trigger(t: AnyElement)` requires an `AnyElement`.
-  `context_menu_trigger.apply(div)` returns `Stateful<Div>`,
-  so call `.into_any_element()` to convert.
 
 ## Alternative: click-triggered `dropdown_menu`
 
@@ -201,16 +187,16 @@ impl Render for RowWithDropdown {
 }
 ```
 
-Use `popover` + `context_menu_trigger` when the trigger is
-right-click; use `dropdown_menu` when the trigger is a button.
+Use `popover` + right-click when the trigger is a list row;
+use `dropdown_menu` when the trigger is a button.
 
 ## See also
 
 - [Guide-Composing-UI](Guide-Composing-UI) §5 — the popover +
   menu pattern at the top level
-- [Component-ContextMenuTrigger](Component-ContextMenuTrigger) —
-  full API reference for the headless factory
 - [Component-Popover](Component-Popover) — full API reference
   for `popover` and `PopoverState`
+- [Component-Menu](Component-Menu) — full API reference
+  for `menu` and `MenuState`
 - [Component-DropdownMenu](Component-DropdownMenu) — full API
   reference for `dropdown_menu`

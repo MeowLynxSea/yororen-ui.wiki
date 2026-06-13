@@ -78,9 +78,9 @@ pub fn key(self, key: impl Into<ElementId>) -> Self { self.id(key) }
 Either form will compile and behave identically; the convention is
 about readability at the call site.
 
-## The 54 headless factories
+## The 55 headless factories
 
-All 54 built-in headless components accept an `ElementId` and expose
+All 55 built-in headless components accept an `ElementId` and expose
 `.id(...)` / `.key(...)`. They are organized by category:
 
 | Category | Factories |

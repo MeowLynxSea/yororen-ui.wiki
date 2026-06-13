@@ -13,7 +13,7 @@ you compose at the import boundary:
 | Layer | Crate | Role |
 |---|---|---|
 | **headless** | [`yororen-ui-core`](https://crates.io/crates/yororen-ui-core) | data + state machine + a11y. No visual decisions. |
-| **renderer** | [`yororen-ui-default-renderer`](https://crates.io/crates/yororen-ui-default-renderer) (or `-brutalism-`) | turns props into a styled `Div`. 54 marker slots, filled with `Token*` or `Brutal*` impls. |
+| **renderer** | [`yororen-ui-default-renderer`](https://crates.io/crates/yororen-ui-default-renderer) (or `-brutalism-`) | turns props into a styled `Div`. 55 marker slots, filled with `Token*` or `Brutal*` impls. |
 | **theme** | a JSON file | palette + tokens the renderer reads by path. |
 
 The meta-crate [`yororen-ui`](https://crates.io/crates/yororen-ui)
@@ -70,18 +70,18 @@ The full architecture write-up lives in
   building your own look — for that, write a renderer crate and
   register it via `cx.register_renderer_arc`.
 
-## Status: v0.3.0
+## Status: v0.3.0 (in development)
 
-The library is at **v0.3.0** (released 2026-06-12). v0.3 is the
-first release built on the headless core + swappable renderer
-split. See the [Changelog](Changelog) for the v0.3.0 release
-notes.
+The library is at **v0.3.0** — the first version built on the
+headless core + swappable renderer split. **v0.3.0 has not been
+released yet.** See the [Changelog](Changelog) for the
+in-progress v0.3.0 notes.
 
-v0.3.0 ships:
+v0.3.0 will ship:
 
 - 6 demos in `crates/yororen-ui-demos/` (counter, gallery_demo,
   inputs_demo, layers_demo, theme_showcase, variant_showcase).
-- 54 default `TokenXxxRenderer` impls and 54 brutalism
+- 55 default `TokenXxxRenderer` impls and 55 brutalism
   `BrutalXxxRenderer` impls, one per marker slot in
   `yororen-ui-core/src/renderer/markers.rs`.
 - 3 bundled locales (`en`, `zh-CN`, `ar`).

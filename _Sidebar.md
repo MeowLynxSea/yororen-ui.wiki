@@ -67,9 +67,6 @@
 
 ### Interaction
 
-- [ClickableSurface](Component-ClickableSurface)
-- [ContextMenuTrigger](Component-ContextMenuTrigger)
-- [DragHandle](Component-DragHandle)
 - [FocusRing](Component-FocusRing)
 - [Tooltip](Component-Tooltip)
 
@@ -103,7 +100,9 @@
 ### List / Data
 
 - [Disclosure](Component-Disclosure)
+- [Listbox](Component-Listbox)
 - [ListItem](Component-ListItem)
+- [Menu](Component-Menu)
 - [Tree](Component-Tree)
 - [TreeItem](Component-TreeItem)
 - [VirtualRow](Component-VirtualRow)

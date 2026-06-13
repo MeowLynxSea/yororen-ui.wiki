@@ -15,7 +15,7 @@ third-party crates can register into.
 > replace `cx.set_global(GlobalTheme::new(appearance))`
 > (the v0.2 boot pattern) with
 > `yororen_ui::renderer::install(cx, appearance)` (the v0.3
-> one-call bootstrap that wires theme + 54 default renderers
+> one-call bootstrap that wires theme + 55 default renderers
 > at once); drop the strong-typed `Theme` in favor of
 > `Theme::from_json(...)` / `Theme::from_value(...)`.
 
@@ -25,7 +25,7 @@ third-party crates can register into.
 
 | Before (v0.2) | After (v0.3) |
 |---|---|
-| One crate: `yororen_ui` (flat lib with `pub mod component; pub mod widget; pub mod theme; pub mod notification; pub mod a11y; pub mod animation; pub mod i18n; pub mod rtl; pub mod assets; pub mod constants; pub mod hover_refresh;`) | Cargo workspace with `crates/yororen-ui-core` (headless API, registry, theme types, a11y, i18n, animation, rtl, assets), `crates/yororen-ui-default-renderer` (the 54 default `TokenXxxRenderer` impls + bundled `system-light.json` / `system-dark.json`), `crates/yororen-ui-brutalism-renderer` (alternative brutalism renderer + its own JSON themes), `crates/yororen-ui-locale-{en, zh-CN, ar}` (locale JSON packages), and a meta `crates/yororen-ui` that re-exports everything |
+| One crate: `yororen_ui` (flat lib with `pub mod component; pub mod widget; pub mod theme; pub mod notification; pub mod a11y; pub mod animation; pub mod i18n; pub mod rtl; pub mod assets; pub mod constants; pub mod hover_refresh;`) | Cargo workspace with `crates/yororen-ui-core` (headless API, registry, theme types, a11y, i18n, animation, rtl, assets), `crates/yororen-ui-default-renderer` (the 55 default `TokenXxxRenderer` impls + bundled `system-light.json` / `system-dark.json`), `crates/yororen-ui-brutalism-renderer` (alternative brutalism renderer + its own JSON themes), `crates/yororen-ui-locale-{en, zh-CN, ar}` (locale JSON packages), and a meta `crates/yororen-ui` that re-exports everything |
 
 There is **no** `yororen-ui-theme-system` /
 `yororen-ui-theme-{catppuccin,material,mini}` crate — not
@@ -92,7 +92,7 @@ renderer::install(cx, cx.window_appearance());
 `renderer::install` does two things: it sets the global
 `Theme` (loaded from `themes/system-light.json` or
 `themes/system-dark.json` based on `WindowAppearance`),
-and it registers the **54** default `TokenXxxRenderer`
+and it registers the **55** default `TokenXxxRenderer`
 impls against the core `RendererRegistry`. One call
 replaces the v0.2 `component::init` + `GlobalTheme::new`
 pair.
@@ -121,7 +121,7 @@ with named fields. Renderers read dot-paths like
 `"tokens.control.button.min_height"` and fall back to
 their own defaults if a path is missing. The bundled
 `system-light.json` / `system-dark.json` files cover
-every path the 54 default renderers consume.
+every path the 55 default renderers consume.
 
 ```rust
 use yororen_ui::Theme;
@@ -171,7 +171,7 @@ let r: &Arc<dyn ButtonRenderer> = cx
     .expect("ButtonRenderer registered");
 ```
 
-The 54 markers (`Button`, `Label`, `TextInput`,
+The 55 markers (`Button`, `Label`, `TextInput`,
 `TextArea`, `Modal`, `VirtualList`, `UniformVirtualList`,
 …) live in `crates/yororen-ui-core/src/renderer/markers.rs`.
 The file declares them via a `marker!($($name),*)` macro
@@ -180,15 +180,15 @@ identifiers in the macro invocation is the canonical
 answer. Third-party renderer crates can add their own
 markers next to their own headless modules.
 
-> The marker count is **54**, not 38. The file's own
+> The marker count is **55**, not 38. The file's own
 > docstring says "38 markers" — that comment is stale
 > (left over from an earlier snapshot of the headless
-> surface). The renderers themselves are 54; the
+> surface). The renderers themselves are 55; the
 > default-renderer and brutalism-renderer each register
-> exactly 54 `XxxRenderer` impls. To verify locally:
+> exactly 55 `XxxRenderer` impls. To verify locally:
 > `awk '/^marker!/{flag=1;next} /^);/{flag=0} flag'
 > crates/yororen-ui-core/src/renderer/markers.rs |
-> grep -cE '^\s+[A-Z][a-zA-Z]+,'` returns 54.
+> grep -cE '^\s+[A-Z][a-zA-Z]+,'` returns 55.
 
 The old `theme.renderers.get_button()` API is gone
 in v0.3 — renderers are no longer fields on the `Theme`
@@ -200,7 +200,7 @@ struct, so there is nothing to call
 ## 5. Optional: brutalism renderer
 
 A complete alternative to the default renderer is bundled
-under the `brutalism` feature. It implements all 54
+under the `brutalism` feature. It implements all 55
 `XxxRenderer` traits with a neo-brutalism style: sharp
 corners, thick black borders, hard offset shadows,
 monospace typography, and high-contrast solid colors.

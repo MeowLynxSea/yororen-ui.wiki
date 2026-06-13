@@ -34,7 +34,7 @@ fn init_renderer(cx: &mut App) {
 
 This is the one-call bootstrap. It picks `system-light.json` or
 `system-dark.json` by OS appearance, installs the global
-`Theme`, and registers the **54 default `XxxRenderer` impls**
+`Theme`, and registers the **55 default `XxxRenderer` impls**
 (one per headless component) against the core `RendererRegistry`.
 
 If you build your own theme (brand palette, high-contrast

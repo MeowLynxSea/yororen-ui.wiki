@@ -34,4 +34,4 @@ The `Div` `IntoElement` chain (`.child(...)`, etc.) carries the wrapped content.
 
 ## See also
 
-ClickableSurface, Card, Button
+Card, Button, Modal

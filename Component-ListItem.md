@@ -45,4 +45,4 @@ list_item("item-1", "Ada Lovelace", cx)
 
 ## See also
 
-Select, ComboBox, TreeItem, ClickableSurface
+Select, ComboBox, Listbox, TreeItem

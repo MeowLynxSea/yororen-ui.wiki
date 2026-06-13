@@ -58,7 +58,7 @@ Practical end-to-end examples, copy-and-adapt:
 
 - [Settings form (Form + inputs + validation)](Guide-Recipes-Settings-Form)
 - [Search + results list (SearchInput + VirtualList)](Guide-Recipes-VirtualList-Search)
-- [Context menu on a list row (ContextMenuTrigger + Popover)](Guide-Recipes-ContextMenu)
+- [Context menu on a list row (Popover + right-click)](Guide-Recipes-ContextMenu)
 - [Tree row (VirtualRow + ListItem + Disclosure)](Guide-Recipes-ListTreeRow)
 - [Empty state](Guide-Recipes-EmptyState)
 

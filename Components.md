@@ -86,9 +86,12 @@ full pattern.
   from search.
 - `Checkbox` vs `Switch`: both are boolean toggles; use
   `Switch` for settings-style toggles.
-- `Button` vs `ClickableSurface`: use `Button` for semantic
-  actions; use `ClickableSurface` to make an existing layout
-  clickable.
+- `Button` vs a raw `div` with `.on_click(...)`: use `Button`
+  for semantic actions; for a non-button clickable surface
+  (a list row, a banner, an image) just wire `.on_click(...)`
+  directly on the `div`. There is no `ClickableSurface`
+  primitive in v0.3 — it was removed because its `apply`
+  body added no value over a plain `div().on_click(...)`.
 - `Popover` vs `DropdownMenu`: `Popover` is just an
   anchored content surface; `DropdownMenu` adds menu-item
   navigation and keyboard handling.
@@ -120,9 +123,6 @@ user-facing components).
 
 - [Button](Component-Button)
 - [ButtonGroup](Component-ButtonGroup)
-- [ClickableSurface](Component-ClickableSurface)
-- [ContextMenuTrigger](Component-ContextMenuTrigger)
-- [DragHandle](Component-DragHandle)
 - [FocusRing](Component-FocusRing)
 - [IconButton](Component-IconButton)
 - [ShortcutHint](Component-ShortcutHint)
@@ -153,11 +153,9 @@ user-facing components).
 ### List / data
 
 - [Disclosure](Component-Disclosure)
+- [Listbox](Component-Listbox)
 - [ListItem](Component-ListItem)
-- Listbox — headless factory `listbox(id, cx)` lives in
-  `headless/listbox.rs`; **(no dedicated page yet)**.
-- Menu — headless factory `menu(cx)` lives in
-  `headless/menu.rs`; **(no dedicated page yet)**.
+- [Menu](Component-Menu)
 - [Tree](Component-Tree)
 - [TreeItem](Component-TreeItem)
 - Table — headless factory `table(cx)` lives in
@@ -247,7 +245,7 @@ context for the seven text inputs. It is idempotent (a
 safe. The renderer wires the actions; this call only
 registers the keymap. The default-renderer's `install`
 call still does everything else you need (theme + the
-54 default renderer impls + notification host auto-bind).
+55 default renderer impls + notification host auto-bind).
 
 ## Marker types
 

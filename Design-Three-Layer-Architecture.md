@@ -53,7 +53,7 @@ The theme is data.
                                        ▼
             ┌────────────────────────────────────────────────────────┐
             │  headless  (yororen-ui-core/src/headless)               │
-            │   • 54 factory functions:                               │
+            │   • 55 factory functions:                               │
             │       button(id, cx) -> ButtonProps                    │
             │       text_input(id, cx) -> TextInputProps              │
             │       virtual_list(id, &controller, cx) -> …            │
@@ -87,7 +87,7 @@ The theme is data.
 | Scroll-lock counter (nested modals) | `a11y::ScrollLockGuard` | Process-global, RAII. |
 | Click-outside, focus trap, keyboard nav | `a11y::*` | Compositional — opt in per element. |
 
-## The 54 markers and 54 trait slots
+## The 55 markers and 55 trait slots
 
 `crates/yororen-ui-core/src/renderer/markers.rs` defines a zero-sized
 marker type per headless component. Each marker is the key into a
@@ -113,9 +113,9 @@ FormField, RadioGroup, Table, Tree,
 VirtualList, UniformVirtualList
 ```
 
-That's **54 markers**, each paired with a corresponding `XxxRenderer`
-trait in `yororen-ui-core/src/renderer/<name>.rs` — so 54 trait
-slots. The default and brutalism renderers each implement all 54.
+That's **55 markers**, each paired with a corresponding `XxxRenderer`
+trait in `yororen-ui-core/src/renderer/<name>.rs` — so 55 trait
+slots. The default and brutalism renderers each implement all 55.
 
 ## The three render pathways
 

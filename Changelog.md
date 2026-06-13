@@ -1,10 +1,12 @@
 # Changelog / release notes
 
-> **This wiki documents Yororen UI v0.3.0.** If a snippet on a wiki
-> page fails to compile, double-check the version banner at the top
-> of that page before reporting a bug.
+> **This wiki documents the in-development Yororen UI v0.3.0.**
+> v0.3.0 has **not** been released yet; the wiki is updated as
+> the codebase evolves. If a snippet on a wiki page fails to
+> compile, double-check the version banner at the top of that
+> page before reporting a bug.
 
-## v0.3.0 (2026-06-12) — Headless core, swappable renderers, JSON themes
+## v0.3.0 (unreleased) — Headless core, swappable renderers, JSON themes
 
 ### TL;DR
 
@@ -34,14 +36,14 @@ app.run(|cx| {
   - `yororen-ui-core` — headless primitives (`headless::XxxProps`),
     animation, a11y, RTL, i18n mechanism, the `RendererRegistry`
     global, the markers module, the `Theme` type, and embedded
-    universal SVG icons. **54 component markers** are defined here
+    universal SVG icons. **55 component markers** are defined here
     in `src/renderer/markers.rs`.
-  - `yororen-ui-default-renderer` — 54 default `TokenXxxRenderer`
+  - `yororen-ui-default-renderer` — 55 default `TokenXxxRenderer`
     impls (one per marker), the `install` / `install_with`
     bootstrap, and the bundled `system-light.json` /
     `system-dark.json` themes.
   - `yororen-ui-brutalism-renderer` (optional, behind the
-    `brutalism` feature) — 54 brutalist `BrutalXxxRenderer` impls
+    `brutalism` feature) — 55 brutalist `BrutalXxxRenderer` impls
     and the bundled `brutalism-light.json` / `brutalism-dark.json`
     themes.
   - `yororen-ui` (meta-crate) — re-exports the three above so a
@@ -57,12 +59,12 @@ app.run(|cx| {
   [Theming](Guide-Theming) for the path conventions and the
   authoring workflow.
 
-- **54 default renderers + 54 brutalism renderers.** Each headless
+- **55 default renderers + 55 brutalism renderers.** Each headless
   factory has exactly one trait slot in the
   `yororen-ui-core::renderer::markers` registry. The default
-  renderer fills all 54 with `TokenXxxRenderer` impls (rounded
+  renderer fills all 55 with `TokenXxxRenderer` impls (rounded
   look, soft shadow, subtle motion). The brutalism renderer fills
-  all 54 with `BrutalXxxRenderer` impls (sharp corners, thick
+  all 55 with `BrutalXxxRenderer` impls (sharp corners, thick
   black borders, hard offset shadows, monospace typography,
   high-contrast solid colors). Install the one you want at boot —
   the rest of the app doesn't change.
@@ -72,7 +74,7 @@ app.run(|cx| {
   compile time or binary size cost.
 
 - **`RendererRegistry` lives in core.** The registry is keyed on
-  the 54 markers in
+  the 55 markers in
   `yororen-ui-core::renderer::markers`. Third-party renderer crates
   can add their own markers for custom components and register
   them via `cx.register_renderer_arc::<markers::X, dyn XxxRenderer>(...)`.

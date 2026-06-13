@@ -32,7 +32,7 @@ that to `with_assets` instead.
 
 One call. This loads `system-light.json` or `system-dark.json`
 (chosen by `cx.window_appearance()`), installs the global
-`Theme`, and registers the **54 default `XxxRenderer` impls**
+`Theme`, and registers the **55 default `XxxRenderer` impls**
 (one per headless component) against the core `RendererRegistry`.
 
 ```rust
@@ -167,7 +167,7 @@ fn main() {
     let app = Application::new().with_assets(UiAsset);
 
     app.run(|cx: &mut App| {
-        // 1) Renderer + theme (54 default XxxRenderer impls — see
+        // 1) Renderer + theme (55 default XxxRenderer impls — see
         //    crates/yororen-ui-core/src/renderer/markers.rs for the
         //    canonical list).
         renderer::install(cx, cx.window_appearance());

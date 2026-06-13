@@ -77,4 +77,4 @@ The headless `dropdown_menu(id, state)` factory takes the id and the state entit
 
 ## See also
 
-Popover, SplitButton, Select, ContextMenuTrigger
+Popover, SplitButton, Select, Menu
