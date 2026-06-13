@@ -1,994 +1,369 @@
 # Animation
 
-A unified animation system providing preset animations, easing functions, constants, and orchestration capabilities for UI components.
+Yororen UI v0.3 unifies component animation around a single
+data type — **`AnimatedVisibility`** — owned by every stateful
+composite (`SelectState`, `ModalState`, `PopoverState`,
+`TooltipState`, `DropdownMenuState`, `ComboBoxState`,
+`MenuState`). The renderer reads the visibility's progress;
+the orchestrator drives the timer.
 
-## Introduction
+This page covers the lifecycle, the preset helpers, and how
+the default + brutalism renderers read it to paint enter / exit
+transitions.
 
-Animation brings user interfaces to life. It helps users understand state changes, provides visual feedback, and creates a more polished experience. This module provides tools for creating smooth, performant animations in your UI components.
+## The single concept: `AnimatedVisibility`
 
-### Key Concepts
-
-Before diving into the API, understand these fundamental concepts:
-
-**Progress (进度)**
-Animation progress ranges from `0.0` (not started) to `1.0` (complete). Your animation functions receive this value and transform it into visual changes.
-
-```rust
-// At progress 0.0: element is invisible
-// At progress 1.0: element is fully visible
-element.opacity(progress);
-```
-
-**Easing (缓动)**
-Raw linear progress feels mechanical. Easing functions make animations feel natural by adjusting the timing curve:
-
-| Type | Feel | Use Case |
-|------|------|----------|
-| `ease_out_*` | Fast start, slow end | Entrance animations |
-| `ease_in_*` | Slow start, fast end | Exit animations |
-| `ease_in_out_*` | Slow start and end | Equal emphasis |
-| `ease_out_back` | Overshoots target | Attention-grabbing |
-
-**Orchestration (编排)**
-Complex UIs need multiple animations playing together. Orchestration lets you:
-- Run animations **sequentially** (one after another)
-- Run animations **in parallel** (at the same time)
-- Add **delays** for staggered effects
-
-## Quick Start
-
-For most use cases, use the preset animations:
+Source: `crates/yororen-ui-core/src/animation/visibility.rs`.
 
 ```rust
-use yororen_ui::animation::{
-    fade_slide_in,
-    constants::duration::MENU_OPEN,
-};
-
-// Apply preset animation to a gpui element
-div.with_animation(
-    "menu-open",
-    Animation::new(MENU_OPEN),
-    fade_slide_in(MENU_OPEN),
-)
-```
-
-## Understanding the Animation Flow
-
-Before exploring advanced topics, understand how animations work in gpui:
-
-```
-gpui Animation
-    │
-    ├── Duration (how long)
-    ├── Easing function (timing curve)
-    │
-    └── Progress callback (your code)
-            │
-            └── Receives: progress: f32 (0.0 → 1.0)
-            └── Returns: modified element
-```
-
-## Basic Usage
-
-### 1. Simple Fade Animation
-
-```rust
-use gpui::{Animation, AnimationExt};
-use yororen_ui::animation::constants::duration::NORMAL;
-
-div.with_animation(
-    "fade-in",
-    Animation::new(NORMAL),
-    |this, t| this.opacity(t),  // 0.0 → 1.0
-)
-```
-
-### 2. Using Preset Animations
-
-```rust
-use yororen_ui::animation::{
-    Animation, AnimationExt,
-    fade_slide_in,
-    fade_slide_out,
-    constants::duration::*,
-};
-
-// Menu open animation
-menu.with_animation(
-    "menu-open",
-    Animation::new(MENU_OPEN),
-    fade_slide_in(MENU_OPEN),  // fade + slide up
-)
-
-// Modal exit animation
-modal.with_animation(
-    "modal-close",
-    Animation::new(MODAL_FADE_IN),
-    fade_slide_out(MODAL_FADE_IN),
-)
-```
-
-### 3. Loading Pulse
-
-```rust
-use yororen_ui::animation::{pulse, constants::duration::SLOW};
-
-skeleton.with_animation(
-    "pulse",
-    Animation::new(SLOW).repeat(),
-    pulse(SLOW),
-)
-```
-
-## Using Easing Safely with gpui
-
-gpui's `Animation::with_easing(...)` expects the easing function to return values in the range `[0.0, 1.0]`.
-
-Some classic easings (notably *back* and *elastic*) overshoot by design. When using easing functions from `yororen_ui::animation`, prefer the `*_clamped` variants:
-
-```rust
-use gpui::{Animation, AnimationExt};
-use yororen_ui::animation::{ease_out_elastic_clamped, constants::duration::FAST};
-
-div.with_animation(
-    "elastic",
-    Animation::new(FAST).with_easing(ease_out_elastic_clamped),
-    |this, t| this.opacity(t),
-)
-```
-
-## When to Use
-
-**Good fit:**
-- Menu/dropdown open/close animations
-- Modal dialog transitions
-- Loading states (pulse, spin)
-- Hover/focus state transitions
-- Page/component entrance animations
-
-**Not a good fit:**
-- Complex physics-based animations (use custom implementation)
-- Frame-by-frame procedural animations
-
----
-
-## Module Reference
-
-### Easing Functions (`easing.rs`)
-
-Mathematical easing functions for controlling animation timing. All functions take a normalized time value (0.0 to 1.0) and return the eased progress value.
-
-#### Easing Types
-
-##### Linear
-
-No easing, constant speed.
-
-| Function | Description |
-|----------|-------------|
-| `ease_linear` | No easing, linear progression |
-
-##### Quadratic (Power 2)
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_quad` | Starts slow, accelerates |
-| `ease_out_quad` | Starts fast, decelerates |
-| `ease_in_out_quad` | Slow start and end, fast middle |
-
-##### Cubic (Power 3)
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_cubic` | Starts slow, accelerates |
-| `ease_out_cubic` | Starts fast, decelerates |
-| `ease_in_out_cubic` | Slow start and end, fast middle |
-
-##### Quartic (Power 4)
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_quart` | Starts slow, accelerates |
-| `ease_out_quart` | Starts fast, decelerates |
-| `ease_in_out_quart` | Slow start and end, fast middle |
-
-##### Quintic (Power 5)
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_quint` | Starts slow, accelerates |
-| `ease_out_quint` | Starts fast, decelerates |
-| `ease_in_out_quint` | Slow start and end, fast middle |
-
-##### Sine
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_sine` | Starts slow, accelerates |
-| `ease_out_sine` | Starts fast, decelerates |
-| `ease_in_out_sine` | Slow start and end, fast middle |
-
-##### Exponential
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_expo` | Very slow start, accelerates sharply |
-| `ease_out_expo` | Fast start, decelerates sharply |
-| `ease_in_out_expo` | Very slow start and end, fast middle |
-
-##### Circular
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_circ` | Starts slow, accelerates |
-| `ease_out_circ` | Starts fast, decelerates |
-| `ease_in_out_circ` | Slow start and end, fast middle |
-
-##### Back (Overshoot)
-
-Creates a slight overshoot effect before settling.
-
-| Function | Description |
-|----------|-------------|
-| `ease_out_back` | Overshoots target, then settles |
-| `ease_in_back` | Starts from overshoot |
-| `ease_in_out_back` | Overshoots at both ends |
-
-**gpui-safe variants (clamped to [0, 1]):**
-
-| Function | Description |
-|----------|-------------|
-| `ease_out_back_clamped` | Clamped to `[0, 1]` |
-| `ease_in_back_clamped` | Clamped to `[0, 1]` |
-| `ease_in_out_back_clamped` | Clamped to `[0, 1]` |
-
-##### Elastic
-
-Creates a spring-like bouncing effect.
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_elastic` | Bounces at the start |
-| `ease_out_elastic` | Bounces at the end |
-| `ease_in_out_elastic` | Bounces at both ends |
-
-**gpui-safe variants:**
-
-| Function | Description |
-|----------|-------------|
-| `ease_out_elastic_clamped` | Clamped to `[0, 1]` |
-| `ease_in_elastic_clamped` | Clamped to `[0, 1]` |
-| `ease_in_out_elastic_clamped` | Clamped to `[0, 1]` |
-
-##### Bounce
-
-Creates a bouncing effect like a ball hitting the ground.
-
-| Function | Description |
-|----------|-------------|
-| `ease_in_bounce` | Bounces at the start |
-| `ease_out_bounce` | Bounces at the end |
-| `ease_in_out_bounce` | Bounces at both ends |
-
-**gpui-safe variants:**
-
-| Function | Description |
-|----------|-------------|
-| `ease_out_bounce_clamped` | Clamped to `[0, 1]` |
-| `ease_in_bounce_clamped` | Clamped to `[0, 1]` |
-| `ease_in_out_bounce_clamped` | Clamped to `[0, 1]` |
-
-##### Basic Easing (Matching gpui)
-
-Simple quadratic easing functions that match gpui's built-in easing.
-
-| Function | Description |
-|----------|-------------|
-| `ease_in` | Quadratic ease in |
-| `ease_out` | Quadratic ease out |
-| `ease_in_out` | Quadratic ease in-out |
-
-##### Type Alias
-
-```rust
-pub type EasingFn = fn(f32) -> f32;
-```
-
----
-
-### Preset Animations (`preset.rs`)
-
-Ready-to-use animation functions that can be applied directly to gpui elements.
-
-#### Animation Types (for reference)
-
-These types are used by preset animations:
-
-```rust
-pub enum AnimationType {
-    FadeIn,
-    FadeOut,
-    SlideIn(SlideDirection),
-    SlideOut(SlideDirection),
-    ScaleIn,
-    ScaleOut,
-    BounceIn,
-    BounceOut,
-    ElasticIn,
-    ElasticOut,
-    FadeSlideIn(SlideDirection),
-    FadeScaleIn,
-}
-
-pub enum SlideDirection {
-    Left,
-    Right,
-    Up,
-    Down,
+pub struct AnimatedVisibility {
+    pub target: bool,      // desired end state
+    pub progress: f32,     // current normalized visibility [0.0, 1.0]
+    pub enter_config: AnimationConfig,
+    pub exit_config: AnimationConfig,
 }
 ```
 
-#### Preset Functions
+The lifecycle is uniform across every composite:
 
-| Function | Signature | Description |
-|----------|-----------|-------------|
-| `fade_slide_in` | `(duration: Duration)` | Fade + slide up (opacity 0→1, translate 10px→0) |
-| `fade_slide_out` | `(duration: Duration)` | Reverse of fade_slide_in |
-| `pulse` | `(duration: Duration)` | Loading pulse (opacity 0.55→0.95) |
-| `fade_slide_in_left` | `(distance: Pixels)` | Slide from left with fade |
-| `fade_slide_in_right` | `(distance: Pixels)` | Slide from right with fade |
-| `fade_slide_in_up` | `(distance: Pixels)` | Slide from top with fade |
-| `fade_slide_in_down` | `(distance: Pixels)` | Slide from bottom with fade |
-| `fade_slide_in_from` | `(direction, distance: Pixels)` | Slide in from any direction |
-| `fade_slide_out_to` | `(direction, distance: Pixels)` | Slide out to any direction |
-| `bounce_out_to` | `(direction, distance: Pixels)` | Bounce out to a direction |
-| `fade_scale_in` | `(duration: Duration)` | Fade + scale in |
-| `fade_scale_out` | `(duration: Duration)` | Fade + scale out |
-| `elastic_scale_in` | `(duration: Duration)` | Elastic scale in |
-| `elastic_scale_out` | `(duration: Duration)` | Elastic scale out |
+```text
+state.update(cx, |s, _| s.open())    // user clicks trigger
+   → AnimatedVisibility::show()      // target = true
+   → orchestrator advances progress 0 → 1 over `enter_config.duration`
+   → renderer paints enter animation (fade / slide / scale)
 
-#### Fade Structs
-
-For more control over easing:
-
-```rust
-use yororen_ui::animation::{FadeIn, FadeOut};
-
-// Custom easing
-let apply_fn = FadeIn::new().apply(duration, my_easing_function);
-
-// Default easing
-element = FadeIn::new().apply_default(element, progress);
+state.update(cx, |s, _| s.close())   // user picks / presses Escape
+   → AnimatedVisibility::hide()      // target = false
+   → orchestrator advances progress 1 → 0 over `exit_config.duration`
+   → renderer paints exit animation
 ```
 
-#### Duration Constants (preset module)
+### Methods on `AnimatedVisibility`
+
+| Method | What it does |
+|---|---|
+| `AnimatedVisibility::new()` | Create closed visibility with default enter / exit configs (200 ms ease-out quadratic). |
+| `AnimatedVisibility::open()` | Create open visibility, progress already at 1.0. |
+| `.with_config(cfg)` | Use `cfg` for both directions. |
+| `.with_enter(cfg)` | Set the enter config. |
+| `.with_exit(cfg)` | Set the exit config. |
+| `.show()` | Target `true`. |
+| `.hide()` | Target `false`. |
+| `.toggle()` | Flip the target. |
+| `.is_open()` | The desired end state. |
+| `.is_visible()` | `target \|\| progress > 0.0` (stays mounted during exit). |
+| `.is_animating()` | Still transitioning. |
+| `.phase()` | `Enter \| Open \| Exit \| Closed`. |
+| `.update(dt)` | Advance progress by `dt`; returns `true` if still running. |
+
+The orchestrator in
+`crates/yororen-ui-core/src/animation/orchestrator.rs` drives
+`update` from `window.request_animation_frame`. The renderer
+reads `is_visible()` / `progress()` / `phase()` to paint.
+
+### Lifecycle phases
 
 ```rust
-use yororen_ui::animation::preset::preset_duration;
-
-preset_duration::VERY_FAST  // 100ms
-preset_duration::FAST      // 150ms
-preset_duration::NORMAL    // 200ms
-preset_duration::SLOW      // 300ms
-preset_duration::VERY_SLOW // 400ms
-preset_duration::INSTANT   // 0ms
+pub enum AnimationPhase {
+    Enter,   // transitioning from closed to open
+    Open,    // fully open and idle
+    Exit,    // transitioning from open to closed
+    Closed,  // fully closed and idle
+}
 ```
 
----
+A composite **stays mounted** while `is_visible()` is true,
+even during the exit phase — the renderer just paints the
+fading-out visual until `progress` reaches 0.
 
-### Animation Configuration (`config.rs`)
+## Composite lifecycle
 
-Configuration and state tracking for animations.
+Every stateful composite implements `AnimatedPresenceState`
+(so renderers can read `visibility()` / `visibility_mut()`)
+and owns an `animation: AnimatedVisibility` field.
+Concretely:
 
-#### AnimationConfig
+| Composite | State struct | Methods |
+|---|---|---|
+| Select | `SelectState` | `.open()` / `.close()` / `.toggle()` |
+| ComboBox | `ComboBoxState` | `.open()` / `.close()` / `.toggle()` |
+| Modal | `ModalState` | `.open()` / `.close()` + `.invoke_close(reason, …)` |
+| Popover | `PopoverState` | `.open()` / `.close()` / `.toggle()` |
+| DropdownMenu | `DropdownMenuState` | `.open()` / `.close()` / `.toggle()` |
+| Tooltip | `TooltipState` | `.open()` / `.close()` + `.set_delay_ms(ms)` |
+| Menu | `MenuState` | (no open/close — items-only) |
 
-Configurable animation settings:
+### Select example
+
+```rust
+use yororen_ui::headless::select::{SelectOption, SelectState};
+
+let state: gpui::Entity<SelectState> = SelectState::new(&mut *cx);
+let state_for_btn = state.clone();
+
+button("select-trigger", cx)
+    .on_click(move |_ev, _w, cx| {
+        state_for_btn.update(cx, |s, _cx| s.toggle());
+    })
+    .render(cx)
+    .child("Pick…");
+
+select("select-id", state).render(&mut *cx)
+```
+
+When the user clicks, `state.toggle()` flips both `state.open`
+**and** `state.animation.target`. The orchestrator sees the
+change, starts ticking, and the renderer reads
+`state.animation.progress()` each frame to paint a fade +
+slide.
+
+### Modal example
+
+```rust
+use yororen_ui::headless::modal::{ModalCloseReason, ModalState, modal};
+
+let state: gpui::Entity<ModalState> = ModalState::new(&mut *cx);
+let state_for_btn = state.clone();
+
+button("open-modal", cx)
+    .on_click(move |_ev, _w, cx| {
+        state_for_btn.update(cx, |s, _cx| s.open());
+    })
+    .render(cx)
+    .child("Open");
+
+modal("settings", state.clone())
+    .child(/* title */)
+    .child(/* body */)
+    .child(/* footer with close button */)
+    .render(cx)
+
+// In the close button:
+state.update(cx, |s, _cx| s.close());
+
+// Or, with a reason (drives on_close):
+state.update(cx, |s, cx| {
+    s.invoke_close(ModalCloseReason::Programmatic, window, &mut *cx);
+});
+```
+
+`&mut *cx` is the in-place coercion from `&mut Context<App>`
+to `&mut App` (via `DerefMut`). It's required because
+`invoke_close` needs `&mut App` to schedule the animation
+tick.
+
+## AnimationConfig
+
+Source: `crates/yororen-ui-core/src/animation/config.rs`.
 
 ```rust
 pub struct AnimationConfig {
     pub duration: Duration,
-    pub easing: EasingFn,
-    pub delay: Duration,
+    pub easing: EasingFn,    // fn(f32) -> f32
     pub repeat: bool,
-    pub reverse: bool,
 }
 ```
 
-**Builder pattern:**
+Default: 200 ms, `ease_out_quad`, no repeat.
+
+### Builder methods
 
 ```rust
-use yororen_ui::animation::AnimationConfig;
 use std::time::Duration;
+use yororen_ui::animation::{AnimationConfig, ease_out_cubic};
 
-let config = AnimationConfig::new()
+let cfg = AnimationConfig::new()
     .with_duration(Duration::from_millis(300))
     .with_easing(ease_out_cubic)
-    .with_delay(Duration::from_millis(100))
-    .with_repeat()
-    .with_reverse(); // yoyo effect
-
-// Convert to gpui Animation
-let animation = config.to_gpui_animation();
+    .with_repeat();
 ```
 
-#### AnimationState
+### `from_motion(duration, easing)` — **two arguments**
 
-Track animation progress and status:
+The factory helper takes a duration + easing pair (NOT three
+arguments — it does not take a `MotionTokens` struct):
 
 ```rust
-pub struct AnimationState {
-    pub progress: f32,      // 0.0 to 1.0
-    pub is_running: bool,
-    pub is_paused: bool,
-}
+use std::time::Duration;
+use yororen_ui::animation::{AnimationConfig, ease_out_cubic};
 
-let mut state = AnimationState::new();
-state.update(0.5);  // Set progress to 50%
-state.reset();      // Reset to initial state
+let cfg = AnimationConfig::from_motion(
+    Duration::from_millis(200),  // <-- duration
+    ease_out_cubic,              // <-- easing function
+);
 ```
 
----
+This is the path theme-aware renderers use — they read
+`tokens.motion.duration_normal` and
+`tokens.motion.easing_standard` from the theme and pass them
+through.
 
-### Animation Constants (`constants.rs`)
+### `to_gpui_animation()`
 
-Timing constants for consistent animation timing across the library.
+Converts the config to a `gpui::Animation` honoring the
+configured `duration`, `easing`, and `repeat`. Note that
+`delay` and `reverse` (yoyo) are intentionally **not** part
+of `AnimationConfig` — for those, use the
+`orchestrator` module.
 
-#### Cursor
+## Animation presets
 
-| Constant | Duration |
-|----------|----------|
-| `CURSOR_BLINK_INTERVAL` | 500ms |
+The `yororen_ui::animation::preset` module provides
+ready-to-use animation effects. New code should reach for
+`AnimationConfig::from_motion` (which reads theme tokens)
+rather than the preset helpers, but the presets remain
+convenient for prototyping.
 
-#### Menu / Dropdown
+| Function | What it does |
+|---|---|
+| `FadeIn` / `FadeOut` | Opacity 0 → 1 (or 1 → 0) |
+| `ScaleIn` / `ScaleOut` | Opacity + scale fade (opacity acts as the visible cue — gpui lacks `transform()`) |
+| `fade_slide_in` / `fade_slide_out` | Opacity + 10-px slide — matches the menu open preset |
+| `fade_slide_in_from(direction, distance)` | Fade + slide from any direction |
+| `fade_slide_in_left/_right/_up/_down(distance)` | Direction-specific fade + slide |
+| `fade_scale_in` / `fade_scale_out` | Combined fade + scale (opacity-based) |
+| `bounce_in_left/_right/_up/_down(distance)` | Bounce from a direction (ease_out_bounce) |
+| `bounce_out_to(direction, distance)` | Bounce out to a direction |
+| `elastic_scale_in` / `elastic_scale_out` | Elastic bounce in / out |
+| `pulse(duration)` | Opacity pulse for loading states |
 
-| Constant | Duration |
-|----------|----------|
-| `duration::MENU_OPEN` | 160ms |
-| `duration::MENU_OPEN_FAST` | 100ms |
-| `duration::MENU_OPEN_SLOW` | 250ms |
-
-#### Navigator / Slider
-
-| Constant | Duration |
-|----------|----------|
-| `duration::NAVIGATOR_SLIDER` | 200ms |
-| `duration::TAB_SWITCH` | 150ms |
-
-#### Loading / Skeleton
-
-| Constant | Duration |
-|----------|----------|
-| `duration::SKELETON_PULSE_1` | 1100ms |
-| `duration::SKELETON_PULSE_2` | 1200ms |
-
-#### Progress / Spinner
-
-| Constant | Duration |
-|----------|----------|
-| `duration::PROGRESS_SPINNER` | 850ms |
-| `duration::PROGRESS_CIRCLE` | 900ms |
-| `duration::PROGRESS_BAR` | 1500ms |
-
-#### Modal / Dialog
-
-| Constant | Duration |
-|----------|----------|
-| `duration::MODAL_FADE_IN` | 200ms |
-| `duration::MODAL_SLIDE_UP` | 250ms |
-
-#### Tooltip
-
-| Constant | Duration |
-|----------|----------|
-| `duration::TOOLTIP_SHOW` | 150ms |
-| `duration::TOOLTIP_HIDE` | 100ms |
-
-#### General Purpose
-
-| Constant | Duration |
-|----------|----------|
-| `duration::VERY_FAST` | 100ms |
-| `duration::FAST` | 150ms |
-| `duration::NORMAL` | 200ms |
-| `duration::SLOW` | 300ms |
-| `duration::VERY_SLOW` | 400ms |
-
----
-
-### Timing Helpers (`timing.rs`)
-
-Utilities for calculating progress from elapsed time. Useful when you need manual control over animation timing.
-
-#### clamp01
-
-Clamp a value to `[0.0, 1.0]`:
+`SlideDirection` is `Left | Right | Up | Down`.
 
 ```rust
-use yororen_ui::animation::timing::clamp01;
+use yororen_ui::animation::{
+    fade_slide_in_right, SlideDirection,
+};
+use gpui::px;
 
-let result = clamp01(1.5);  // Returns 1.0
-let result = clamp01(-0.5); // Returns 0.0
-let result = clamp01(0.5);  // Returns 0.5
+// Use a preset directly (good for prototyping).
+let preset = fade_slide_in_right(px(16.0));
 ```
 
-#### progress_from_elapsed
+### Preset durations
 
-Convert elapsed time to progress:
+The `preset::preset_duration` module exposes named durations:
+
+| Constant | Value |
+|---|---|
+| `preset_duration::VERY_FAST` | 100 ms |
+| `preset_duration::FAST` | 150 ms |
+| `preset_duration::NORMAL` | 200 ms |
+| `preset_duration::SLOW` | 300 ms |
+| `preset_duration::VERY_SLOW` | 400 ms |
+| `preset_duration::INSTANT` | 0 ms |
+
+Theme tokens (`tokens.motion.duration_*`) are the source of
+truth in real apps; the preset constants stay convenient for
+ad-hoc use.
+
+## Easing functions
+
+The `yororen_ui::animation::easing` module exposes standard
+easing functions, all `fn(f32) -> f32`:
+
+| Family | Functions |
+|---|---|
+| Linear | `ease_linear` |
+| Quadratic | `ease_in_quad`, `ease_out_quad`, `ease_in_out_quad` |
+| Cubic | `ease_in_cubic`, `ease_out_cubic`, `ease_in_out_cubic` |
+| Quartic | `ease_in_quart`, `ease_out_quart`, `ease_in_out_quart` |
+| Quintic | `ease_in_quint`, `ease_out_quint`, `ease_in_out_quint` |
+| Sine | `ease_in_sine`, `ease_out_sine`, `ease_in_out_sine` |
+| Exponential | `ease_in_expo`, `ease_out_expo`, `ease_in_out_expo` |
+| Circular | `ease_in_circ`, `ease_out_circ`, `ease_in_out_circ` |
+| Back (overshoot) | `ease_out_back`, `ease_in_back`, `ease_in_out_back` + `*_clamped` |
+| Elastic | `ease_out_elastic`, `ease_in_elastic`, `ease_in_out_elastic` + `*_clamped` |
+| Bounce | `ease_out_bounce`, `ease_in_bounce`, `ease_in_out_bounce` |
+| Basic | `ease_in`, `ease_out`, `ease_in_out` |
+
+The `*_clamped` variants are pinned to `[0.0, 1.0]` — gpui's
+`Animation::with_easing` expects values in that range, and
+classic back / elastic easings overshoot by design.
+
+## How renderers read the visibility
+
+The default + brutalism renderers both implement
+`AnimatedPresenceState` consumers — they walk the registered
+composite renderer, call `state.read(cx).animation.is_visible()`,
+and if `false` skip painting entirely. If `true`, they read
+`progress()` to apply the appropriate visual transformation.
+
+Concretely, in `yororen-ui-default-renderer`:
+
+```text
+1. renderer reads composite state from Entity<…State>
+2. if state.animation.is_visible() is false → return empty div
+3. else:
+   progress = state.animation.progress()
+   target   = state.animation.is_open()
+   phase    = state.animation.phase()
+   apply the composite-specific animation transform
+   (modal: scale + fade, popover: fade + slide, etc.)
+4. request the next animation frame if is_animating()
+```
+
+You don't have to write this logic yourself — the renderer
+does it for you. Just call
+`state.update(cx, |s, _| s.open())` / `close()` / `toggle()`
+and the renderer handles the rest.
+
+## Manual animation (custom `gpui::Element`)
+
+If you need a one-off animation that doesn't fit a composite
+(e.g. a custom painter, an `AnimateExt` micro-interaction),
+use gpui's `with_animation` directly:
 
 ```rust
-use yororen_ui::animation::timing::progress_from_elapsed;
+use gpui::{Animation, AnimationExt};
+use yororen_ui::animation::{ease_out_cubic, fade_slide_in_right};
 use std::time::Duration;
 
-let elapsed = Duration::from_millis(100);
-let duration = Duration::from_millis(200);
-let progress = progress_from_elapsed(elapsed, duration);  // 0.5
-
-// Returns 1.0 if duration is zero
-let progress = progress_from_elapsed(Duration::ZERO, Duration::ZERO);  // 1.0
-```
-
-#### sequence_progress
-
-Convert overall progress to per-item progress for sequential animations:
-
-```rust
-use yororen_ui::animation::timing::sequence_progress;
-use std::time::Duration;
-
-let durations = &[
-    Duration::from_millis(100),
-    Duration::from_millis(200),
-    Duration::from_millis(100),
-]; // Total: 400ms
-
-// At 25% overall progress (100ms elapsed)
-let (index, progress) = sequence_progress(durations, 0.25);
-// index=0, progress=1.0 (first item done)
-
-// At 50% overall progress (200ms elapsed)
-let (index, progress) = sequence_progress(durations, 0.5);
-// index=1, progress=0.5 (second item half done)
-
-// At 75% overall progress (300ms elapsed)
-let (index, progress) = sequence_progress(durations, 0.75);
-// index=2, progress=0.0 (third item just started)
-```
-
-#### parallel_progress
-
-Convert overall progress to per-item progress for parallel animations:
-
-```rust
-use yororen_ui::animation::timing::parallel_progress;
-use std::time::Duration;
-
-let durations = &[
-    Duration::from_millis(100),  // Short
-    Duration::from_millis(200),  // Long
-];
-
-// At 50% overall progress
-// Short item (index 0): full duration is 200ms, so 100ms/100ms = 1.0
-let progress = parallel_progress(durations, 0.5, 0);  // 1.0
-
-// Long item (index 1): 100ms/200ms = 0.5
-let progress = parallel_progress(durations, 0.5, 1);  // 0.5
-```
-
----
-
-### Orchestration (`orchestrator.rs`)
-
-Orchestration is for **complex animations** where you need multiple tracks playing together with precise timing control.
-
-#### When to Use Orchestration
-
-Use `Orchestration` when:
-- You need multiple properties animating on one element
-- You need precise control over timing (delays, overlapping)
-- You're building complex transitions (modals, complex state changes)
-
-For simple single-property animations, use the simpler `with_animation` API.
-
-#### Core Concepts
-
-**Step (步骤)**
-A step is a time slice in your animation timeline. Each step can contain one or more tracks.
-
-**Track (轨道)**
-A track is a single animation within a step. Each track has its own duration and optional delay.
-
-**TrackId (轨道标识符)**
-A handle to reference a specific track when querying its progress.
-
-#### Simple Sequential Animation
-
-```rust
-use gpui::AnimationExt;
-use yororen_ui::animation::{Orchestration, constants::duration};
-
-// Create orchestration with one track
-let (orch, fade_track) = Orchestration::new()
-    .then(duration::MODAL_FADE_IN);
-
-// Compile to gpui animations
-let animations = orch.compile();
-
-// Apply to element
-div.with_animations(
-    "modal-enter",
-    animations,
-    move |this, step_ix, delta| {
-        let progress = orch.track_progress(step_ix, delta, fade_track);
-        this.opacity(progress)
-    },
+div.with_animation(
+    "card-enter",
+    Animation::new(Duration::from_millis(200))
+        .with_easing(ease_out_cubic),
+    fade_slide_in_right(gpui::px(16.0)),
 )
 ```
 
-#### Parallel Animation
-
-Run multiple tracks simultaneously within the same step:
-
-```rust
-use gpui::AnimationExt;
-use yororen_ui::animation::{Orchestration, constants::duration};
-
-let (orch, tracks) = Orchestration::new()
-    .with_parallel([
-        duration::FAST,  // Track 0: 150ms
-        duration::SLOW,  // Track 1: 300ms
-    ]);
-
-let track_a = tracks[0];
-let track_b = tracks[1];
-
-div.with_animations(
-    "parallel",
-    orch.compile(),
-    move |this, step_ix, delta| {
-        let a = orch.track_progress(step_ix, delta, track_a);
-        let b = orch.track_progress(step_ix, delta, track_b);
-        this.opacity(a).mt(gpui::px(10.0 * (1.0 - b)))
-    },
-);
-```
-
-#### Delayed Tracks
-
-Add delay to individual tracks within a parallel step:
-
-```rust
-use std::time::Duration;
-use gpui::AnimationExt;
-use yororen_ui::animation::{Orchestration, constants::duration};
-
-// Two tracks starting at different times
-let (orch, tracks) = Orchestration::new().with_parallel_delayed([
-    (duration::FAST, Duration::ZERO),      // Starts immediately
-    (duration::FAST, Duration::from_millis(50)),  // Starts 50ms later
-]);
-```
-
-#### Mixed Sequential and Parallel
-
-Combine multiple steps for complex timelines:
-
-```rust
-use gpui::AnimationExt;
-use yororen_ui::animation::{Orchestration, constants::duration};
-
-let (orch, fade) = Orchestration::new()
-    .then(duration::MODAL_FADE_IN);  // Step 1: fade in
-
-let (orch, (slide_a, slide_b)) = orch
-    .with_parallel([                 // Step 2: slide in two directions
-        duration::MODAL_SLIDE_UP,
-        duration::MODAL_SLIDE_UP,
-    ]);
-
-div.with_animations(
-    "complex",
-    orch.compile(),
-    move |this, step_ix, delta| {
-        let fade_p = orch.track_progress(step_ix, delta, fade);
-        let a_p = orch.track_progress(step_ix, delta, slide_a);
-        let b_p = orch.track_progress(step_ix, delta, slide_b);
-        this.opacity(fade_p)
-            .mt(gpui::px(12.0 * (1.0 - a_p)))
-            .ml(gpui::px(8.0 * (1.0 - b_p)))
-    },
-);
-```
-
-#### API Reference
-
-| Method | Description |
-|--------|-------------|
-| `Orchestration::new()` | Create empty orchestration |
-| `.then(duration)` | Add sequential step, returns `(Orchestration, TrackId)` |
-| `.then_delayed(duration, delay)` | Add sequential step with delay |
-| `.with_parallel([durations...])` | Add parallel step, returns `(Orchestration, Vec<TrackId>)` |
-| `.with_parallel_delayed([(duration, delay)...])` | Add parallel step with per-track delays |
-| `.delay(duration)` | Add delay-only step |
-| `.compile()` | Convert to `Vec<gpui::Animation>` |
-| `.track_progress(step_index, delta, track_id)` | Get progress for a specific track |
-
----
-
-### Legacy API (Backward Compatible)
-
-These APIs are maintained for compatibility but prefer `Orchestration` for new code.
-
-#### AnimationSequence
-
-Run animations one after another:
-
-```rust
-use yororen_ui::animation::{AnimationSequence, sequence};
-use yororen_ui::animation::constants::duration::*;
-
-// Builder pattern
-let seq = AnimationSequence::new()
-    .then(MODAL_FADE_IN)
-    .then(MODAL_SLIDE_UP);
-
-// Or use convenience function
-let seq = sequence(&[MODAL_FADE_IN, MODAL_SLIDE_UP]);
-
-// Query sequence info
-let total = seq.total_duration();
-let count = seq.len();
-
-// Calculate progress
-let (anim_index, anim_progress) = seq.calculate_progress(0.5);
-```
-
-#### AnimationParallel
-
-Run animations simultaneously:
-
-```rust
-use yororen_ui::animation::{AnimationParallel, parallel};
-use yororen_ui::animation::constants::duration::*;
-
-// Builder pattern
-let par = AnimationParallel::new()
-    .with(FAST)
-    .with(FAST);
-
-// Or use convenience function
-let par = parallel(&[FAST, FAST]);
-
-// Query parallel info
-let max_duration = par.max_duration();
-let count = par.len();
-
-// Calculate progress for specific animation
-let progress = par.calculate_progress(0.5, 0);
-```
-
-#### Staggered Animations
-
-Create staggered delays for list animations:
-
-```rust
-use yororen_ui::animation::Staggered;
-use std::time::Duration;
-
-let base_duration = Duration::from_millis(200);
-let delay = Duration::from_millis(50);
-
-// Create staggered delays for 5 items
-let delays: Vec<Duration> = base_duration.stagger(5, delay);
-// Result: [200ms, 250ms, 300ms, 350ms, 400ms]
-```
-
----
-
-### Helper Traits and Functions (`helpers.rs`)
-
-#### AnimateExt Trait
-
-Extension trait for animating gpui elements directly:
-
-```rust
-use yororen_ui::animation::AnimateExt;
-
-// Fade animation
-div.animate_fade("fade-id", Duration::from_millis(200), 0.5);
-
-// Slide animation
-div.animate_slide(
-    "slide-id",
-    SlideDirection::Up,
-    gpui::px(10.0),
-    Duration::from_millis(200),
-    0.5,
-);
-
-// Scale animation
-div.animate_scale("scale-id", Duration::from_millis(200), 0.5);
-```
-
-#### Interpolation Helpers
-
-##### lerp
-
-Linear interpolation between two values:
-
-```rust
-use yororen_ui::animation::lerp;
-
-let start = 0.0;
-let end = 100.0;
-let value = lerp(start, end, 0.5);  // 50.0
-```
-
-##### lerp_color
-
-Linear interpolation between two colors:
-
-```rust
-use yororen_ui::animation::lerp_color;
-use gpui::Hsla;
-
-let start = Hsla { h: 0.0, s: 1.0, l: 0.5, a: 1.0 };
-let end = Hsla { h: 0.33, s: 1.0, l: 0.5, a: 1.0 };
-let color = lerp_color(start, end, 0.5);
-```
-
-##### animation_id
-
-Create animation IDs for stateful animations:
-
-```rust
-use yororen_ui::animation::animation_id;
-
-let id = animation_id("menu", OpenState::Open);
-// Result: "menu:Open"
-```
-
----
-
-## Best Practices
-
-### 1. Use Preset Durations
-
-Stick to the defined constants for consistency:
-
-```rust
-// Good
-use yororen_ui::animation::constants::duration::MENU_OPEN;
-
-// Avoid
-let duration = Duration::from_millis(160);
-```
-
-### 2. Choose Appropriate Easing
-
-| Animation Type | Recommended Easing |
-|---------------|-------------------|
-| Entrance animations | `ease_out_*` |
-| Exit animations | `ease_in_*` |
-| Equal emphasis | `ease_in_out_*` |
-| Loading/continuous | `ease_linear` or `ease_in_out` |
-| Attention-grabbing | `ease_out_back` or `ease_out_elastic` |
-
-### 3. Keep Animations Short
-
-Most UI animations should be 100-300ms:
-
-- **Very fast (100ms)**: Hover states, tooltips
-- **Fast (150ms)**: Simple toggles, tab switches
-- **Normal (200ms)**: Most transitions, fades
-- **Slow (300ms)**: Complex animations, modals
-
-### 4. Consider Accessibility
-
-Some users prefer reduced motion. Check for user preferences before applying animations.
-
----
-
-## Migration Guide
-
-### Import Path Changes
-
-**Before (old):**
-```rust
-use crate::constants::animation::MENU_OPEN;
-```
-
-**After:**
-```rust
-use yororen_ui::animation::constants::duration::MENU_OPEN;
-```
-
-### Using with gpui's with_animation
-
-```rust
-use yororen_ui::animation::{
-    Animation, AnimationExt,
-    fade_slide_in,
-    constants::duration::MENU_OPEN,
-};
-
-menu.with_animation(
-    "popover-menu",
-    Animation::new(MENU_OPEN),
-    fade_slide_in(MENU_OPEN),
-)
-```
-
----
-
-## Complete Examples
-
-### Example 1: Simple Menu Animation
-
-```rust
-use yororen_ui::animation::{
-    Animation, AnimationExt,
-    fade_slide_in,
-    constants::duration::*,
-};
-
-fn animate_menu_open(menu: gpui::Div) -> gpui::Div {
-    menu.with_animation(
-        "menu-open",
-        Animation::new(MENU_OPEN).with_easing(ease_out_quint),
-        fade_slide_in(MENU_OPEN),
-    )
-}
-```
-
-### Example 2: Staggered List Animation
-
-```rust
-use yororen_ui::animation::{Staggered, Animation, AnimationExt};
-use std::time::Duration;
-
-fn animate_list_items(items: &[gpui::Div]) {
-    let delays = FAST.stagger(items.len(), Duration::from_millis(30));
-
-    for (item, delay) in items.iter().zip(delays) {
-        item.with_animation(
-            "list-item",
-            Animation::new(delay),
-            fade_slide_in(delay),
-        );
-    }
-}
-```
-
-### Example 3: Complex Modal Animation
-
-```rust
-use gpui::AnimationExt;
-use yororen_ui::animation::{
-    Orchestration,
-    constants::duration::*,
-};
-
-fn animate_modal_enter(modal: gpui::Div) -> gpui::Div {
-    // Build orchestration: fade in → slide up + scale
-    let (orch, fade) = Orchestration::new().then(duration::MODAL_FADE_IN);
-    let (orch, (slide, scale)) = orch.with_parallel([
-        duration::MODAL_SLIDE_UP,
-        duration::NORMAL,
-    ]);
-
-    modal.with_animations(
-        "modal-enter",
-        orch.compile(),
-        move |this, step_ix, delta| {
-            let fade_p = orch.track_progress(step_ix, delta, fade);
-            let slide_p = orch.track_progress(step_ix, delta, slide);
-            let scale_p = orch.track_progress(step_ix, delta, scale);
-
-            this.opacity(fade_p)
-                .mt(gpui::px(24.0 * (1.0 - slide_p)))
-        },
-    )
-}
-```
+See `codex-skills/yororen-ui-recipes` §7 and the
+`MaterialRippleElement` in
+`crates/yororen-ui-demos/layers_demo/src/material_button.rs`
+for a worked example of a hand-rolled `Element` that uses
+`request_animation_frame` to advance its own `f32` progress.
+
+## Best practices
+
+1. **Default to `AnimatedVisibility`.** Every composite
+   already has it. Reach for hand-rolled animation only when
+   the composite model doesn't fit.
+2. **Use `theme::tokens.motion::*` for durations** so theme
+   switching retimes all your animations.
+3. **Keep animations short.** 100–300 ms covers almost every
+   UI case. Modals can stretch to 350–400 ms.
+4. **Pick easing by intent:**
+   - entrance: `ease_out_*`
+   - exit: `ease_in_*`
+   - equal emphasis: `ease_in_out_*`
+   - loading / continuous: `ease_linear` or `ease_in_out`
+   - attention-grabbing: `ease_out_back` / `ease_out_elastic`
+5. **Clamp overshoot easings** with the `*_clamped` variants
+   when passing to gpui's `Animation::with_easing`.
+6. **Don't run side effects in render.** Spawning animation
+   timers goes in event handlers, not in `Render::render`.
+
+## See also
+
+- [Guide-Notification](Guide-Notification) — the toast host
+  uses `with_animation` for slide-in
+- [Guide-Composing-UI](Guide-Composing-UI) §3 — the
+  modal-pinned layout with `AnimatedVisibility`
+- `codex-skills/yororen-ui-app-core` §7 — `AnimatedVisibility`
+  overview
+- `crates/yororen-ui-core/src/animation/visibility.rs` — the
+  authoritative definition
+- `crates/yororen-ui-core/src/animation/config.rs` — the
+  authoritative `AnimationConfig` + `from_motion` definition
+- `crates/yororen-ui-core/src/animation/preset.rs` — the
+  preset functions and `PresetAnimation` / `AnimationType` /
+  `SlideDirection` types

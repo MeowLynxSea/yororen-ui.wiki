@@ -1,125 +1,64 @@
 # Helpers
 
-This module provides common utility functions used across multiple components to reduce code duplication.
+> **Removed in v0.3.** The v0.2 helpers (`compute_input_style`, `use_internal_state`, etc.) do not exist in the v0.3 headless layer.
 
-## Usage
+## Import
 
-Import the helpers from `yororen_ui::component`:
+There is no `helpers` module under `yororen_ui::headless` in v0.3. There is nothing to import.
 
-```rust
-use yororen_ui::component::{compute_input_style, use_internal_state, create_internal_state};
-```
+## What replaced them
 
-## Functions
+The v0.3 headless layer is purely **declarative**: every prop is a plain field on a `XxxProps` struct, every style override is a typed builder method, and the renderer supplies all visual decisions. There is no "helper" function to call.
 
-### Style Helpers
+Concretely:
 
-#### `compute_input_style`
-
-Computes the input style based on theme and component properties. This function consolidates the common style resolution logic found in TextInput, NumberInput, Select, and other input components.
+- `compute_input_style` → set the `has_custom_bg` / `custom_bg` / `custom_border` / `custom_focus_border` / `custom_text_color` props on the input directly. The renderer reads them.
+- `use_internal_state` → the renderer mints the entity itself via `window.use_keyed_state(...)`. The caller passes props, not a state entity.
+- The v0.2 closure-capture helper for `on_*` callbacks → in v0.3 use the `cx.entity().clone()` pattern:
 
 ```rust
-pub fn compute_input_style(
-    theme: &Theme,
-    disabled: bool,
-    bg_color: Option<gpui::Hsla>,
-    border_color: Option<gpui::Hsla>,
-    focus_border_color: Option<gpui::Hsla>,
-    text_color: Option<gpui::Hsla>,
-) -> InputStyle
+.on_change({
+    let entity = cx.entity();
+    move |new: &str, _window, cx| {
+        entity.update(cx, |s, _cx| s.field = new.to_string());
+    }
+})
 ```
 
-Returns an `InputStyle` struct containing:
-- `bg`: The background color
-- `border`: The border color
-- `focus_border`: The focus border color
-- `text_color`: The text color
+## Minimal example
 
-#### `InputStyle`
-
-A struct holding the computed style values for input components.
+Replace a v0.2 helper-driven input with a v0.3 prop-driven one:
 
 ```rust
-pub struct InputStyle {
-    pub bg: gpui::Hsla,
-    pub border: gpui::Hsla,
-    pub focus_border: gpui::Hsla,
-    pub text_color: gpui::Hsla,
-}
+use yororen_ui::headless::text_input::text_input;
+
+text_input("name-input")
+    .placeholder("Name")
+    .disabled(false)
+    .on_change({
+        let entity = cx.entity();
+        move |new: &str, _window, cx| {
+            entity.update(cx, |s, _cx| s.name = new.to_string());
+        }
+    })
+    .render(cx, window)
 ```
 
-### State Management Helpers
+## Notes
 
-#### `use_internal_state`
+- There is no `helpers` module under `yororen_ui::headless`.
+- Custom visual overrides on inputs go through the typed `custom_*` / `has_custom_*` props, not a helper function.
 
-Determines whether a component should use internal state management. A component is "uncontrolled" when no external value is provided and no on_change callback is provided.
+## Props
 
-```rust
-pub fn use_internal_state(has_value: bool, has_on_change: bool) -> bool
-```
+There are no props. The v0.3 headless layer is purely declarative: every prop is a typed field on a `XxxProps` struct, and visual decisions are supplied by the renderer. There is no "helper" function to call.
 
-#### `create_internal_state`
+| Old v0.2 helper | v0.3 replacement |
+| --- | --- |
+| `compute_input_style` | Set the `has_custom_bg` / `custom_bg` / `custom_border` / `custom_focus_border` / `custom_text_color` props on the input directly. |
+| `use_internal_state` | The renderer mints the entity itself via `window.use_keyed_state(...)`. The caller passes props, not a state entity. |
+| v0.2 closure-capture helper for `on_*` callbacks | The `cx.entity().clone()` pattern (see the example below). |
 
-Creates a keyed state for internal value management.
+## See also
 
-```rust
-pub fn create_internal_state<T: Clone + Default + 'static>(
-    window: &mut Window,
-    cx: &mut App,
-    id: &ElementId,
-    key: String,
-    default_value: T,
-    should_use: bool,
-) -> Option<Entity<T>>
-```
-
-#### `resolve_controlled_state`
-
-Resolves the controlled/uncontrolled state for a component. In "controlled" mode, the component's value is managed externally. In "uncontrolled" mode, the component manages its own internal state.
-
-```rust
-pub fn resolve_controlled_state<T: Clone + Default + 'static>(
-    external: Option<&T>,
-    internal: Option<&Entity<T>>,
-    cx: &App,
-    default_value: T,
-) -> T
-```
-
-#### `update_internal_state`
-
-Updates the internal state value if it exists.
-
-```rust
-pub fn update_internal_state<T: Clone + 'static>(
-    internal: &Option<Entity<T>>,
-    cx: &mut App,
-    new_value: T,
-)
-```
-
-#### `resolve_state_value`
-
-Reads the value from internal state or returns the external value.
-
-```rust
-pub fn resolve_state_value<T: Clone + Default + 'static>(
-    external: Option<&T>,
-    internal: &Option<Entity<T>>,
-    cx: &App,
-) -> T
-```
-
-## Controlled vs Uncontrolled Components
-
-Many input components in Yororen UI support both controlled and uncontrolled modes:
-
-- **Controlled**: The component's value is managed externally via the `value` parameter and changes are communicated via `on_change` callback.
-- **Uncontrolled**: The component manages its own internal state using keyed state.
-
-The helper functions in this module make it easy to implement both patterns consistently across components.
-
-## Note on `gpui::Entity<T>` Updates
-
-Yororen UI uses `gpui::Entity<T>` for internal widget state and some demos use it for app state.
-In `gpui-ce 0.3`, an `Entity::update(...)` does not automatically redraw: call `cx.notify()` inside the update closure when you want a refresh.
+TextInput, Form, Migration

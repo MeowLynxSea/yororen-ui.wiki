@@ -1,62 +1,55 @@
 # FilePathInput
 
-A file/folder path selector.
+A text input specialised for file paths. Has a leading folder icon and a trailing "Browse" button. Clicking Browse fires `on_browse` — typically the caller opens a native file picker and writes the picked path back via `on_change`.
 
-This control is read-only: users choose a path via the "Choose..." button.
-
-FilePathInput always owns internal value state so it can immediately reflect the chosen path.
-You can still observe changes via `on_change`.
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::{file_path_input, FilePathStatus};
-
-let view = file_path_input()
-    .key(ElementId::from(("settings", "workspace_path")))
-    .placeholder("/path/to/folder")
-    .status(FilePathStatus::Ok)
-    .on_change(|path, _window, _cx| {
-        // path: PathBuf
-    });
+use yororen_ui::headless::file_path_input::file_path_input;
 ```
 
-## When to use
+## Minimal example
 
-- Settings screens where users choose a directory or executable
-- Anything that should use the OS path picker instead of free-form typing
+```rust
+use yororen_ui::headless::file_path_input::file_path_input;
 
-Not a good fit:
+file_path_input("config-path")
+    .placeholder("/path/to/config.toml")
+    .value(self.config_path.clone())
+    .on_change({
+        let entity = cx.entity();
+        move |new: &str, _window, cx| {
+            entity.update(cx, |s, _cx| s.config_path = new.to_string());
+        }
+    })
+    .on_browse(|_picked: &str, _window, _cx| {
+        // Renderer has already written the picked path into the input's
+        // state and fired `on_change`; this hook is for caller extras.
+    })
+    .render(cx, window)
+```
 
-- Free-form path editing (use `TextInput`)
+## Props
 
-## API
-
-- `file_path_input()`: constructor
-- `id(...) / key(...)`: stable identity
-- `value(PathBuf)`: initial value
-- `placeholder("...")`
-- `localized()`: use i18n placeholder (see [Internationalization](Design-Internationalization))
-- `disabled(bool)`
-- `status(FilePathStatus)`:
-  - `Ok` / `Warning` / `Error`
-- `on_change(|path, window, cx| ...)`: fired when a new path is picked
-- Styling: `bg/border/focus_border/text_color/height`
-
-## Interaction and behavior
-
-- Clicking the button prompts for a single file or directory.
-- If `status(...)` is not set:
-  - empty value: no status
-  - non-empty value: treated as `Ok`
+| Method | Purpose |
+| --- | --- |
+| `placeholder(text)` | Hint shown when empty. |
+| `value(s)` | Current value (`String`-like). |
+| `disabled(v)` | Disable interaction (and the Browse button). |
+| `on_change(closure)` | `Fn(&str, &mut Window, &mut App) + 'static + Send + Sync`. |
+| `on_browse(closure)` | `Fn(&str, &mut Window, &mut App) + 'static + Send + Sync`. The Browse button was clicked. The argument is the current value. |
+| `has_custom_bg(v)` / `custom_bg(hsla)` | Override the background. |
+| `has_custom_border(v)` / `custom_border(hsla)` | Override the border. |
+| `has_custom_focus_border(v)` / `custom_focus_border(hsla)` | Override the focus border. |
+| `custom_text_color(hsla)` | Override the text color. |
 
 ## Notes
 
-- The button label in the UI is localized (currently `"选择…"`).
+- **Factory takes `(id)` only** — no `cx` argument.
+- **`.render(cx, window)` is two-arg** and returns `AnyElement`. The `window` is required for IME / paste.
+- The headless layer does not open a file picker — it only fires `on_browse`. The caller is expected to use gpui's `Window::open_file_dialog` (or platform equivalent) and write the result back through the input's state.
+- The state is minted internally by the renderer.
 
-## Defaults
+## See also
 
-- Height: `36px`
-- Placeholder: `"选择路径…"`
-- Value state: always internal (updates immediately after picking)
+TextInput, SearchInput, PasswordInput

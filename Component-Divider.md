@@ -1,48 +1,33 @@
 # Divider
 
-A horizontal or vertical divider line.
+A thin visual separator. Horizontal (default) or vertical.
 
-Divider is a visual separator that spans the available space. Use horizontal dividers to separate
-content sections vertically, or vertical dividers to separate items in toolbars and sidebars.
-
-## When to use
-
-- Separating groups in lists or forms
-- Splitting panes/sections visually
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::divider;
-
-let horizontal = divider();
-let vertical = divider().vertical(true);
+use yororen_ui::headless::divider::divider;
 ```
 
-## API
+## Minimal example
 
-- `divider()`: constructor
-- `vertical(bool)`: switch between horizontal (default) and vertical
+```rust
+use yororen_ui::headless::divider::divider;
+
+divider("section-1-divider", cx).render(cx)
+```
+
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| `vertical()` | Render a vertical divider (default is horizontal). |
 
 ## Notes
 
-- Horizontal divider uses `h(px(1.))` + `w_full()`.
-- Vertical divider uses `w(px(1.))` + `h_full()`.
+- Factory takes `(id, _cx)`.
+- `.render(cx)` returns `Div` (not `Stateful<Div>`) — the divider does not need a stateful element id.
+- No props beyond orientation.
 
-## Defaults
+## See also
 
-- Color: `theme.border.divider`
-
-## Example: Vertical divider in a toolbar
-
-```rust
-use gpui::div;
-use yororen_ui::component::{button, divider};
-
-let toolbar = div()
-    .flex()
-    .items_center()
-    .child(button().child("Left"))
-    .child(divider().vertical(true))
-    .child(button().child("Right"));
-```
+Spacer, Heading, Text

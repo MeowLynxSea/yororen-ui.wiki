@@ -1,67 +1,48 @@
 # Slider
 
-A continuous (or stepped) value control.
+A horizontal slider for selecting a value within a range. Mouse drag is wired internally — callers do not need to provide a drag handler.
 
-Notes:
-
-- Clicking anywhere on the control adjusts the value.
-- Dragging anywhere on the control updates continuously.
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::slider;
-
-// Controlled (external value)
-let view = slider("volume-slider")
-    .range(0.0, 100.0)
-    .step(1.0)
-    .value(50.0)
-    .on_change(|value, _window, _cx| {
-        // value: f32
-    });
-
-// Uncontrolled (internal state with initial value)
-let view = slider("volume-slider")
-    .range(0.0, 100.0)
-    .step(1.0)
-    .default_value(50.0)
-    .on_change(|value, _window, _cx| {
-        // value: f32
-    });
+use yororen_ui::headless::slider::slider;
 ```
 
-## When to use
+## Minimal example
 
-- Volume/opacity/percentage controls
-- Continuous values where quick adjustment is more important than exact typing
+```rust
+use yororen_ui::headless::slider::slider;
 
-## API
+slider("volume", cx)
+    .value(self.volume)
+    .range(0.0, 100.0)
+    .step(1.0)
+    .on_change({
+        let entity = cx.entity();
+        move |new: f32, _window, cx| {
+            entity.update(cx, |s, _cx| s.volume = new);
+        }
+    })
+    .render(cx)
+```
 
-- `slider(id)`: constructor (requires element id)
-- `id(...) / key(...)`: stable identity
-- `range(min, max)`
-- `step(f32)`: optional snapping step
-- `value(f32)`: controlled value (external state)
-- `default_value(f32)`: initial value (uncontrolled/internal state)
-- `disabled(bool)`
-- `on_change(|value, window, cx| ...)`
-- Styling: `height/bg/fill/border/focus_border`
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| `value(v)` | Current value (clamped to `[min, max]` if outside). |
+| `range(min, max)` | Min and max of the track. |
+| `step(s)` | Step size; the renderer snaps drag movements to multiples of `s`. |
+| `disabled(v)` | Disable the drag handler. |
+| `on_change(closure)` | `Fn(f32, &mut Window, &mut App) + 'static + Send + Sync`. Fired continuously during drag. |
 
 ## Notes
 
-- **Controlled mode**: Use `value()` when you want external control of the value. The parent component manages the state.
-- **Uncontrolled mode**: Use `default_value()` when you want internal state management. The slider manages its own state.
-- If neither `value` nor `default_value` is provided, defaults to `min`.
+- Factory takes `(id, _cx)`.
+- No state entity. The renderer drives the drag and calls `on_change` on each tick.
+- The renderer uses a gpui drag with an empty drag preview so `on_drag_move` continues to fire even when the cursor leaves the track.
+- `.render(cx)` returns `Stateful<Div>`.
 
-## Defaults
+## See also
 
-- Range: `0.0..=1.0`
-- Height: `36px`
-- Track height: `6px` (internal)
-
-## Tips
-
-- Provide a stable `key(...)` in repeated rows to avoid state bleed.
-- Use `step(...)` when you want snapping (e.g. whole-number percentages).
+NumberInput, ProgressBar, Switch

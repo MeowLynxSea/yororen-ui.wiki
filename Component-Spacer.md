@@ -1,36 +1,37 @@
 # Spacer
 
-A flexible spacer that grows to fill remaining space.
+A flexible empty box that grows to fill the available space. Useful for pushing siblings to the ends of a flex row.
 
-This is equivalent to a `div().flex_grow()` convenience.
-
-## Example
+## Import
 
 ```rust
-use gpui::div;
-use yororen_ui::component::{button, spacer};
-
-let view = div()
-    .flex()
-    .items_center()
-    .child(button().child("Left"))
-    .child(spacer())
-    .child(button().child("Right"));
+use yororen_ui::headless::spacer::spacer;
 ```
 
-## When to use
+## Minimal example
 
-- Toolbars: push items to the right
-- “Left / center / right” layouts
+```rust
+use yororen_ui::headless::spacer::spacer;
+use yororen_ui::headless::button::button;
 
-## API
+div()
+    .flex()
+    .items_center()
+    .child(button("cancel", cx).caption("Cancel").render(cx))
+    .child(spacer("spacer", cx).render(cx))
+    .child(button("ok", cx).caption("OK").render(cx))
+```
 
-- `spacer()`: constructor
+## Props
 
-## Defaults
-
-- Sets `flex_grow()`
+There are no builder methods. The factory takes only `(id, _cx)`.
 
 ## Notes
 
-- Use inside `flex()` containers; it sets `flex_grow()`.
+- `spacer` is a `flex_grow`-style element; place it inside a flex container.
+- No state entity.
+- `.render(cx)` returns `Stateful<Div>`.
+
+## See also
+
+Divider, EmptyState

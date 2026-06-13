@@ -1,72 +1,47 @@
 # Checkbox
 
-A boolean input.
+A boolean toggle. Headless — visuals come from the registered `CheckboxRenderer`.
 
-Checkbox can be used in two ways:
-
-- Controlled: you own `checked` and update it from `on_toggle`.
-- Uncontrolled: omit `on_toggle` and let the checkbox manage its own internal state.
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::checkbox;
-
-let view = checkbox()
-    .key(("settings", "auto-save"))
-    .checked(true)
-    .on_toggle(|checked, _ev: Option<&gpui::ClickEvent>, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::checkbox::checkbox;
 ```
 
-## When to use
+## Minimal example
 
-- Settings toggles where “on/off” is a simple boolean
-- Multi-select lists
+```rust
+use yororen_ui::headless::checkbox::checkbox;
 
-## API
+let checked = self.agreed;
+checkbox("tos", cx)
+    .checked(checked)
+    .on_toggle({
+        let entity = cx.entity();
+        move |new: bool, _window, cx| {
+            entity.update(cx, |s, _cx| s.agreed = new);
+        }
+    })
+    .render(cx)
+```
 
-- `checkbox()`: constructor
-- `id(...) / key(...)`: stable identity (recommended for keyed state management; auto-generated if not provided)
-- `checked(bool)`: set current value
-- `disabled(bool)`: disable interaction + apply disabled styles
-- `tone(Hsla)`: override the checked accent color
-- `on_toggle(|checked, ev: Option<&gpui::ClickEvent>, window, cx| ...)`: fired on click, `ev` is `Some(event)` for user clicks, `None` for programmatic changes
+## Props
 
-## Interaction and behavior
-
-- If `on_toggle` is not provided, Checkbox uses internal keyed state and toggles itself.
-- If `on_toggle` is provided, Checkbox becomes controlled and calls `on_toggle(!checked, ...)`.
-
-## Defaults
-
-- Size: `18x18`
-- Border: `theme.border.default` (unchecked), accent when checked
-- Background:
-  - unchecked: `theme.surface.base`
-  - checked: accent color (`tone(...)` or `theme.action.primary.bg`)
+| Method | Purpose |
+| --- | --- |
+| `checked(v)` | Current checked state. |
+| `disabled(v)` | Disable interaction. |
+| `on_toggle(closure)` | `Fn(bool, &mut Window, &mut App) + 'static + Send + Sync`. Fired with the new value. |
+| `has_custom_tone(v)` | Tell the renderer the caller overrode the accent color. |
+| `custom_tone(hsla)` | Override the rendered accent color. |
 
 ## Notes
 
-- Checkbox is focusable and shows a focus-visible border.
+- Factory takes `(id, cx)`. The `cx` is needed so the renderer can mint the focus handle.
+- No `Entity<CheckboxState>` — toggle handling is wired inline.
+- Capture self in the callback with `cx.entity().clone()` and update the view through `entity.update(cx, |s, _cx| { ... })`.
+- `.render(cx)` returns `Stateful<Div>`.
 
-## Example: Uncontrolled checkbox
+## See also
 
-When you omit `on_toggle`, Checkbox manages its own internal state (keyed by `id/key`).
-
-```rust
-use yororen_ui::component::checkbox;
-
-let view = checkbox().key(("demo", "auto-save")).checked(true);
-```
-
-## Example: Custom accent tone
-
-```rust
-use gpui::rgb;
-use yororen_ui::component::checkbox;
-
-let view = checkbox().checked(true).tone(rgb(0x2F63FF));
-```
+Switch, Radio, RadioGroup, ToggleButton

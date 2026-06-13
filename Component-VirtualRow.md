@@ -1,57 +1,70 @@
 # VirtualRow
 
-A virtualization-safe row shell.
+A virtualised list: only the rows visible in the scroll viewport (plus a small overdraw) are mounted, no matter how many items the underlying controller reports. Two variants:
 
-## Example
+- `virtual_list` — variable row heights.
+- `uniform_virtual_list` — fixed row height (cheaper, but every row must be the same height).
+
+## Import
 
 ```rust
-use gpui::px;
-use yororen_ui::component::{list_item, virtual_row};
-
-let row = virtual_row(("item", 42))
-    .gap_below(px(6.))
-    .child(list_item().content("Row content"));
+use yororen_ui::headless::virtual_list::virtual_list;
+use yororen_ui::headless::virtual_list::VirtualListController;
+use yororen_ui::headless::virtual_list::uniform_virtual_list;
+use yororen_ui::headless::virtual_list::UniformVirtualListController;
 ```
 
-## Contract
+## Minimal example
 
-- Stable key is required.
-- Spacing/dividers should be attached to the row shell.
-- If row height changes after render, notify the list via `VirtualListController`.
+```rust
+use yororen_ui::headless::virtual_list::{virtual_list, VirtualListController};
+use yororen_ui::headless::label::label;
+use gpui::Entity;
 
-## When to use
+let controller: Entity<VirtualListController> =
+    cx.new(|_| VirtualListController::with_default(10_000));
 
-- Any row rendered inside `VirtualList`
-- Any UI where rows can be recycled/reordered and you need stable identities
+// In render:
+virtual_list("rows", &controller, cx)
+    .row(|ix, _window, _cx| label(format!("item-{ix}"), format!("Item {ix}"), _cx).render(_cx))
+    .render(cx)
 
-## Recipes
+// Later, to update the count:
+controller.update(cx, |c, _cx| c.reset(20_000));
+```
 
-- `Guide-Recipes-ListTreeRow`
+For the fixed-height variant:
 
-## API
+```rust
+use yororen_ui::headless::virtual_list::{uniform_virtual_list, UniformVirtualListController};
 
-- `virtual_row(key)` / `VirtualRow::key(key)`: provide stable per-row key (required)
-- `divider(bool)`: whether to render a divider below the row
-- `gap_below(px(...))`: spacing below the row
+let controller = cx.new(|_| UniformVirtualListController::with_default(1_000));
+
+uniform_virtual_list("rows", controller.read(cx).item_count(), &controller, cx)
+    .row(|ix, _window, _cx| label(format!("row-{ix}"), format!("Row {ix}"), _cx).render(_cx))
+    .render(cx)
+```
+
+## Props (`virtual_list`)
+
+| Method | Purpose |
+| --- | --- |
+| `item_count(n)` | Override the count (otherwise read from the controller on each frame). |
+| `alignment(a)` | `ListAlignment::Top` (default) or `Center` / `Bottom`. |
+| `overdraw(px)` | Extra pixels above/below the viewport kept mounted. Default 16px. |
+| `sizing(b)` | `ListSizingBehavior` (auto / fixed). |
+| `row(closure)` | **Required.** Row builder: `Fn(usize, &mut Window, &mut App) -> AnyElement`. |
+| `on_visible_range_change(closure)` | `Fn(Range<usize>, &mut Window, &mut App) + 'static + Send + Sync`. |
+
+`uniform_virtual_list` is the same except it has no `alignment` / `overdraw` (every row is the same height).
 
 ## Notes
 
-- VirtualRow also installs a per-row element namespace so element IDs inside row
-  content do not collide across recycled rows.
+- Factories take `(id, controller_ref, _cx)`. The `controller` reference is held by the renderer.
+- The `controller` is owned by the caller — keep it as a field on the parent view.
+- `.render(cx)` returns `Stateful<Div>`. The render is a no-op if no `.row(...)` is set, so set the row closure before calling `.render`.
+- For a "load more on scroll" pattern, append items in `on_visible_range_change` when the visible range approaches the end (call `controller.append(n)`).
 
-## Defaults
+## See also
 
-- `divider(false)`
-- `gap_below(0px)`
-
-## Example: Divider + spacing
-
-```rust
-use gpui::px;
-use yororen_ui::component::{list_item, virtual_row};
-
-let row = virtual_row(("row", 0))
-    .divider(true)
-    .gap_below(px(6.))
-    .child(list_item().content("Row with divider"));
-```
+Tree, ListItem, Spinner (removed in v0.3)

@@ -1,49 +1,37 @@
 # FocusRing
 
-A focusable element that shows a focus-visible ring.
+A small wrapper that paints a focus indicator around a child element when the supplied `FocusHandle` is focused. Use when you need explicit focus visuals (e.g. on a custom interactive element).
 
-This is a wrapper container that makes an element focusable and applies a focus-visible border.
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::focus_ring;
-
-let view = focus_ring().child("Focusable");
+use yororen_ui::headless::focus_ring::focus_ring;
 ```
 
-## When to use
+## Minimal example
 
-- Making custom widgets keyboard-focusable
-- Wrapping non-interactive content that should show focus
+```rust
+use yororen_ui::headless::focus_ring::focus_ring;
+use gpui::FocusHandle;
 
-## API
+let handle = self.my_focus_handle.clone();
+focus_ring("my-ring", &handle, cx).render(cx)
+```
 
-- `focus_ring()`: constructor
-- `id(...)`: stable identity
-- `color(Hsla)`: focus ring color (default: `theme.border.focus`)
-- `radius(AbsoluteLength)`: corner radius
+## Props
 
-## Defaults
+| Method | Purpose |
+| --- | --- |
+| `has_custom_color(v)` | Tell the renderer the caller overrode the focus color. |
 
-- `id`: defaults to a static `"focus-ring"` id if you don't provide one
-- Ring color: `theme.border.focus`
+The `Div` `IntoElement` chain (`.child(...)`, etc.) carries the wrapped content.
 
 ## Notes
 
-- If you render many FocusRings without explicit ids, they will share the same id; prefer
-  providing `id(...)` in repeated UIs.
+- Factory takes `(id, &FocusHandle, _cx)`. The handle is borrowed (and cloned inside the props).
+- No state entity.
+- `.render(cx)` returns `Stateful<Div>`.
 
-- Use `ClickableSurface.focusable(true)` when you also want click/hover behavior.
+## See also
 
-## Example: Custom radius + ring color
-
-```rust
-use gpui::{px, rgb};
-use yororen_ui::component::focus_ring;
-
-let view = focus_ring()
-    .radius(px(10.).into())
-    .color(rgb(0x2F63FF))
-    .child("Focusable content");
-```
+ClickableSurface, Card, Button

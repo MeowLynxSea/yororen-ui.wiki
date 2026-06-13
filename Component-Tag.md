@@ -1,54 +1,49 @@
 # Tag
 
-A small tag/chip. Can be selectable and/or closable.
+A clickable / closable / selectable chip. Distinct from `Badge` in that Tag carries a click and an optional close button; Badge is purely visual.
 
-Tags are often used for filters, categories, and quick labels.
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::tag;
-
-let view = tag("Filter")
-    .selected(true)
-    .closable(true)
-    .on_close(|_ev, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::tag::tag;
 ```
 
-## When to use
+## Minimal example
 
-- Filter chips
-- Small category labels
+```rust
+use yororen_ui::headless::tag::tag;
 
-## API
+tag("lang-rust", "rust", cx)
+    .selected(self.filter == "rust")
+    .closable(true)
+    .on_click({
+        let entity = cx.entity();
+        move |_event, _window, cx| {
+            entity.update(cx, |s, _cx| s.filter = "rust".into());
+        }
+    })
+    .on_close(|_window, _cx| {
+        // remove the tag from the parent's set
+    })
+    .render(cx)
+```
 
-- `tag("...")`: constructor
-- `selected(bool)`: switch to primary styling
-- `closable(bool)`: show a close button
-- `on_close(|ev, window, cx| ...)`: close button handler
-- `tone(Hsla)`: override background tone
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| `disabled(v)` | Disable both `on_click` and `on_close`. |
+| `closable(v)` | Show the × close button. |
+| `selected(v)` | Apply the "selected" visual state. |
+| `on_click(closure)` | `Fn(&ClickEvent, &mut Window, &mut App) + 'static + Send + Sync`. |
+| `on_close(closure)` | `Fn(&mut Window, &mut App) + 'static + Send + Sync`. The × was clicked. |
 
 ## Notes
 
-- The close button is a small `IconName::Close` inside the chip.
+- Factory takes `(id, label, _cx)`. The label is set at construction; there is no `.label(...)` builder.
+- The two callbacks have different shapes: `on_click` receives the click event, `on_close` does not (the renderer has already decided to fire it).
+- No state entity. `.render(cx)` returns `Stateful<Div>`.
 
-## Defaults
+## See also
 
-- Height: `26px`
-- Typography: `text_xs` + medium weight
-- Selected style uses `theme.action.primary` colors
-
-## Example: Closable filter chips
-
-```rust
-use yororen_ui::component::tag;
-
-let chip = tag("Owner: me")
-    .selected(true)
-    .closable(true)
-    .on_close(|_ev, _window, _cx| {
-        // remove chip from your filter state
-    });
-```
+Badge, Button, ListItem

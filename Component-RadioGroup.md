@@ -1,70 +1,48 @@
 # RadioGroup
 
-A group of radio options.
+A wrapper that ensures exactly one `Radio` child is selected. Owns the `selected` index and routes the `on_change` callback with the new index.
 
-RadioGroup renders a vertical list of selectable options.
-It can be used in controlled or uncontrolled mode.
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::{radio_group, RadioOption};
-
-let view = radio_group()
-    .key(("settings", "theme"))
-    .options([
-        RadioOption::new("light", "Light"),
-        RadioOption::new("dark", "Dark"),
-    ])
-    .on_change(|value, _ev, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::radio_group::radio_group;
 ```
 
-## When to use
+## Minimal example
 
-- Small mutually exclusive sets (theme, mode, region)
+```rust
+use yororen_ui::headless::radio::radio;
+use yororen_ui::headless::radio_group::radio_group;
 
-## API
+let group = radio_group("theme", cx)
+    .name("theme")
+    .selected(self.theme_idx)
+    .on_change({
+        let entity = cx.entity();
+        move |new: usize, _window, cx| {
+            entity.update(cx, |s, _cx| s.theme_idx = new);
+        }
+    });
 
-- `radio_group()`: constructor
-- `id(...) / key(...)`: stable identity
-- `options([...])` / `option(RadioOption)`
-- `value(String)`: set selected value (controlled)
-- `disabled(bool)`: disable entire group
-- `tone(Hsla)`: set accent color for all radios
-- `on_change(|value, ev, window, cx| ...)`: fired when selection changes
-- `render_option(|option, radio| -> AnyElement)`: custom option row rendering
+// Children are nested `radio(...)` elements; their own on_toggle is
+// ignored when the group is the source of truth.
+group.render(cx)
+```
+
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| `name(s)` | Group name. Used by the renderer to dedupe Tab order and by accessibility. |
+| `selected(i)` | Index of the currently selected radio. |
+| `on_change(closure)` | `Fn(usize, &mut Window, &mut App) + 'static + Send + Sync`. Fired with the new index when the user picks a different radio. |
 
 ## Notes
 
-- If `on_change` and `value` are both omitted, the group manages its own selected value.
+- Factory takes `(id, _cx)`.
+- No state entity — the parent view owns `selected` and the radio children.
+- For a single on/off toggle use `Switch`; for multi-select use a row of `Checkbox` elements.
 
-## Defaults
+## See also
 
-- Layout: vertical (`flex_col`) with a small gap between options
-- Options are clickable rows by default; use `render_option(...)` to supply a custom row layout
-
-## Example: Custom option layout
-
-```rust
-use gpui::div;
-use yororen_ui::component::{label, radio_group, RadioOption};
-
-let view = radio_group()
-    .options([
-        RadioOption::new("stable", "Stable"),
-        RadioOption::new("beta", "Beta"),
-    ])
-    .render_option(|opt, radio| {
-        div()
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap_3()
-            .child(div().flex().items_center().gap_2().child(radio).child(opt.label.clone()))
-            .child(label(opt.value.clone()).mono(true).muted(true))
-            .into_any_element()
-    });
-```
+Radio, Switch, Checkbox, ToggleButton

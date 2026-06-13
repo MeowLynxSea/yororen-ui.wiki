@@ -1,53 +1,45 @@
 # Switch
 
-A toggle switch.
+A binary on/off toggle. Larger and more emphatic than `Checkbox`; smaller and more "live" than `ToggleButton`.
 
-Switch can be controlled or uncontrolled:
-
-- Controlled: provide `checked` + `on_toggle`.
-- Uncontrolled: omit `on_toggle` and the switch manages its own state.
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::switch;
-
-let view = switch()
-    .key(("settings", "notifications"))
-    .checked(true)
-    .on_toggle(|checked, _ev: Option<&gpui::ClickEvent>, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::switch::switch;
 ```
 
-## When to use
+## Minimal example
 
-- Modern on/off toggles in settings
+```rust
+use yororen_ui::headless::switch::switch;
 
-## API
+switch("notifications", cx)
+    .checked(self.notifications_on)
+    .on_toggle({
+        let entity = cx.entity();
+        move |new: bool, _window, cx| {
+            entity.update(cx, |s, _cx| s.notifications_on = new);
+        }
+    })
+    .render(cx)
+```
 
-- `switch()`: constructor
-- `id(...) / key(...)`: stable identity (recommended for keyed state management; auto-generated if not provided)
-- `checked(bool)`
-- `disabled(bool)`
-- `tone(Hsla)`: override accent when checked
-- `on_toggle(|checked, ev: Option<&gpui::ClickEvent>, window, cx| ...)`: `ev` is `Some(event)` for user clicks, `None` for programmatic changes
+## Props
 
-## Defaults
-
-- Track size: `34x18`
-- Knob size: `14x14`
-- Accent when checked: `tone(...)` or `theme.action.primary.bg`
+| Method | Purpose |
+| --- | --- |
+| `checked(v)` | Current state. |
+| `disabled(v)` | Disable the toggle. |
+| `on_toggle(closure)` | `Fn(bool, &mut Window, &mut App) + 'static + Send + Sync`. Fired with the new state. |
+| `has_custom_tone(v)` | Tell the renderer the caller overrode the on-tone color. |
+| `custom_tone(hsla)` | Override the rendered on-tone color. |
 
 ## Notes
 
-- Switch is focusable and shows a focus-visible border.
+- Factory takes `(id, cx)`. The `cx` is needed for the focus handle.
+- No state entity — caller owns the boolean.
+- `.render(cx)` returns `Stateful<Div>`.
 
-## Example: Uncontrolled switch
+## See also
 
-```rust
-use yororen_ui::component::switch;
-
-let view = switch().key(("demo", "notifications")).checked(false);
-```
+Checkbox, ToggleButton, Radio, RadioGroup

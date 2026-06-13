@@ -1,232 +1,376 @@
 # NotificationCenter
 
-A global notification manager that handles toast queuing, persistence, and callbacks.
+`NotificationCenter` is the global toast / notification manager.
+It owns the queue, schedules auto-dismiss timers, and exposes
+`items()` for the renderer to paint. The headless layer lives in
+`crates/yororen-ui-core/src/notification/center.rs`; the visual
+host is a caller-rendered widget that you wire into the render
+tree.
 
-The NotificationCenter provides a unified way to show toast notifications across your application with built-in queue management, auto-dismiss, persistence for sticky notifications, and interaction callbacks.
+This page covers the global + the builder, the deferred
+placement above modals, and the sticky / manual-dismiss
+semantics.
 
-## Related
+## When to use it
 
-- For the basic toast visual component, see [Toast](Component-Toast)
-- [Demos](Demos) - Complete working examples
+- You need to show toasts from anywhere in your app.
+- You want automatic queue management (max 5 by default).
+- You want one of:
+  - **Auto-dismiss** after a configurable duration (default 4
+    s).
+  - **Manual-dismiss** (sticky) for important alerts.
+  - **Persistence** across process restarts for sticky items.
+- You want click / dismiss callbacks attached to a specific
+  notification.
 
-## When to use
-
-- You need to show notifications from anywhere in your application
-- You want automatic queue management (max 5 notifications by default)
-- You need persistence for important notifications that survive window refresh
-- You want click/dismiss callbacks for user interactions
+If you only need a single in-page message (e.g. an inline error
+under a form field), use [`Toast`](Component-Toast) instead —
+that's a local visual component, not a global queue.
 
 ## Architecture
 
-The notification system consists of three parts:
+Three pieces:
 
-1. **NotificationCenter**: Global state manager (registered as a GPUI global)
-2. **NotificationHost**: Overlay component that renders the toast stack
-3. **Notification**: The notification payload with message, kind, and options
+1. **`NotificationCenter`** — `gpui::Global` thin state
+   machine. Owns the queue, schedules auto-dismiss timers,
+   exposes `items()` for the renderer, and persists sticky
+   items.
+2. **Toast host** — caller-rendered scaffold that reads
+   `center.items()` and paints the stack. The
+   `gallery_demo`'s `notifications_host.rs` is the canonical
+   implementation; copy it.
+3. **`Notification`** — the payload: message, optional title,
+   `ToastKind`, dismiss strategy, optional sticky flag,
+   optional payload JSON, optional action label.
 
-## Quick Start
+## 1) Set the global
 
-### Step 1: Add the host overlay
-
-Render `notification_host()` once at the root of your window:
+Call **once** at boot, after the renderer is installed but
+before opening any window that may show toasts:
 
 ```rust
-use yororen_ui::notification::notification_host;
+use yororen_ui::notification::center::NotificationCenter;
 
-div()
-    .child(app_content)
-    .child(notification_host())
+cx.set_global(NotificationCenter::new());
 ```
 
-### Step 2: Push notifications
-
-Push notifications from anywhere you have `&mut gpui::App`:
+The center is a `gpui::Global` (cheap to clone — it's an
+`Arc<Mutex<…>>` underneath), so you can grab it from any event
+handler:
 
 ```rust
-use yororen_ui::notification::{Notification, NotificationCenter};
-use yororen_ui::component::ToastKind;
-
 let center = cx.global::<NotificationCenter>().clone();
+```
+
+## 2) Push a notification
+
+```rust
+use yororen_ui::notification::center::{Notification, ToastKind};
+
 center.notify(
     Notification::new("Saved!")
+        .title("Done")
         .kind(ToastKind::Success),
     cx,
 );
 ```
 
-### Step 3: Initialize the center (optional)
+`ToastKind` is one of `Neutral | Success | Warning | Error |
+Info`. The renderer maps each kind to the
+`status.<kind>.bg / .fg` colors in your theme.
 
-If you need to configure the center before first use, initialize it in your app:
+`notify` returns the `NotificationId` if you need to dismiss a
+specific toast later:
 
 ```rust
-// In your app's render function
-if cx.try_global::<NotificationCenter>().is_none() {
-    cx.set_global(NotificationCenter::new());
+let id = center.notify(Notification::new("Hello"), cx);
+center.dismiss(id, cx);  // remove it from the queue
+```
+
+### Builder methods (on `Notification`)
+
+| Method | What it does |
+|---|---|
+| `Notification::new(message)` | constructor |
+| `.title("Done")` | optional bold title |
+| `.kind(ToastKind::Success)` | `Neutral` (default) / `Success` / `Warning` / `Error` / `Info` |
+| `.dismiss(DismissStrategy::After { duration_ms: 4000 })` | override the default 4-second timer |
+| `.dismiss(DismissStrategy::Manual)` | never auto-dismiss |
+| `.sticky(true)` | upgrade `dismiss` to `Manual` and mark for cross-restart persistence |
+| `.action_label("View")` | label for a click action |
+| `.payload(json!({…}))` | arbitrary JSON for the click callback |
+
+### `DismissStrategy`
+
+```rust
+pub enum DismissStrategy {
+    /// Never auto-dismiss. User must explicitly close.
+    Manual,
+    /// Auto-dismiss after `duration_ms`.
+    After { duration_ms: u64 },
 }
-let center = cx.global::<NotificationCenter>().clone();
+
+impl Default for DismissStrategy {
+    fn default() -> Self { Self::After { duration_ms: 4000 } }
+}
 ```
 
-## Notification API
+## 3) Wire the toast host into the render tree
 
-- `Notification::new("message")`: constructor
-- `.title("title")`: optional title
-- `.kind(ToastKind)`: notification type
-  - `Neutral | Success | Warning | Error | Info`
-- `.dismiss(DismissStrategy)`:
-  - `DismissStrategy::After { duration_ms: 4000 }` (default: 4 seconds)
-  - `DismissStrategy::Manual`: user must explicitly dismiss
-- `.sticky(bool)`: persist across window refresh (default: `false`)
-- `.payload(json_value)`: arbitrary data for callbacks
-- `.action_label("label")`: label shown for click action
+The bundled default-renderer ships a `notification_host.rs`
+file, but it depends on a renderer-internal module that does
+not exist in the current API — it is dead code. Implementing
+the host in your app (or copying the one from `gallery_demo`)
+is the intended path.
 
-## NotificationCenter API
-
-- `NotificationCenter::new()`: constructor
-- `.notify(notification, cx)`: push a notification, returns notification ID
-- `.notify_with_callbacks(notification, on_click, on_dismiss, cx)`: push with callbacks
-- `.dismiss(id, cx)`: dismiss a specific notification
-- `.clear(cx)`: dismiss all notifications
-- `.items()`: get all current notifications
-- `.set_max_queue_len(n) size (default:`: set max queue 5)
-- `.set_persistence(enabled, key)`: configure persistence
-
-## DismissStrategy
+The host reads `center.items()` and renders a stack of cards
+floating to the top-right of the window. The shape
+(paraphrasing `gallery_demo/src/notifications_host.rs`):
 
 ```rust
-use yororen_ui::notification::DismissStrategy;
+use gpui::{
+    Context, Hsla, IntoElement, ParentElement, Render, Styled, Window,
+    deferred, div, hsla, px,
+};
+use yororen_ui::notification::center::{
+    Notification, NotificationCenter, NotificationId, ToastKind,
+};
+use yororen_ui::theme::ActiveTheme;
 
-// Auto-dismiss after 4 seconds (default)
-DismissStrategy::After { duration_ms: 4000 }
+/// Paint priority — 3 sits above modal scrim (2) and popovers (1).
+const HOST_PRIORITY: usize = 3;
 
-// Manual dismiss only
-DismissStrategy::Manual
+pub fn render_host(cx: &mut Context<MyApp>) -> impl IntoElement {
+    let mut stack = div()
+        .id("ui:notification-host")
+        .absolute()
+        .top_0()
+        .right_0()
+        .mt(px(16.))
+        .mr(px(16.))
+        .flex()
+        .flex_col()
+        .gap(px(8.))
+        .items_end();
+
+    let Some(center) = cx.try_global::<NotificationCenter>() else {
+        return stack;
+    };
+    for n in center.items() {
+        stack = stack.child(toast_card(cx, n));
+    }
+    stack
+}
+
+fn toast_card(cx: &mut Context<MyApp>, n: Notification) -> gpui::Stateful<gpui::Div> {
+    let kind_path = match n.kind {
+        ToastKind::Success => "status.success",
+        ToastKind::Warning => "status.warning",
+        ToastKind::Error   => "status.error",
+        ToastKind::Info    => "status.info",
+        ToastKind::Neutral => "status.neutral",
+    };
+    let bg = cx.theme().get_color(&format!("{kind_path}.bg"))
+        .unwrap_or_else(|| cx.theme().get_color("surface.raised").unwrap_or_else(default_surface));
+    let fg = cx.theme().get_color(&format!("{kind_path}.fg"))
+        .unwrap_or_else(|| cx.theme().get_color("content.primary").unwrap_or_else(default_text));
+
+    let id = n.id;
+    let center = cx.try_global::<NotificationCenter>().cloned()
+        .unwrap_or_else(NotificationCenter::new);
+
+    let close = div()
+        .id(("ui:notification:dismiss", id.raw()))
+        .w(px(20.)).h(px(20.))
+        .flex().items_center().justify_center()
+        .cursor_pointer()
+        .text_color(fg).opacity(0.55)
+        .on_click(move |_ev, _w, cx| center.dismiss(id, cx))
+        .child("×");
+
+    let title_row = div().flex().flex_row().items_start().justify_between().gap(px(8.))
+        .child(
+            div().flex_1().flex().flex_col().gap(px(2.))
+                .when_some(n.title.clone(), |d, t|
+                    d.child(div().text_sm().font_weight(gpui::FontWeight::BOLD).text_color(fg).child(t)))
+                .child(div().text_sm().text_color(fg).child(n.message.clone()))
+        )
+        .child(close);
+
+    div()
+        .id(("ui:notification", id.raw()))
+        .w(px(320.)).p(px(12.)).rounded(px(6.))
+        .border_1().border_color(bg)
+        .bg(bg)
+        .child(title_row)
+}
+
+fn default_surface() -> Hsla { hsla(0.0, 0.0, 0.95, 1.0) }
+fn default_text()    -> Hsla { hsla(0.0, 0.0, 0.10, 1.0) }
 ```
 
-## Persistence Behavior
-
-- Only notifications with `sticky = true` are persisted
-- Callbacks are **not** persisted (they are re-attached on load)
-- `payload` is persisted for sticky notifications
-- Persistence uses GPUI's keyed state system
-
-## Examples
-
-### Basic notification
+Then add it as a deferred child of your root:
 
 ```rust
-use yororen_ui::notification::{Notification, NotificationCenter};
-use yororen_ui::component::ToastKind;
+impl Render for MyApp {
+    fn render(&mut self, _w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .size_full()
+            .child(/* … page content … */)
+            // Modals are siblings, painted at priority 2.
+            // .child(deferred(modal_el).with_priority(2))
+            // Toast host is the topmost overlay — priority 3.
+            .child(deferred(render_host(cx)).with_priority(HOST_PRIORITY))
+    }
+}
+```
 
+### Paint order
+
+Priority 3 keeps toasts **above** the modal scrim (priority 2)
+and popover / dropdown panels (priority 1). Bump the priority
+if a future overlay needs to sit above notifications.
+
+```
+root
+├── page content
+├── modal scrim + panel            (deferred priority 2)
+├── popover / dropdown / menu      (deferred priority 1, owned by renderer)
+└── notification host              (deferred priority 3)
+```
+
+### Auto-dismiss timer
+
+The center refuses to schedule the auto-dismiss timer unless
+`register_host_window` has been called. Your host's
+`Render::render` should call
+`center.register_host_window(window.window_handle())` on every
+paint (the `gallery_demo` host does this). Without that,
+non-sticky toasts never auto-dismiss.
+
+```rust
+impl Render for MyApp {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(center) = cx.try_global::<NotificationCenter>() {
+            center.register_host_window(window.window_handle());
+        }
+        // … render …
+    }
+}
+```
+
+## Sticky semantics
+
+`Notification::sticky(true)` upgrades `dismiss` to `Manual`
+automatically (both in the builder and in the scheduler,
+dual-guarded). Use it for:
+
+- Error alerts that need acknowledgment.
+- Long-running-task notifications ("Indexing 1.2M files…")
+  that should stay until the user dismisses them.
+- Notifications you want to **persist across process
+  restarts** — sticky items are written to the persisted
+  snapshot and reloaded on next launch.
+
+```rust
+// Sticky error — must be dismissed manually, persists across restart.
 center.notify(
-    Notification::new("Operation completed")
-        .kind(ToastKind::Success),
+    Notification::new("Build complete — 12 errors")
+        .title("Build failed")
+        .kind(ToastKind::Error)
+        .sticky(true),    // also sets dismiss to Manual
     cx,
 );
-```
 
-### Sticky notification (persists across window refresh)
-
-```rust
-use yororen_ui::notification::{Notification, DismissStrategy};
-
+// Manual-dismiss without persistence (rare).
 center.notify(
-    Notification::new("Important: Long-running task")
+    Notification::new("Welcome!")
         .kind(ToastKind::Info)
-        .sticky(true)
         .dismiss(DismissStrategy::Manual),
     cx,
 );
 ```
 
-### Notification with click callback
+The scheduler is defensive: a hand-built `Notification` with
+`sticky: true` and `dismiss: After { … }` will **still** not
+auto-dismiss — `sticky` always wins.
+
+## Callbacks
+
+For click / dismiss callbacks, use `notify_with_callbacks`:
 
 ```rust
 use std::sync::Arc;
-use yororen_ui::notification::{Notification, NotificationCenter};
+use yororen_ui::notification::center::Notification;
 
 center.notify_with_callbacks(
     Notification::new("Click to view details")
         .kind(ToastKind::Info)
         .action_label("View")
-        .payload(json!({ "id": 42 })),
-    Some(Arc::new(|notification, event, window, cx| {
-        // Handle click - notification.payload contains the data
-        println!("Clicked: {:?}", notification.payload);
+        .payload(serde_json::json!({ "id": 42 })),
+    Some(Arc::new(|n, _ev, _w, cx| {
+        // n.payload contains the JSON
+        println!("clicked: {:?}", n.payload);
     })),
-    None, // on_dismiss callback
+    Some(Arc::new(|_n, _w, cx| {
+        // fired on explicit dismiss (auto or manual)
+    })),
     cx,
 );
 ```
 
-### Custom queue length
+Callbacks are **not persisted** across restarts. They're
+re-attached each launch by re-emitting
+`notify_with_callbacks` for each loaded sticky notification.
+
+## Configuration
 
 ```rust
+let center = cx.global::<NotificationCenter>().clone();
+
+// Queue length (default 5; oldest is dropped when over capacity).
 center.set_max_queue_len(10);
+
+// Persistence (default on, key "yororen_ui:notifications").
+center.set_persistence(false, "my-app-key");
 ```
 
-### Disable persistence
+## `NotificationCenter` API summary
+
+| Method | What it does |
+|---|---|
+| `NotificationCenter::new()` | constructor |
+| `.notify(notification, cx)` | push a notification, returns `NotificationId` |
+| `.notify_with_callbacks(n, on_click, on_dismiss, cx)` | push with callbacks |
+| `.dismiss(id, cx)` | dismiss a specific notification |
+| `.clear(cx)` | dismiss all |
+| `.items()` | snapshot the queue (used by the host) |
+| `.set_max_queue_len(n)` | set the queue cap |
+| `.set_persistence(enabled, key)` | toggle persistence |
+| `.register_host_window(window)` | required for auto-dismiss to fire |
+
+## `NotificationId`
 
 ```rust
-center.set_persistence(false, "my-key");
-```
+pub struct NotificationId(u64);
 
-## NotificationHost API
-
-- `notification_host()`: constructor
-- `.max_width(px(...))`: max toast width (default: 420px)
-- `.offset(px(...))`: offset from corner (default: 16px)
-
-```rust
-use yororen_ui::notification::notification_host;
-use gpui::px;
-
-div()
-    .child(content)
-    .child(
-        notification_host()
-            .max_width(px(360.))
-            .offset(px(24.))
-    )
-```
-
-## Full Example
-
-```rust
-use std::sync::Arc;
-use gpui::{Context, Render, Window, IntoElement, ParentElement, Styled};
-use yororen_ui::notification::{
-    Notification, NotificationCenter, DismissStrategy, notification_host
-};
-use yororen_ui::component::{button, ToastKind};
-
-struct MyApp;
-
-impl Render for MyApp {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // Initialize center if needed
-        if cx.try_global::<NotificationCenter>().is_none() {
-            cx.set_global(NotificationCenter::new());
-        }
-        let center = cx.global::<NotificationCenter>().clone();
-
-        div()
-            .size_full()
-            .child(
-                button("demo:notify")
-                    .child("Show Notification")
-                    .on_click({
-                        let center = center.clone();
-                        move |_ev, _window, cx| {
-                            center.notify(
-                                Notification::new("Hello from NotificationCenter!")
-                                    .kind(ToastKind::Success)
-                                    .dismiss(DismissStrategy::After { duration_ms: 3000 }),
-                                cx,
-                            );
-                        }
-                    })
-            })
-            .child(notification_host()) // Must be last to render on top
-    }
+impl NotificationId {
+    pub fn allocate() -> Self;     // process-local monotonic counter
+    pub fn raw(self) -> u64;       // useful when building a gpui::ElementId
 }
 ```
+
+Stable, opaque, monotonically-increasing. Used to disambiguate
+stacked toasts in the gpui element tree and as the key in the
+center's `HashMap<NotificationId, ClickCb>` / `DismissCb`.
+
+## See also
+
+- [Guide-Quick-Start](Guide-Quick-Start) §5 — installing the
+  global at boot
+- [Guide-Composing-UI](Guide-Composing-UI) §5 — the
+  popover-with-menu pattern that often pairs with toasts
+- [Demos](Demos) — `gallery_demo/src/notifications_host.rs`
+  is the canonical host implementation
+- `codex-skills/yororen-ui-app-core` §6 — install + notify +
+  sticky

@@ -1,58 +1,49 @@
 # ToggleButton
 
-A selectable button (useful for segmented controls or filters).
+A button with a "selected" state. Like `Button` plus a `selected(bool)` and `on_toggle(bool, …)` instead of `on_click`.
 
-ToggleButton can work as:
-
-- A standalone toggle (selected/unselected)
-- A mutually-exclusive group (segmented control) via `.group("...")`
-
-## When to use
-
-- Segmented controls (view modes, filters, tabs)
-- Toggleable toolbar buttons (bold/italic/etc.)
-
-Not a good fit:
-
-- Boolean settings (use `Switch` or `Checkbox`)
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::toggle_button;
-
-let view = toggle_button("Bold")
-    .key(("toolbar", "bold"))
-    .default_selected(false)
-    .on_toggle(|selected, _ev: Option<&gpui::ClickEvent>, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::toggle_button::toggle_button;
 ```
+
+## Minimal example
+
+```rust
+use yororen_ui::headless::toggle_button::toggle_button;
+
+toggle_button("bold", cx)
+    .caption("B")
+    .selected(self.bold)
+    .on_toggle({
+        let entity = cx.entity();
+        move |new: bool, _window, cx| {
+            entity.update(cx, |s, _cx| s.bold = new);
+        }
+    })
+    .render(cx)
+```
+
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| `caption(text)` | Button label. |
+| `icon(source)` | Optional leading `IconSource`. |
+| `icon_size(px)` | Size of the leading icon. |
+| `caption_icon(text, source)` | Convenience: set both caption and icon in one call. |
+| `variant(v)` | One of the `ActionVariantKind` values. |
+| `selected(v)` | Current toggled state. |
+| `disabled(v)` | Disable the toggle. |
+| `on_toggle(closure)` | `Fn(bool, &mut Window, &mut App) + 'static + Send + Sync`. Fired with the new state. |
 
 ## Notes
 
-- Use `.group("...")` to create a mutually exclusive group.
+- Factory takes `(id, cx)`. The `cx` is needed for the focus handle.
+- No state entity. Capture self with `cx.entity().clone()`.
+- `.render(cx)` returns `Stateful<Div>`.
 
-## API
+## See also
 
-- `toggle_button("...")`: constructor
-- `id(...) / key(...)`: stable identity
-- `selected(bool)`: set selected (controlled)
-- `default_selected(bool)`: initial selection for group/internal state
-- `disabled(bool)`
-- `variant(ActionVariantKind)`
-- `group("...")`: group id for mutually exclusive selection
-- `on_toggle(|selected, ev: Option<&gpui::ClickEvent>, window, cx| ...)`: `ev` is `Some(event)` for user clicks, `None` for programmatic changes
-- Styling: `bg/selected_bg/hover_bg`
-
-## Interaction and behavior
-
-- Without `on_toggle`, the button manages its own selected state (keyed by id).
-- With `.group("...")`, clicking selects the current button and deselects others in the group.
-
-## Defaults
-
-- Height: `36px`
-- Padding: `px_4` + `py_2`
-- Corner radius: `rounded_md`
+Button, IconButton, Switch, Checkbox

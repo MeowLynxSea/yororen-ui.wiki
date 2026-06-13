@@ -5,7 +5,7 @@
 
 ## Migration
 
-- [v0.2 → v0.3 guide](../../MIGRATION.md) — breaking release notes
+- [Migration (v0.2 → v0.3)](Migration) — breaking release notes
 
 ## Guides
 
@@ -15,7 +15,6 @@
 - [Theming](Guide-Theming)
 - [Animation](Guide-Animation)
 - [Notification](Guide-Notification)
-- [Agent Skills](Agent-Skills)
 
 ## Demos
 
@@ -29,8 +28,9 @@
 - [Tree row](Guide-Recipes-ListTreeRow)
 - [Empty state](Guide-Recipes-EmptyState)
 
-## Design
+## Architecture
 
+- [3-layer architecture](Design-Three-Layer-Architecture)
 - [Design logic](Design-Logic)
 - [Keyed state](Design-Keyed-State)
 - [Layout rules](Design-Layout-Rules)

@@ -1,223 +1,191 @@
-# Accessibility
+# Accessibility (a11y)
 
-Yororen UI is committed to providing accessible components for enterprise applications. This document outlines the accessibility (A11y) features and best practices for building inclusive UIs.
+Yororen UI commits to accessibility for enterprise apps. v0.3
+delivers a foundation in the `a11y` module — focus management,
+keyboard navigation, click-outside detection, scroll lock — and
+intentionally defers the screen-reader bridge until gpui-ce ships
+its public AccessKit integration. This page documents what's
+actually in `crates/yororen-ui-core/src/a11y/`.
 
-## Overview
+## The four a11y modules
 
-Accessibility support in Yororen UI includes:
+| Module | Source | When to use |
+|---|---|---|
+| `a11y::focus_trap` | `focus_trap.rs` | Modal-style overlays that must contain keyboard focus. |
+| `a11y::click_outside` | `click_outside.rs` | Popovers, dropdowns, context menus that should close on outside click. |
+| `a11y::scroll_lock` | `scroll_lock.rs` | Nested modals — prevent body scroll while a modal is open. |
+| `a11y::keyboard_nav` | `keyboard_nav.rs` | `FocusableList` + `cycle_focus` for Tab / arrow-key navigation across rows. |
 
-- Keyboard navigation foundation
-- Focus management
-- ARIA attribute definitions
-- Screen reader compatibility
+All four are **opt-in per element**. There is no global "a11y mode"
+— you compose the pieces you need on each element.
 
-## Keyboard Navigation
-
-All interactive components support keyboard navigation by default:
-
-- **Tab**: Move focus to the next focusable element
-- **Shift+Tab**: Move focus to the previous focusable element
-- **Space/Enter**: Activate buttons, toggle checkboxes/radios, select options
-- **Escape**: Close dialogs, dropdowns, popovers
-
-### Focus Ring
-
-The `FocusRing` component provides visual focus indication:
-
-```rust
-use yororen_ui::component::focus_ring;
-
-focus_ring()
-    .color(cx.theme().border.focus)
-    .radius(px(4.))
+```text
+crates/yororen-ui-core/src/a11y/
+├── click_outside.rs   → ClickOutsideGuard, ClickOutsideCapture, on_click_outside(target, F)
+├── focus_trap.rs      → focus_trap(), FocusTrapState, FocusDirection
+├── keyboard_nav.rs    → FocusableList, cycle_focus, FocusRing
+├── scroll_lock.rs     → ScrollLockGuard, is_locked, current_lock_count
+└── mod.rs             → re-exports everything
 ```
 
-Components with `.focusable()` automatically include focus ring styling via `.focus_visible()`.
+## 1. FocusTrap — modal containment
 
-## Focus Management
+`focus_trap()` returns a `FocusTrap` `IntoElement`. It traps Tab /
+Shift+Tab movement within a container and forwards Escape to your
+callback. Three keyboard handlers are wired in v0.5+ (the a11y
+rewritten for the closure-driven era):
 
-### FocusTrap
+| Keystroke | Handler | Notes |
+|---|---|---|
+| **Escape** | `on_escape` | Fires your handler and calls `cx.stop_propagation()` so parent overlays don't double-fire. |
+| **Tab** | `on_focus_next` | The actual focus move is up to you — FocusTrap doesn't know which children are focusable. If you don't wire this, gpui's default Tab behaviour takes over (focus leaves the trap). |
+| **Shift+Tab** | `on_focus_prev` | Symmetric to Tab. |
 
-The `FocusTrap` component helps trap focus within a container (e.g., modal dialogs):
+The companion `FocusTrapState` helper provides
+`activate(window, cx)` / `deactivate(window, cx)` — they capture
+and restore the focused element so a modal returns focus to its
+trigger when closed.
 
 ```rust
 use yororen_ui::a11y::focus_trap;
-
-focus_trap()
-    .id("modal-trap")
-    .trap_focus(true)
-    .child(modal_content)
-```
-
-### FocusTrapState
-
-For programmatic focus management:
-
-```rust
 use yororen_ui::a11y::FocusTrapState;
 
+// Render
+let trap = focus_trap()
+    .id("modal-trap")
+    .on_escape(|window, cx| {
+        // close the modal
+    })
+    .child(modal_content);
+
+// State machine
 let mut trap_state = FocusTrapState::new();
-
-// When opening a modal
 trap_state.activate(window, cx);
-
-// When closing a modal
-trap_state.deactivate(window, cx);
+// ... user interacts ...
+trap_state.deactivate(window, cx);  // focus returns to the trigger
 ```
 
-## ARIA Support
+## 2. ClickOutsideGuard — popover / dropdown dismiss
 
-Yororen UI provides ARIA role and attribute definitions through the `a11y` module:
+Three shapes:
 
-### Role Enum
+- `ClickOutsideGuard` — a wrapper element you put around a popover.
+- `on_click_outside(target: Div, handler: F) -> Div` — apply a
+  click-outside handler directly to a `Div`.
+- `ClickOutsideCapture` — same idea with capture-phase events.
+
+Typical use for a popover or context menu:
 
 ```rust
-use yororen_ui::a11y::Role;
+use yororen_ui::a11y::on_click_outside;
 
-Role::Dialog      // role="dialog"
-Role::Combobox   // role="combobox"
-Role::Listbox    // role="listbox"
-Role::Option     // role="option"
-Role::Menu       // role="menu"
-Role::MenuItem   // role="menuitem"
-Role::Checkbox   // role="checkbox"
-Role::Radio      // role="radio"
-Role::Switch     // role="switch"
+let popover_div = div()
+    .absolute()
+    .child(menu_content)
+    .apply(|div| {
+        on_click_outside(div, |_ev, cx| {
+            // popover_state.update(cx, |s, _| s.close());
+        })
+    });
 ```
 
-### Attribute Builder
+## 3. ScrollLockGuard — nested modals
+
+A process-global counter that increments when acquired and
+decrements when dropped. RAII via `Drop`. Use it in the path that
+opens a modal — when the modal closes, the guard drops and the
+counter releases. Nested modals compose naturally.
 
 ```rust
-use yororen_ui::a11y::aria;
+use yororen_ui::a11y::ScrollLockGuard;
 
-let attrs = aria()
-    .role(Role::Dialog)
-    .aria_label("Confirm dialog")
-    .aria_modal(true)
-    .build();
-// Returns: vec![
-    ("role".to_string(), "dialog".to_string()),
-    ("aria-label".to_string(), "Confirm dialog".to_string()),
-    ("aria-modal".to_string(), "true".to_string()),
-// ]
+// In the "open modal" path:
+let _lock = ScrollLockGuard::acquire();   // body scroll now locked
+
+// When the modal closes, `_lock` drops and the counter releases.
 ```
 
-### Preset Attribute Helpers
+Helpers: `ScrollLockGuard::is_locked()` and
+`ScrollLockGuard::current_lock_count()`. There's also
+`reset_for_test()` for tests that re-enter the main thread.
+
+## 4. FocusableList + cycle_focus — keyboard nav
+
+`FocusableList` collects the focusable element ids in a region
+(typically one row's worth of buttons / inputs). `cycle_focus`
+moves between them by `FocusDirection::Next` / `Previous`.
 
 ```rust
-use yororen_ui::a11y::{dialog, combobox, option};
+use yororen_ui::a11y::{cycle_focus, FocusDirection, FocusableList};
 
-// Dialog attributes
-let dialog_attrs = dialog::attrs(Some("title-id"), Some("desc-id"));
+// Build the list once per row (or per panel).
+let mut list = FocusableList::new();
+list.push(("row", "play"));
+list.push(("row", "pause"));
+list.push(("row", "stop"));
 
-// Combobox attributes
-let combo_attrs = combobox::attrs(false, Some("active-option-id"), Some("list-id"));
-
-// Option attributes (selected, disabled)
-let option_attrs = option::attrs(true, false);
+// In your key handler:
+let current = current_focused_id;
+let next_id = cycle_focus(&list, current, FocusDirection::Next);
+cx.focus(next_id);
 ```
 
-## Component Accessibility
+The `a11y::keyboard_nav::FocusRing` helper is also exposed — it's
+the headless shape that the `focus_ring` component wraps.
 
-### Modal
+## What v0.3 does NOT do — screen-reader / ARIA bridge
 
-- `role="dialog"`: Identifies the element as a dialog
-- `aria-modal="true"`: Indicates modal behavior
-- `aria-labelledby`: Links to the title element
-- `aria-describedby`: Links to descriptive content (via `.described_by()`)
+`crates/yororen-ui-core/src/a11y/mod.rs` says it plainly:
 
-```rust
-use yororen_ui::component::modal;
+> Yororen UI does **not** ship a screen-reader bridge on top of
+> `gpui-ce 0.3.x`. The underlying `gpui-ce` 0.3.x release has no
+> public API to forward ARIA roles / labels to the OS accessibility
+> tree (NSAccessibility / UIA / AT-SPI), and `gpui-ce`'s
+> in-progress `main` branch which does have a full
+> [AccessKit]-based bridge is not yet published on crates.io.
 
-modal()
-    .title("Confirm Action")
-    .described_by("description-id")
-    .content("Are you sure you want to proceed?")
-    .actions(...)
-    .closable(true)
-```
+[AccessKit]: https://accesskit.dev/
 
-### Select / ComboBox
+What this means in practice:
 
-- `role="combobox"`: Identifies as a combobox
-- `aria-expanded`: Tracks open/closed state
-- `aria-haspopup="listbox"`: Indicates dropdown behavior
-- `aria-controls`: Links to the menu container
-- Unique menu IDs for proper association
+- **Works today:** Tab / Shift+Tab / arrow-key navigation, Escape
+  to close, focus rings, `role` semantics in your own code.
+- **Does not work today:** VoiceOver / NVDA / Orca announcing
+  component roles, ARIA live regions, structural landmarks
+  reaching the OS accessibility tree.
 
-### DropdownMenu
+Until gpui-ce publishes the AccessKit bridge, don't promise
+screen-reader support to users. Keep semantic intent in your
+component tree (use the right component for the job — `button`
+not `div.on_click`, `checkbox` not `switch`, etc.) so the day the
+bridge lands, your app is ready without rewrites.
 
-- `role="menu"`: Identifies as a menu container
-- `role="menuitem"`: Identifies menu items
-- Keyboard navigation support (arrow keys)
+## Best practices
 
-### Form Controls
+1. **Use the right component for the job.** Buttons trigger
+   actions; checkboxes toggle boolean state; selects open a
+   listbox; modal dialogs block focus. The semantic role is in
+   the component, not in your caller code.
+2. **Always provide stable ids for stateful elements.** See
+   [Design-Keyed-State](Design-Keyed-State). Tab order, focus
+   restoration after modal close, and the future screen-reader
+   bridge all depend on them.
+3. **Wire `on_escape` on overlays.** Modals, popovers, dropdowns
+   should all close on Escape. `FocusTrap::on_escape` is the
+   central place to do it.
+4. **Acquire `ScrollLockGuard` on modal open.** RAII — don't
+   forget to drop.
+5. **Test with keyboard only.** No mouse. Tab through every
+   interactive element; verify Escape closes overlays; verify
+   arrow keys move within listbox / tree / menu.
 
-- **Checkbox**: `role="checkbox"`, `aria-checked`
-- **Radio**: `role="radio"`, `aria-checked`
-- **Switch**: `role="switch"`, `aria-checked`
+## Related pages
 
-All form controls support:
-- Keyboard activation (Space/Enter)
-- Focus management
-- Disabled state handling
-
-## Best Practices
-
-### 1. Always Provide Labels
-
-```rust
-// Good: Using Label component
-label("Accept terms").child(checkbox().id("accept"))
-
-// Avoid: Missing label association
-checkbox().id("accept")
-```
-
-### 2. Use Semantic HTML Elements
-
-Choose components that match the semantic meaning:
-- Use `Button` for actions
-- Use `Select`/`ComboBox` for selection
-- Use `Checkbox` for boolean choices
-- Use `RadioGroup` for mutually exclusive options
-
-### 3. Maintain Focus Order
-
-- Ensure logical tab order matches visual order
-- Use `.id()` consistently for stateful components
-- Consider focus management when opening/closing modals
-
-### 4. Provide Visual and Non-Visual Feedback
-
-- Don't rely solely on color to convey state
-- Use icons, text, or patterns in addition to color
-- Ensure disabled states are visually distinct
-
-### 5. Test with Keyboard Only
-
-Verify your UI works without a mouse:
-- Can you navigate to all interactive elements?
-- Can you activate all functions?
-- Is the focus indicator visible?
-
-## Framework Limitations
-
-Currently, gpui's DOM attribute support is limited. Yororen UI provides:
-
-- ARIA type definitions and builders
-- Component documentation about accessibility features
-- Proper ID management for associations
-
-Full ARIA attribute rendering requires gpui framework enhancements.
-
-## Related Components
-
-- [FocusRing](Component-FocusRing)
-- [Modal](Component-Modal)
-- [Select](Component-Select)
-- [ComboBox](Component-ComboBox)
-- [DropdownMenu](Component-DropdownMenu)
-- [Checkbox](Component-Checkbox)
-- [Radio](Component-Radio)
-- [Switch](Component-Switch)
+- [Design-Three-Layer-Architecture](Design-Three-Layer-Architecture)
+  — a11y concerns belong to the headless layer.
+- [Design-Keyed-State](Design-Keyed-State) — ids that drive
+  focus + ARIA.
+- [Design-Layout-Rules](Design-Layout-Rules) — modal layering
+  priorities.
+- [Recipe — Settings form](Guide-Recipes-Settings-Form) — a
+  fully keyboard-navigable form.

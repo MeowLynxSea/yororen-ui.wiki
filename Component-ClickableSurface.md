@@ -1,61 +1,43 @@
 # ClickableSurface
 
-A generic clickable container (hover/active styles + handlers).
+A `div` that accepts a click — a thinner alternative to `Card(interactive: true)`. Useful when you want click semantics on a non-card surface (a list row, a banner, an image).
 
-This is useful when you want “row-like” interaction but you don’t want the semantics of a button.
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::clickable_surface;
-
-let view = clickable_surface()
-    .child("Open")
-    .on_click(|_ev, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::clickable_surface::clickable_surface;
 ```
 
-## When to use
+## Minimal example
 
-- Clickable rows and cards
-- Making an existing layout clickable without changing its structure
+```rust
+use yororen_ui::headless::clickable_surface::clickable_surface;
 
-Not a good fit:
+clickable_surface("banner-cta", cx)
+    .on_click(|_, _window, _cx| {
+        // navigate
+    })
+    .child(text("banner-label", "Tap to open", cx).render(cx))
+    .render(cx)
+```
 
-- A standard action button (use `Button`)
+## Props
 
-## API
+| Method | Purpose |
+| --- | --- |
+| `on_click(closure)` | `Fn(&ClickEvent, &mut Window, &mut App) + 'static + Send + Sync`. |
+| `disabled(v)` | Disable the click handler and dim the surface. |
 
-- `clickable_surface()`: constructor
-- `id(...)`: stable identity override
-- `clickable(bool)`: whether to react to clicks (default: `true`)
-- `focusable(bool)`: whether to be keyboard-focusable (default: `false`)
-- `variant(ActionVariantKind)`: theme variant used to derive default bg/hover styles
-- `on_click(|ev, window, cx| ...)`: click handler
-- `on_hover(|active, window, cx| ...)`: hover handler
-- `bg(Hsla)` / `hover_bg(Hsla)`: override background colors
-- `focus_ring(Hsla)`: focus-visible ring color
-
-## Defaults
-
-- No padding/size is applied; you typically provide your own `px_/py_/h_` etc.
-- Not focusable by default (opt in via `focusable(true)` when needed)
+The `Div` `IntoElement` chain (`.child(...)`, etc.) carries the surface's content.
 
 ## Notes
 
-- `ClickableSurface` does not add padding/size by default; style it like any other container.
+- Factory takes `(id, _cx)`.
+- No focus handle by default; the renderer may add one if it sees a focusable role.
+- `.render` consumes the props and returns `Stateful<Div>`.
+- **Hover that "sticks"**: background changes via `.hover(...)` may not clear immediately when the mouse leaves if the window isn't re-painted. Attach an `on_hover` handler that calls `window.refresh()` to force it.
+- **Do not call `.hover(...)` more than once** on the same element — GPUI panics with `"hover style already set"`. If a hover effect is already wired by the renderer, drive a refresh via `on_hover` instead of stacking another `.hover(...)`.
 
-## Example: Clickable row shell
+## See also
 
-```rust
-use gpui::{div, px};
-use yororen_ui::component::{clickable_surface, label};
-
-let view = clickable_surface()
-    .focusable(true)
-    .px_3()
-    .py_2()
-    .rounded_md()
-    .child(div().flex().items_center().gap_2().child(label("Open")));
-```
+Card, ListItem, Button

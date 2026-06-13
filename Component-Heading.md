@@ -1,46 +1,36 @@
 # Heading
 
-Semantic headings (H1/H2/H3).
+A semantic heading (`h1`–`h6`). Visual size is determined by the renderer; the headless layer only carries the level and text.
 
-Headings are styled text for section titles. For body text, use `Label` or `Text`.
-
-## When to use
-
-- Page titles, section headings, grouped UI labels
-- Dialog titles (often via `Modal.title(...)`)
-
-Not a good fit:
-
-- Long body text (use `Label`)
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::{heading, HeadingLevel};
-
-let title = heading("Settings").level(HeadingLevel::H1);
-let section = heading("General").level(HeadingLevel::H2);
+use yororen_ui::headless::heading::heading;
 ```
 
-## API
+## Minimal example
 
-- `heading("...")`: constructor
-- `id(...)`: stable identity
-- `level(HeadingLevel)`:
-  - `H1`: 32px bold
-  - `H2`: 24px semibold (default)
-  - `H3`: 18px semibold
+```rust
+use yororen_ui::headless::heading::heading;
+use yororen_ui::headless::heading::HeadingLevel;
 
-## Defaults
+heading("page-title", HeadingLevel::H1, "Settings", cx).render(cx)
+```
 
-- Default level: `H2`
-- Color: `theme.content.primary`
+## Props
 
-## Tips
+| Method | Purpose |
+| --- | --- |
+| (factory args) | `id: impl Into<ElementId>`, `level: HeadingLevel`, `text: impl Into<String>`, `cx: &mut App`. |
 
-- Keep headings short; long paragraphs should use `Label`.
-- For consistent spacing between sections, put headings in your layout with explicit margins/padding.
+There are no builder methods — text and level are set in the factory call.
 
 ## Notes
 
-- Heading colors use `theme.content.primary`.
+- The factory takes `(id, level, text, _cx)` — no builder.
+- `HeadingLevel` is a re-export from `yororen_ui::headless::heading`.
+- `.render(cx)` returns `Stateful<Div>`.
+
+## See also
+
+Text, Label, Divider

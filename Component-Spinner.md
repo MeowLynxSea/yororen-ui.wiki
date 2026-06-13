@@ -1,46 +1,38 @@
 # Spinner
 
-An animated indeterminate loading indicator.
+> **Removed in v0.3.** The v0.2 `Spinner` headless component does not exist in the v0.3 headless layer.
 
-`Spinner` is a lightweight progress/status primitive for "work in progress" states. It consumes
-minimal visual space and is ideal for inline loading feedback.
+## Import
 
-## When to use
+There is no `spinner` factory in `yororen_ui::headless`. There is nothing to import.
 
-- Loading states for small regions (inline rows, buttons, panels)
-- Background work where you don't have a deterministic progress value
+## What replaced it
 
-Not a good fit:
+There is no headless `spinner` factory. Use one of:
 
-- Long-running tasks where you can report progress (use `ProgressBar` / `ProgressCircle`)
-- Full-screen blocking loading states (app/widget layer)
+- **`ProgressBar` in indeterminate mode** (`progress(...).indeterminate(true)`) for a thin animated bar.
+- **An inline SVG spinner** at the app layer (the renderer crate ships example SVGs; or import one of your own).
+- **A plain text loading state** (e.g. `label("Loading…", cx).render(cx)`) if visual animation isn't required.
 
-## API
+## Minimal example (indeterminate ProgressBar)
 
-- `spinner()`: constructor (uses caller location to generate a default id)
-- `id(...)`: stable identity override
-- `size(SpinnerSize)`: preset size (`Sm` / `Md` / `Lg`)
-- `diameter(px(...))`: explicit diameter (overrides preset)
-- `stroke(px(...))`: explicit stroke thickness (overrides preset)
-- `color(Hsla)`: override spinner arc color
+```rust
+use yororen_ui::headless::progress::progress;
 
-## Defaults
+progress("loading", cx)
+    .indeterminate(true)
+    .render(cx)
+```
 
-- Size preset: `SpinnerSize::Md`
-- Track color: `theme.border.muted`
-- Indicator color: `theme.action.primary.bg`
+## Props
+
+There are no props. The v0.3 headless layer does not ship a `spinner` factory. Use `ProgressBar` in indeterminate mode, an inline SVG spinner, or a plain text loading state.
 
 ## Notes
 
-- Prefer `Spinner` for indeterminate work. For determinate progress, use `ProgressBar` or `ProgressCircle`.
-- When rendering many spinners (e.g. a large list), consider only showing them for the active row to reduce visual noise.
+- The headless layer does not ship a `spinner` factory in v0.3.
+- For a thin animated bar, use `ProgressBar` in indeterminate mode. For a circular spinner, build the SVG at the app layer.
 
-## Example
+## See also
 
-```rust
-use gpui::px;
-use yororen_ui::component::{SpinnerSize, spinner};
-
-let a = spinner().size(SpinnerSize::Sm);
-let b = spinner().diameter(px(24.)).stroke(px(3.));
-```
+ProgressBar, ProgressCircle (removed in v0.3), Skeleton

@@ -1,61 +1,62 @@
 # SplitButton
 
-A primary action + dropdown options.
+A primary action button with a chevron that opens a dropdown of secondary actions. The chevron shares the primary button's look but routes to a `DropdownMenu` of `items`.
 
-SplitButton combines:
-
-- A primary button that runs your main action
-- An optional dropdown menu for alternative actions
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::{split_button, SplitButtonAction};
-
-let view = split_button()
-    .key(("actions", "export"))
-    .label("Export")
-    .option("png", "Export PNG")
-    .option("pdf", "Export PDF")
-    .on_primary(|_ev, _window, _cx| {
-        // ...
-    })
-    .on_action(|action, _ev, _window, _cx| {
-        match action {
-            SplitButtonAction::Primary => {}
-            SplitButtonAction::Option(id) => {
-                // ...
-            }
-        }
-    });
+use yororen_ui::headless::split_button::split_button;
+use yororen_ui::headless::dropdown_menu::DropdownMenuItem;
+use yororen_ui::headless::dropdown_menu::DropdownMenuState;
 ```
 
-## When to use
+## Minimal example
 
-- Actions that have a sensible default but also offer variants (export, run, open-with)
+```rust
+use yororen_ui::headless::split_button::split_button;
+use yororen_ui::headless::dropdown_menu::DropdownMenuItem;
+use gpui::Entity;
 
-## API
+let menu_state: Entity<DropdownMenuState> = cx.new(|cx| DropdownMenuState::new(cx));
 
-- `split_button()`: constructor
-- `id(...) / key(...)`: stable identity
-- `label("...")`: primary button label
-- `option(id, label)` / `options([...])`: add dropdown options
-- `disabled(bool)`
-- `on_primary(|ev, window, cx| ...)`: primary click handler
-- `on_action(|SplitButtonAction, ev, window, cx| ...)`: unified handler for both primary and options
-- Styling: `bg/hover_bg/menu_width`
+split_button(
+    "run-action",
+    |_event, _window, _cx| { /* primary action */ },
+    cx,
+)
+    .caption("Run")
+    .items(vec![
+        DropdownMenuItem::new("run-debug", "Run with debugger"),
+        DropdownMenuItem::new("run-profile", "Run with profiler"),
+    ])
+    .state(menu_state)
+    .on_select({
+        let entity = cx.entity();
+        move |id: SharedString, _window, cx| {
+            entity.update(cx, |s, _cx| s.last_action = id);
+        }
+    })
+    .render(cx)
+```
 
-## Interaction and behavior
+## Props
 
-- Menu open state is internal (keyed by the element id).
-- Clicking outside closes the menu.
+| Method | Purpose |
+| --- | --- |
+| `disabled(v)` | Disable both halves of the button. |
+| `caption(text)` | Primary label (e.g. "Run"). |
+| `items(v)` | The `Vec<DropdownItem>` shown in the dropdown half. |
+| `on_select(closure)` | `Fn(SharedString, &mut Window, &mut App) + 'static + Send + Sync`. The id of the picked item. |
+| `state(s)` | An `Entity<DropdownMenuState>` the caller owns. |
 
-## Defaults
+The primary click is supplied to the factory as the second argument: `Fn(&ClickEvent, &mut Window, &mut App) + 'static + Send + Sync`.
 
-- Primary button height: `36px`
-- Menu open state is keyed by the element id; use `key(...)` in repeated UIs.
+## Notes
 
-## Tips
+- Factory takes `(id, primary, cx)`. The `cx` is needed for the focus handles (primary + chevron each get their own).
+- The `state: Entity<DropdownMenuState>` is optional — without it, the chevron still opens a dropdown but the caller cannot programmatically toggle it. Pass one if you want to read the open state or close it from the outside.
+- `.render(cx)` returns `Stateful<Div>`.
 
-- Use `on_action` if you want a single handler for both primary and menu options.
+## See also
+
+Button, DropdownMenu, ToggleButton

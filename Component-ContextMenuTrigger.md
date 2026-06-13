@@ -1,45 +1,47 @@
 # ContextMenuTrigger
 
-A right-click trigger primitive.
+A `div` that, on right-click (or a custom show gesture), raises a `on_show(point, window, cx)` callback. The caller is responsible for opening a `Popover`, `DropdownMenu`, or floating layer at the returned screen point.
 
-This is a low-level building block: it detects a right mouse down and calls your handler.
-The actual context menu rendering (popover, dropdown, custom overlay) is owned by your app/widget.
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::context_menu_trigger;
-
-let view = context_menu_trigger().on_open(|_ev, _window, _cx| {
-    // show a context menu / popover in your app
-});
+use yororen_ui::headless::context_menu_trigger::context_menu_trigger;
 ```
 
-## When to use
+## Minimal example
 
-- Add a context menu trigger to rows/cards
-- Implement file-tree or list item menus
+```rust
+use yororen_ui::headless::context_menu_trigger::context_menu_trigger;
+use yororen_ui::headless::dropdown_menu::{dropdown_menu, DropdownMenuState, DropdownMenuItem};
+use gpui::Entity;
 
-## Recipes
+let menu_state = self.menu_state.clone();
+context_menu_trigger("row-1", cx)
+    .on_show(move |point, _window, cx| {
+        menu_state.update(cx, |s, _cx| s.open());
+        // The caller positions the floating menu at `point`
+        // (e.g. via a `Popover` whose `placement` is driven by `point`).
+    })
+    .child(text("row-1-label", "Row", cx).render(cx))
+    .render(cx)
+```
 
-- `Guide-Recipes-ContextMenu`
+## Props
 
-## API
+| Method | Purpose |
+| --- | --- |
+| `disabled(v)` | Suppress the `on_show` callback. |
+| `on_show(closure)` | `Fn(Point<Pixels>, &mut Window, &mut App) + 'static + Send + Sync`. Receives the screen point. |
 
-- `context_menu_trigger()`: constructor
-- `id(...)`: stable identity
-- `enabled(bool)`: enable/disable the trigger (default: `true`)
-- `consume(bool)`: stop propagation when triggered (default: `true`)
-- `variant(ActionVariantKind)`: theme variant used to derive bg/hover colors
-- `on_open(|mouse_down, window, cx| ...)`: called on right mouse down
-- `bg(Hsla)` / `hover_bg(Hsla)`: override background colors
+The `Div` `IntoElement` chain (`.child(...)`, etc.) carries the visible content.
 
 ## Notes
 
-- This component only installs a right-click handler; it does not show any menu by itself.
+- Factory takes `(id, _cx)`.
+- The headless layer does not render a menu — it just reports the gesture. Pair with a `Popover` or `DropdownMenu` to display the actual items.
+- `.render` consumes the props and returns `Stateful<Div>`.
+- Capture the menu's state entity with `cx.entity().clone()` so `on_show` can mutate it from the callback.
 
-## Defaults
+## See also
 
-- `enabled(true)`
-- `consume(true)`
-- Variant: `ActionVariantKind::Neutral`
+Popover, DropdownMenu, ListItem

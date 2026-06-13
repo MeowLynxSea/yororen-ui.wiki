@@ -1,55 +1,41 @@
 # ButtonGroup
 
-A layout helper for grouping buttons.
+A horizontal or vertical container that visually groups buttons. Each child is a `Stateful<Div>` (typically another `button(...)` element).
 
-This is a purely visual/layout component: it arranges children in a row and optionally makes them
-look like a connected “segmented” group.
-
-## Example
+## Import
 
 ```rust
-use gpui::px;
-use yororen_ui::component::{button, button_group};
-
-let view = button_group()
-    .gap(px(8.).into())
-    .child(button().child("Cancel"))
-    .child(button().child("Save"));
+use yororen_ui::headless::button_group::button_group;
 ```
 
-## When to use
-
-- Group related actions in toolbars or dialog action rows
-- Build segmented controls (often together with `ToggleButton`)
-
-## API
-
-- `button_group()`: constructor
-- `gap(DefiniteLength)`: spacing between children (only when not connected)
-- `radius(AbsoluteLength)`: corner radius when `connected(true)`
-- `connected(bool)`:
-  - `false` (default): children are separate, `gap(...)` applies
-  - `true`: children become one connected shape (overflow clipped)
-
-## Defaults
-
-- Layout: horizontal row (`flex`) and center aligned
-- `connected(false)`
-
-## Example: Connected group
+## Minimal example
 
 ```rust
-use gpui::px;
-use yororen_ui::component::{button, button_group};
+use yororen_ui::headless::button::button;
+use yororen_ui::headless::button_group::button_group;
 
-let view = button_group()
-    .connected(true)
-    .radius(px(10.).into())
-    .child(button().child("Day"))
-    .child(button().child("Week"))
-    .child(button().child("Month"));
+button_group("align", cx)
+    .attached(true)
+    .child(button("left", cx).caption("Left").render(cx))
+    .child(button("center", cx).caption("Center").render(cx))
+    .child(button("right", cx).caption("Right").render(cx))
+    .render(cx)
 ```
+
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| `vertical()` | Stack the children top-to-bottom (default: horizontal). |
+| `attached(v)` | Visually merge children into a single segmented control. |
+| `child(stateful)` | Append one rendered child (`Stateful<Div>`). |
 
 ## Notes
 
-- Use `.connected(true)` when you want a single connected shape.
+- Factory takes `(id, _cx)`.
+- Children are passed in already-rendered form (call `.render(cx)` on the child component first and pass the result to `.child(...)`).
+- `.render(cx)` returns `Stateful<Div>`.
+
+## See also
+
+Button, IconButton, ToggleButton, SplitButton

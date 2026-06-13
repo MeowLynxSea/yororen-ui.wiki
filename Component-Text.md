@@ -1,33 +1,37 @@
 # Text
 
-A simple text element that can optionally include an icon.
+A body text run. The simplest typographic component.
 
-This is a convenience for “icon + label” inline content.
-
-## Example
+## Import
 
 ```rust
-use gpui::px;
-use yororen_ui::component::{icon, text, IconName};
-
-let view = text("Info").with_icon(icon(IconName::Info).size(px(14.)));
+use yororen_ui::headless::text::text;
 ```
 
-## When to use
+## Minimal example
 
-- Inline icon + text rows
-- Small labels where a leading icon helps recognition
+```rust
+use yororen_ui::headless::text::text;
 
-## API
+text("body", "Hello, world.", cx)
+    .size(px(14.0))
+    .render(cx)
+```
 
-- `text("...")`: constructor
-- `id(...)`: stable identity
-- `with_icon(icon)`: leading icon
+## Props
 
-## Defaults
+| Method | Purpose |
+| --- | --- |
+| `size(px)` | Render size in pixels. |
 
-- Layout: row (`flex`) with a small gap between icon and text
+The factory takes `(id, text, _cx)`. The text content is set at construction.
 
 ## Notes
 
-- Use `Label` when you need tone/ellipsis/line clamping. `Text` is primarily for "icon + text".
+- `text` is also the name of the function and its second argument. The module path is `yororen_ui::headless::text::text` (factory) and `yororen_ui::headless::text::TextProps` (struct).
+- No state entity.
+- `.render(cx)` returns `Stateful<Div>`.
+
+## See also
+
+Label, Heading, EmptyState

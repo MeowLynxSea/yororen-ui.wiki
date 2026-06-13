@@ -1,38 +1,45 @@
 # Radio
 
-A single radio toggle.
+A single radio button. Use inside a `RadioGroup` for an exclusive selection.
 
-Like Checkbox, Radio can be used as controlled or uncontrolled depending on whether you provide
-`on_toggle`.
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::radio;
-
-let view = radio().checked(true);
+use yororen_ui::headless::radio::radio;
 ```
 
-## When to use
+## Minimal example
 
-- Standalone “on/off” toggles where the circle style is preferred
-- Building a custom radio group layout (otherwise use `RadioGroup`)
+```rust
+use yororen_ui::headless::radio::radio;
 
-## API
+radio("theme-dark", cx)
+    .checked(self.theme == "dark")
+    .on_toggle({
+        let entity = cx.entity();
+        move |_v: bool, _window, cx| {
+            entity.update(cx, |s, _cx| s.theme = "dark".into());
+        }
+    })
+    .render(cx)
+```
 
-- `radio()`: constructor
-- `id(...) / key(...)`: stable identity (recommended for keyed state management; auto-generated if not provided)
-- `checked(bool)`
-- `disabled(bool)`
-- `tone(Hsla)`: override accent when checked
-- `on_toggle(|checked, ev: Option<&gpui::ClickEvent>, window, cx| ...)`: `ev` is `Some(event)` for user clicks, `None` for programmatic changes
+## Props
 
-## Defaults
-
-- Size: `18x18`
-- Shape: circle
-- Accent when checked: `tone(...)` or `theme.action.primary.bg`
+| Method | Purpose |
+| --- | --- |
+| `checked(v)` | Whether this radio is the active one in its group. |
+| `disabled(v)` | Disable the toggle. |
+| `on_toggle(closure)` | `Fn(bool, &mut Window, &mut App) + 'static + Send + Sync`. Fired when the user picks this radio. |
+| `has_custom_tone(v)` | Tell the renderer the caller overrode the accent color. |
+| `custom_tone(hsla)` | Override the rendered accent color. |
 
 ## Notes
 
-- Standalone `Radio` toggles on/off when uncontrolled; for mutually-exclusive behavior, use `RadioGroup`.
+- Factory takes `(id, cx)`. The `cx` is needed for the focus handle.
+- No state entity. Use `RadioGroup` to keep the "exactly one selected" invariant.
+- `.render(cx)` returns `Stateful<Div>`.
+
+## See also
+
+RadioGroup, Checkbox, Switch, ToggleButton

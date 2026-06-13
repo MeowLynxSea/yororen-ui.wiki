@@ -1,86 +1,82 @@
 # ComboBox
 
-A searchable dropdown.
+A text input combined with a dropdown of selectable options. As the user types, the dropdown filters; Enter picks the highlighted option. The text input is editable even after a pick, so it doubles as a search/filter UI.
 
-Use this when you have a large list of options and want inline filtering.
+The caller owns a `Entity<ComboBoxState>`.
 
-ComboBox maintains its own “menu open” state and its own search query state.
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::{combo_box, ComboBoxOption};
-
-let view = combo_box()
-    .key(ElementId::from(("settings", "channel")))
-    .placeholder("Select a channel…")
-    .options([
-        ComboBoxOption::new("stable", "Stable"),
-        ComboBoxOption::new("beta", "Beta"),
-        ComboBoxOption::new("nightly", "Nightly"),
-    ])
-    .on_change(|value, _ev, _window, _cx| {
-        // value: String
-    });
+use yororen_ui::headless::combo_box::{combo_box, ComboBoxState, ComboBoxOption};
 ```
 
-## When to use
+## Minimal example
 
-- Large option sets where users benefit from searching/filtering
-- “Command palette”-like selection of a known set of items
+```rust
+use yororen_ui::headless::combo_box::{combo_box, ComboBoxState, ComboBoxOption};
+use gpui::Entity;
 
-Not a good fit:
+let combo_state: Entity<ComboBoxState> = cx.new(|cx| {
+    let mut s = ComboBoxState::new(cx);
+    s.set_options(vec![
+        ComboBoxOption::new("rust", "Rust"),
+        ComboBoxOption::new("python", "Python"),
+    ]);
+    s.set_placeholder("Pick a language…");
+    s
+});
 
-- Small option sets (use `Select`)
+combo_box("lang-picker", combo_state)
+    .render(cx, window)
+```
 
-## API
+A typical lifecycle — set `on_change` so the caller learns about picks:
 
-- `combo_box()`: constructor
-- `id(...) / key(...)`: stable identity
-- `options([...])` / `option(ComboBoxOption)`: provide options
-- `ComboBoxOption::new(value, label)` + `.disabled(true)`
-- `value(String)`: set current selected value (when controlled)
-- `placeholder("...")`
-- `localized()`: use i18n placeholders (see [Internationalization](Design-Internationalization))
-- `disabled(bool)`
-- `max_results(usize)`: cap filtered results (default: `12`)
-- `menu_width(px(...))`: explicit menu width
-- `on_change(|value, ev, window, cx| ...)`: change handler with event, window and app context
-- `on_change_simple(|value| ...)`: simplified handler that only receives the value
-- Styling: `bg/border/focus_border/text_color/height`
+```rust
+// In the parent view's `new`:
+let combo_state = cx.new(|cx| {
+    let mut s = ComboBoxState::new(cx);
+    s.set_options(vec![
+        ComboBoxOption::new("rust", "Rust"),
+        ComboBoxOption::new("python", "Python"),
+    ]);
+    s.set_on_change({
+        let entity = cx.entity();
+        move |value: SharedString, _window, cx| {
+            entity.update(cx, |s, _cx| s.language = value.to_string());
+        }
+    });
+    s
+});
+```
 
-## Interaction and behavior
+## Props (state methods on `&Entity<ComboBoxState>` via `state.update(...)` / `state.read(...)`)
 
-- Menu open state is internal (`ui:combo-box:open`). Clicking the control toggles it.
-- Search query is stored in an internal `TextInputState` (`ui:combo-box:query`).
-- Filtering matches both `label` and `value` (case-insensitive).
-- Clicking outside closes the menu.
+The headless `combo_box(id, state)` factory takes the id and the state entity. All runtime control flows through methods on the state. The methods shown below are the 6 most common; the full list is in the source.
 
-## Defaults
-
-- Height: `36px`
-- Placeholder: `"Select…"`
-- Default menu width: `420px` if `menu_width` is not provided
-- Max results: `12`
-- If you omit `on_change`, `on_change_simple`, and `value`, ComboBox owns an internal selected value.
+| Method | Purpose |
+| --- | --- |
+| `new(app)` | Mint a fresh state. Returns `Entity<Self>`. |
+| `open()` / `close()` / `toggle()` | Show or hide the dropdown. |
+| `is_open()` / `is_visible()` | Current state. |
+| `set_text(t)` | Programmatically set the input text. |
+| `set_value(v)` | Programmatically pick a value (also updates the text). |
+| `set_options(opts)` | Replace the option list. |
+| `set_placeholder(p)` | Hint shown when empty. |
+| `set_on_change(f)` | `Fn(SharedString, &mut Window, &mut App) + 'static + Send + Sync`. |
+| `highlight(i)` / `highlight_next()` / `highlight_prev()` | Move the highlighted option. |
+| `pick(value, w, cx)` | Pick `value` (a `SharedString`). The `value` arg is **mandatory** — the renderer needs to know which option to fire. |
+| `select_highlighted(w, cx)` | Pick whatever option is currently highlighted. |
 
 ## Notes
 
-- If you need full keyboard navigation across a huge dataset, you may want a widget-layer solution.
+- Factory takes `(id, state: Entity<ComboBoxState>)`. The id must be stable across re-renders so the `TextInputCore` state survives.
+- `.render(cx, window)` is two-arg and returns `AnyElement`. The `window` is required because the trigger is a real text input.
+- The state embeds a `TextInputCore` (the same shared caret/IME state used by `text_input`).
+- Typing in the trigger opens the dropdown (the renderer hooks backspace/delete/paste/cut to reopen it).
+- Enter picks the highlighted option; Escape closes (when `dismiss_on_escape` is true).
+- `set_options(...)` takes a `Vec<ComboBoxOption>` (built with `ComboBoxOption::new(value, label)`), not `Vec<SharedString>`.
 
-## Example: Limit results + menu width
+## See also
 
-```rust
-use gpui::{ElementId, px};
-use yororen_ui::component::{combo_box, ComboBoxOption};
-
-let view = combo_box()
-    .key(ElementId::from(("settings", "server")))
-    .menu_width(px(360.))
-    .max_results(8)
-    .options([
-        ComboBoxOption::new("a", "Alpha"),
-        ComboBoxOption::new("b", "Beta"),
-    ]);
-```
+Select, Listbox, TextInput, Form

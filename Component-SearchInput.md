@@ -1,60 +1,51 @@
 # SearchInput
 
-A standardized search input (magnifier + clear button + submit).
+A single-line text input with a leading search icon and a trailing clear (×) button when non-empty. Escape clears the value.
 
-SearchInput is a convenience wrapper over `TextInput` that provides:
-
-- A leading magnifier icon
-- An inline clear button when there is content
-- `on_submit` for “press Enter to search”
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::search_input;
-
-let view = search_input()
-    .key(("search", "query"))
-    .placeholder("Search…")
-    .on_change(|value, _window, _cx| {
-        // ...
-    })
-    .on_submit(|value, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::search_input::search_input;
 ```
 
-## When to use
+## Minimal example
 
-- Search bars
-- Filtering inputs where the clear button improves UX
+```rust
+use yororen_ui::headless::search_input::search_input;
 
-## Recipes
+search_input("search-box")
+    .placeholder("Search…")
+    .value(self.query.clone())
+    .on_change({
+        let entity = cx.entity();
+        move |new: &str, _window, cx| {
+            entity.update(cx, |s, _cx| s.query = new.to_string());
+        }
+    })
+    .on_clear(|_window, _cx| {
+        // Called after the renderer has already cleared the input.
+    })
+    .render(cx, window)
+```
 
-- `Guide-Recipes-VirtualList-Search`
+## Props
 
-## API
-
-- `search_input()`: constructor
-- `id(...) / key(...)`: stable identity
-- `placeholder("...")`
-- `disabled(bool)`
-- `on_change(|value, window, cx| ...)`
-- `on_submit(|value, window, cx| ...)`
-- Styling: `bg/border/focus_border/text_color/height`
+| Method | Purpose |
+| --- | --- |
+| `placeholder(text)` | Hint shown when empty. |
+| `value(s)` | Current value (a `String`-like type, owned). |
+| `disabled(v)` | Disable interaction. |
+| `on_change(closure)` | `Fn(&str, &mut Window, &mut App) + 'static + Send + Sync`. Fired on each accepted change. |
+| `on_submit(closure)` | `Fn(&str, &mut Window, &mut App) + 'static + Send + Sync`. Fired on Enter. |
+| `on_clear(closure)` | `Fn(&mut Window, &mut App) + 'static + Send + Sync`. Fired when the user dismisses the value (Escape, × click). |
 
 ## Notes
 
-- Internally it owns a `TextInputState` so the clear button can reset the content.
+- Factory takes `(id)` only — the focus handle and the keyed state are minted by the renderer.
+- `.render(cx, window)` is two-arg and returns `AnyElement`. The `window` is required because the renderer hooks the `EntityInputHandler` for IME / paste.
+- `on_change` receives `&str` (the new UTF-8 text), not `SharedString`. Convert with `.to_string()` before storing in your view.
+- `on_clear` is a two-argument callback (`&mut Window, &mut App`) — there is no value argument because the renderer has already cleared the input by the time it fires.
 
-## Defaults
+## See also
 
-- Height: `36px`
-- Leading icon: `IconName::Search`
-- Clear button appears when there is content and the input is not disabled
-
-## Interaction details
-
-- The clear button resets the internal `TextInputState` content to an empty string and calls
-  `on_change("", ...)` if provided.
+TextInput, PasswordInput, KeybindingInput

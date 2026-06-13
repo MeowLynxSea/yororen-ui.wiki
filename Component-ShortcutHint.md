@@ -1,38 +1,37 @@
 # ShortcutHint
 
-A small key-hint pill (e.g. ⌘K).
+Renders a labelled keybinding (e.g. ⌘ S). Composed of a `label` and a list of `keys`.
 
-Useful for showing keyboard shortcuts next to menu items or actions.
-
-## When to use
-
-- Trailing shortcut hints in menus
-- Showing “discoverable” shortcuts in tooltips or command lists
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::shortcut_hint;
-
-let view = shortcut_hint("⌘K");
+use yororen_ui::headless::shortcut_hint::shortcut_hint;
 ```
 
-## API
-
-- `shortcut_hint("...")`: constructor
-- `tone(Hsla)`: override background color
-
-## Defaults
-
-- Typography: `text_xs`
-- Text color: `theme.content.tertiary`
-- Background: `theme.surface.sunken` (unless overridden by `tone(...)`)
-
-## Example: Trailing hint in a row
+## Minimal example
 
 ```rust
-use gpui::div;
-use yororen_ui::component::{list_item, shortcut_hint};
+use yororen_ui::headless::shortcut_hint::shortcut_hint;
 
-let row = list_item().content("Open settings").trailing(div().child(shortcut_hint("⌘,")));
+shortcut_hint("save-hint", "Save", ["Cmd", "S"], cx).render(cx)
 ```
+
+## Props
+
+There are no builder methods. The factory takes:
+
+| Arg | Purpose |
+| --- | --- |
+| `id` | Stable element id. |
+| `label` | Human description (e.g. "Save"). |
+| `keys` | An iterator of key names (e.g. `["Cmd", "S"]`). Each becomes a separate key cap. |
+
+## Notes
+
+- Factory takes `(id, label, keys, _cx)`. The `keys` iterator is consumed eagerly into a `Vec<String>`.
+- No state entity. No builder chain.
+- `.render(cx)` returns `Stateful<Div>`.
+
+## See also
+
+KeybindingInput, Button, Tooltip

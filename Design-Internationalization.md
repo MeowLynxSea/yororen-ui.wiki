@@ -1,39 +1,63 @@
 # Internationalization (i18n)
 
-> **v0.3 split:** `yororen-ui` keeps the i18n **mechanism** in core
+> **v0.3 split:** `yororen-ui-core` keeps the i18n **mechanism**
 > (`I18n`, `Locale`, `TextDirection`, `Translate`, `cx.t()`,
-> formatters, embedded `en` / `zh-CN` / `ar` JSON files) but the
+> formatters, embedded `en` / `zh-CN` / `ar` JSON files). The
 > 9-language hardcoded `DefaultPlaceholders` table is now considered
-> **legacy** — the recommended way to set placeholders is to pass them
-> explicitly via `.placeholder(...)` on each component (or via a
-> user-supplied `yororen-ui-locale-*` package). See
-> [`MIGRATION.md`](../../MIGRATION.md#4-placeholder-strings--opt-in-explicit-overrides).
+> **legacy** — the recommended way to set placeholders is to pass
+> them explicitly via `.placeholder(...)` on each component. See
+> the v0.2 → v0.3 migration guide for the full rationale.
 
-The internationalization framework provides multi-language support for UI components, including translation system, plural forms handling, number/date formatting, and RTL (right-to-left) layout support.
+The i18n framework provides multi-language support, plural forms,
+number / date / currency formatting, and RTL (right-to-left) layout
+helpers. Everything lives in
+`crates/yororen-ui-core/src/i18n/` plus three optional locale
+crates (`yororen-ui-locale-en`, `yororen-ui-locale-zh-CN`,
+`yororen-ui-locale-ar`).
 
-## Core Concepts
+```text
+crates/yororen-ui-core/src/i18n/
+├── format/       → NumberFormatter, DateTimeFormatter, Formatter, …
+├── loader.rs     → TranslationLoader, parse_translation_value
+├── locale.rs     → Locale, TextDirection, SupportedLocale
+├── mod.rs        → re-exports the public surface
+├── placeholder.rs → PlaceholderResolver, NoopPlaceholderResolver, …
+├── runtime.rs    → I18n, I18nContext, Translate, TranslationMap
+└── translate.rs  → PluralCategory, TranslatedString, Translator
 
-### Locale
+yororen-ui-locale-{en,zh-CN,ar}/src/lib.rs
+                  → bundled translation_map() + install(cx)
+```
 
-`Locale` represents a language environment, following the BCP 47 standard:
+## Core types
+
+### `Locale`
+
+`Locale` is a strict BCP-47 subset validator (`crates/yororen-ui-core/src/i18n/locale.rs`).
+Language primary subtag must be 2-3 ASCII letters; region subtag must
+be 2 letters or 3 digits; variant must be 5-8 alphanumerics.
 
 ```rust
 use yororen_ui::i18n::Locale;
 
-// Create a locale
-let locale = Locale::new("zh-CN").unwrap();
-let locale = Locale::new("en").unwrap();
-let locale = Locale::new("ar").unwrap(); // RTL language
+let en   = Locale::new("en").unwrap();
+let zhcn = Locale::new("zh-CN").unwrap();
+let ar   = Locale::new("ar").unwrap();    // RTL
+let he   = Locale::new("he").unwrap();    // RTL
+let fa   = Locale::new("fa").unwrap();    // RTL
+let ur   = Locale::new("ur").unwrap();    // RTL
+let yi   = Locale::new("yi").unwrap();    // RTL
+let ps   = Locale::new("ps").unwrap();    // RTL
 ```
 
-The `Locale` type automatically parses:
-- **Language code**: `en`, `zh`, `ar`, `fr`, etc.
-- **Region code**: `US`, `CN`, `GB`, etc.
-- **Variant**: `Hans` (Simplified), `Hant` (Traditional), etc.
+`Locale::text_direction()` returns `TextDirection::Ltr` or `Rtl`
+based on the language (`ar | he | fa | ur | yi | ps` map to Rtl).
 
-### TextDirection
+`SupportedLocale` enumerates 12 common locales (`EnUS`, `EnGB`,
+`ZhCN`, `ZhTW`, `Ja`, `Ar`, `He`, `Fr`, `De`, `Es`, `Ko`); use
+`SupportedLocale::match_locale(tag)` for fuzzy matching.
 
-Text direction enum for controlling RTL/LTR layout mode:
+### `TextDirection`
 
 ```rust
 use yororen_ui::i18n::TextDirection;
@@ -44,617 +68,369 @@ match locale.text_direction() {
 }
 ```
 
-RTL languages are automatically detected: `ar` (Arabic), `he` (Hebrew), `fa` (Persian), `ur` (Urdu), `yi` (Yiddish), `ps` (Pashto).
+The `rtl` module (in `crates/yororen-ui-core/src/rtl.rs`) reads a
+`TextDirection` and returns the appropriate `TextAlign`, `FlexDirection`,
+`JustifyContent`, padding / margin / inset / corner-radius
+placements.
 
-## Quick Start
+### `TranslationMap`
 
-### Initialize I18n
+A nested key-value map (`crates/yororen-ui-core/src/i18n/runtime.rs`).
+Flat keys for simple translations; nested maps for grouped
+translations. Lookups use dot notation.
 
-Yororen UI uses embedded JSON translation resources (located in `locales/*.json`), managed through the `I18n` global state:
+```rust
+use yororen_ui::i18n::TranslationMap;
+
+let mut map = TranslationMap::new();
+map.insert("hello", "Hello");
+
+let mut nested = TranslationMap::new();
+nested.insert("placeholder", "Select…");
+map.insert_nested("select", nested);
+
+assert_eq!(map.get("hello"),              Some("Hello"));
+assert_eq!(map.get("select.placeholder"), Some("Select…"));
+```
+
+`TranslationMap::merge(other)` recursively merges — flat keys
+override, nested maps merge. Used to layer app strings on top of
+framework strings.
+
+### `I18n`
+
+The global `I18n` (a `gpui::Global`) holds the current locale, an
+optional fallback locale, the available locales, and a
+`HashMap<Locale, Arc<TranslationMap>>`.
+
+```rust
+use yororen_ui::i18n::{I18n, Locale};
+
+let mut i18n = I18n::with_locale(Locale::new("en").unwrap());
+// Or with fallback (zh-CN missing keys → fall through to en):
+let mut i18n = I18n::with_locale_fallback(
+    Locale::new("zh-CN").unwrap(),
+    Locale::new("en").unwrap(),
+);
+
+// Load a catalog
+i18n.load_translations(locale, translation_map);
+
+// Layer additional strings on top:
+i18n.merge_translations(locale, app_translation_map);
+
+// Lookup order: current → fallback (if set) → None.
+assert_eq!(i18n.t("common.save"), Some("Save"));
+```
+
+The fallback chain implements the CLDR "base locale" mechanism: a
+partially translated `zh-CN` catalog surfaces the `en` value
+instead of leaking raw `common.cancel` keys into the UI.
+
+## Installing a locale
+
+Three locale crates ship — `yororen-ui-locale-en`,
+`yororen-ui-locale-zh-CN`, `yororen-ui-brutalism-renderer`'s sibling
+`yororen-ui-locale-ar`. Each exposes `translation_map() -> TranslationMap`
+and `install(cx: &mut gpui::App)`.
+
+The canonical install paths:
 
 ```rust
 use gpui::App;
-use yororen_ui::i18n::{I18n, Locale};
+use yororen_ui::i18n::{I18n, Locale, TranslationMap};
 
-fn init_i18n(cx: &mut App) {
-    // Load all embedded locales and set the default language
-    cx.set_global(I18n::with_embedded(Locale::new("en").unwrap()));
+// Short form (locale-en only) — installs en + bundles the catalog.
+yororen_ui::locale_en::install(cx);
+// Or: yororen_ui::locale_zh_cn::install(cx);  // zh-CN
+// Or: yororen_ui::locale_ar::install(cx);     // Arabic (RTL)
+
+// Long form — choose a locale and load multiple catalogs.
+let mut i18n = I18n::with_locale_fallback(
+    Locale::new("zh-CN").unwrap(),
+    Locale::new("en").unwrap(),
+);
+i18n.load_translations(Locale::new("zh-CN").unwrap(),
+    yororen_ui::locale_zh_cn::translation_map());
+i18n.load_translations(Locale::new("en").unwrap(),
+    yororen_ui::locale_en::translation_map());
+// Layer app strings on top.
+i18n.merge_translations(
+    Locale::new("zh-CN").unwrap(),
+    my_app_zh_cn_map,
+);
+cx.set_global(i18n);
+```
+
+> **Skill shorthand.** The agent skill `$yororen-ui-app-core` §5
+> uses `yororen_ui::locale::install_locale(cx, "en" | "zh-CN" | "ar")`
+> and `yororen_ui::locale::install_with_translations(cx, tag, map)`
+> as a unified facade. The current `yororen-ui-core` crate exposes
+> the per-locale `install(cx)` and the `I18n::load_translations`
+> path; the `locale::*` facade is a planned convenience that wraps
+> the same calls. Until that lands, use the form above.
+
+## `cx.t(key)` — string lookup
+
+The `Translate` trait is implemented for `gpui::App`:
+
+```rust
+pub trait Translate {
+    fn t(&self, key: &str) -> SharedString;
+    fn t_with_args(&self, key: &str, args: &[&str]) -> SharedString;
+    fn lookup(&self, key: &str) -> Option<SharedString>;
 }
 ```
 
-After the app starts, you can switch languages at any time:
+```rust
+let save: SharedString = cx.t("common.save");
+```
+
+Lookup order: `current_locale` → `fallback_locale` (if set) →
+`None`. On `None`, `t()` returns the raw key path with a one-shot
+`eprintln!` warning (subsequent misses for the same key are
+suppressed).
+
+`lookup(key)` returns `None` if both catalogs miss — use it when
+you need to distinguish "missing translation" from "translation
+equals key".
+
+### Positional placeholders
+
+Templates use `{}` (consistent with `format!`); multiple `{}`
+slots are filled in declaration order. `{{` and `}}` are escapes
+for literal braces.
 
 ```rust
-// Switch to Arabic (RTL)
-cx.set_global(I18n::with_embedded(Locale::new("ar").unwrap()));
-
-// Switch back to Simplified Chinese
-cx.set_global(I18n::with_embedded(Locale::new("zh-CN").unwrap()));
+// Catalog: "greeting": "Hello {}, you have {} items"
+let text = cx.t_with_args("greeting", &["World", "5"]);
+// → "Hello World, you have 5 items"
 ```
 
-### Get Translations
+> **Why positional?** The previous `HashMap<&str, &str>` API was
+> unsafe: a value happening to be a substring of another key would
+> corrupt the output (`name` vs `name_id`). The positional form
+> cannot be confused with literal text containing braces and
+> eliminates substring conflicts.
 
-Get translations via `I18nContext` in the App context:
+## Plural forms
 
-```rust
-use yororen_ui::i18n::I18nContext;
+`TranslationMap::tn(key, n)` (in
+`crates/yororen-ui-core/src/i18n/translate.rs`) selects the
+language-appropriate `PluralCategory` for `n` and looks up
+`key.<category>`. If the count-specific form is missing, it falls
+back to `key.other`.
 
-// Get translated string
-let text = cx.t("select.placeholder");
-```
+Supported categories (CLDR-ish, simplified):
 
----
-
-## Translation System
-
-### Basic Translation
-
-Translation files use JSON format with nested key support:
-
-```json
-{
-  "select": {
-    "placeholder": "Select..."
-  },
-  "common": {
-    "ok": "OK",
-    "cancel": "Cancel"
-  }
-}
-```
-
-Use dot notation to access nested keys:
-
-```rust
-let text = cx.t("select.placeholder");  // "Select..."
-let text = cx.t("common.ok");           // "OK"
-```
-
-### Translation with Placeholders
-
-Use `{key}` as placeholders in translation text:
-
-```rust
-use std::collections::HashMap;
-use yororen_ui::i18n::I18nContext;
-
-let mut args = HashMap::new();
-args.insert("name", "World");
-args.insert("count", "5");
-
-// Translation file: "greeting": "Hello {name}, you have {count} items"
-let text = cx.t_with_args("greeting", &args);
-// Result: "Hello World, you have 5 items"
-```
-
-### Plural Forms
-
-Translation files support plural forms (following CLDR rules):
+| Category | Example languages |
+|---|---|
+| `Zero` / `One` / `Two` / `Few` / `Many` / `Other` | Arabic (six forms) |
+| `One` / `Other` | English, German, Dutch |
+| `Other` (no plural) | Chinese, Japanese, Korean, Vietnamese, Thai |
 
 ```json
 {
   "items": {
-    "one": "{count} item",
-    "other": "{count} items"
+    "one":  "{} item",
+    "other": "{} items"
   }
 }
 ```
 
 ```rust
-// Automatically selects the correct plural form based on count
-let text = cx.tn!("items", n = 5);  // "5 items"
-let text = cx.tn!("items", n = 1);  // "1 item"
+let en = Locale::new("en").unwrap();
+let cat = PluralCategory::for_number(5, &en);  // Other
+let cat = PluralCategory::for_number(1, &en);  // One
+let cat = PluralCategory::for_number(0, &en);  // Other
 ```
 
----
+> **`cx.tn!` macro.** The agent skills show `cx.tn!(key, n = N)` as
+> an `App`-level shortcut for plural lookup. The current public
+> surface is `Translator::tn(&self, key, n)` on `TranslationMap`
+> (use `cx.i18n().translations().unwrap().tn(key, n)` or build a
+> `cx.t(...)` wrapper in your app). The macro form is a planned
+> sugar layer — until it lands, call `tn` on the `TranslationMap`
+> directly.
 
-## Number and Currency Formatting
+## Runtime language switching
 
-### Number Formatting Basics
+```rust
+use yororen_ui::i18n::{Locale, I18nContext};
 
-`NumberFormatter` automatically selects appropriate formats based on locale:
+// Swap the active locale (use the new locale's catalog if loaded).
+cx.i18n().set_locale(Locale::new("zh-CN").unwrap());
+
+// Read the active locale / direction.
+let locale = cx.i18n().locale();
+let is_rtl = cx.i18n().is_rtl();
+let direction = cx.i18n().text_direction();
+
+// Configure or clear the fallback chain.
+cx.i18n().set_fallback_locale(Some(Locale::new("en").unwrap()));
+cx.i18n().set_fallback_locale(None);
+```
+
+## Number / date / currency formatting
+
+The `format` submodule ships three formatters keyed on `Locale`:
+
+| Formatter | What it does |
+|---|---|
+| `NumberFormatter` | decimals, percentages, currency, digit shaping (Arabic-Indic) |
+| `DateTimeFormatter` | locale-aware date / time / datetime strings |
+| `Formatter` | combined wrapper |
 
 ```rust
 use yororen_ui::i18n::{NumberFormatter, Locale};
 
 let formatter = NumberFormatter::new(Locale::new("en").unwrap());
-formatter.format_decimal(1234.5);   // "1,234.5"
-
-let fr_formatter = NumberFormatter::new(Locale::new("fr").unwrap());
-fr_formatter.format_decimal(1234.5);  // "1 234,5"
-
-let ar_formatter = NumberFormatter::new(Locale::new("ar").unwrap());
-ar_formatter.format_decimal(1234.5);  // "١٬٢٣٤٫٥" (Arabic-Indic digits)
-```
-
-### Formatting Options
-
-Customize formatting behavior via `NumberFormatOptions`:
-
-```rust
-use yororen_ui::i18n::{NumberFormatter, Locale, NumberFormatOptions};
-
-let formatter = NumberFormatter::new(Locale::new("en").unwrap());
-
-let options = NumberFormatOptions {
-    min_fraction_digits: Some(2),
-    max_fraction_digits: Some(2),
-    use_grouping: true,
-    currency: None,
-    currency_as_suffix: None,
-    currency_display: CurrencyDisplay::default(),
-};
-
-formatter.format_decimal_with_options(1000.0, &options);  // "1,000.00"
-```
-
-### Currency Formatting
-
-Currency formatting supports multiple display styles and localization:
-
-```rust
-use yororen_ui::i18n::{NumberFormatter, Locale, CurrencyDisplay};
-
-// Symbol display
-let formatter = NumberFormatter::new(Locale::new("en").unwrap());
-formatter.format_currency(99.99, "USD");   // "$ 99.99"
-formatter.format_currency(99.99, "EUR");   // "€ 99.99"
-formatter.format_currency(99.99, "JPY");   // "¥99" (JPY has no decimals)
-
-// Code display
-let options = NumberFormatOptions {
-    currency: Some("USD"),
-    currency_display: CurrencyDisplay::Code,
-    ..Default::default()
-};
-formatter.format_with_options(100.0, &options);  // "USD 100.00"
-
-// Localized currency names
-let zh_formatter = NumberFormatter::new(Locale::new("zh").unwrap());
-zh_formatter.format_currency(100.0, "USD");  // "$ 100.00"
-zh_formatter.format_currency(100.0, "EUR");  // "€ 100.00"
-
-let ar_formatter = NumberFormatter::new(Locale::new("ar").unwrap());
-ar_formatter.format_currency(100.0, "SAR");  // "١٠٠ ر.س" (Saudi Riyal localized)
-```
-
-#### Currency Symbol Position
-
-Different languages have different conventions for currency symbol placement:
-
-```rust
-// Euro is prefixed in English, suffixed in French/German
-let en_formatter = NumberFormatter::new(Locale::new("en").unwrap());
-en_formatter.format_currency(100.0, "EUR");  // "€ 100.00"
-
-let fr_formatter = NumberFormatter::new(Locale::new("fr").unwrap());
-fr_formatter.format_currency(100.0, "EUR");   // "100,00 €"
-
-// Specify position manually
-let options = NumberFormatOptions {
-    currency: Some("USD"),
-    currency_as_suffix: Some(true),  // Force suffix
-    ..Default::default()
-};
-formatter.format_with_options(100.0, &options);  // "100.00 $"
-```
-
-#### Supported Currencies
-
-| Currency Code | Symbol | Localized Example |
-|--------------|--------|-------------------|
-| USD | $ | $100.00 |
-| EUR | € | €100.00 |
-| GBP | £ | £100.00 |
-| JPY | ¥ | ¥99 |
-| CNY | ¥ | ¥100.00 |
-| KRW | ₩ | ₩100 |
-| INR | ₹ | ₹100.00 |
-| RUB | ₽ | ₽100.00 |
-| SAR | ر.س / SAR | ١٠٠ ر.س |
-
-### Percentage Formatting
-
-```rust
-let formatter = NumberFormatter::new(Locale::new("en").unwrap());
-formatter.format_percent(0.75);   // "75%"
-formatter.format_percent(0.123);  // "12.3%"
-```
-
-### Locale-Specific Number Display
-
-Different languages use different digit shapes and separators:
-
-| Language | Number Example | Decimal | Thousands |
-|----------|---------------|---------|-----------|
-| English | 1,234.56 | . | , |
-| French | 1 234,56 | , | space |
-| German | 1.234,56 | , | . |
-| Arabic | ١٬٢٣٤٫٥٦ | ٫ | ٬ |
-
-Arabic also automatically converts Latin digits to Arabic-Indic digits:
-
-```rust
-let ar_formatter = NumberFormatter::new(Locale::new("ar").unwrap());
-ar_formatter.format_decimal(1234567.89);
-// Result: "١٬٢٣٤٫٥٦٧٫٨٩"
-```
-
----
-
-## Date and Time Formatting
-
-### Basic Formatting
-
-```rust
-use yororen_ui::i18n::{DateTimeFormatter, Locale};
-
-let formatter = DateTimeFormatter::new(Locale::new("en").unwrap());
-let timestamp = 1704067200; // 2024-01-01 00:00:00 UTC
-
-formatter.format_date(timestamp);      // "2024-01-01"
-formatter.format_time(timestamp);     // "00:00"
-formatter.format_datetime(timestamp); // "2024-01-01 00:00"
-```
-
-### Locale-Specific Date Formats
-
-Different languages have different date formats:
-
-```rust
-let en_formatter = DateTimeFormatter::new(Locale::new("en").unwrap());
-en_formatter.format_date(timestamp);  // "2024-01-01"
-
-let zh_formatter = DateTimeFormatter::new(Locale::new("zh").unwrap());
-zh_formatter.format_date(timestamp);  // "2024年01月01日"
-
-let ja_formatter = DateTimeFormatter::new(Locale::new("ja").unwrap());
-ja_formatter.format_date(timestamp);  // "2024年01月01日"
-
-let de_formatter = DateTimeFormatter::new(Locale::new("de").unwrap());
-de_formatter.format_date(timestamp);  // "01.01.2024"
-
-let fr_formatter = DateTimeFormatter::new(Locale::new("fr").unwrap());
-fr_formatter.format_date(timestamp);  // "01/01/2024"
-```
-
-### Using the Combined Formatter
-
-`Formatter` combines number and date/time formatting:
-
-```rust
-use yororen_ui::i18n::{Formatter, Locale};
-
-let formatter = Formatter::new(Locale::new("en").unwrap());
-
-formatter.format_number(1234.5);        // "1,234.5"
+formatter.format_decimal(1234.5);    // "1,234.5"
 formatter.format_currency(99.99, "USD"); // "$ 99.99"
-formatter.format_date(timestamp);        // "2024-01-01"
+
+let ar_formatter = NumberFormatter::new(Locale::new("ar").unwrap());
+ar_formatter.format_decimal(1234567.89); // "١٬٢٣٤٫٥٦٧٫٨٩"
 ```
 
----
+Date formatting examples:
 
-## RTL Support
+| Locale | format_date(2024-01-01) |
+|---|---|
+| en | `2024-01-01` |
+| zh / ja | `2024年01月01日` |
+| de | `01.01.2024` |
+| fr | `01/01/2024` |
 
-Yororen UI provides complete RTL (right-to-left) layout support for Arabic, Hebrew, and other RTL languages. All components automatically respond to the current text direction.
+## RTL support
 
-### Reading Text Direction
-
-Components should read the text direction from the theme for consistency:
-
-```rust
-let direction = cx.theme().text_direction;
-let is_rtl = direction.is_rtl();
-```
-
-### RTL Layout Helper Functions
-
-The `yororen_ui::rtl` module provides helper functions to implement RTL layouts:
+`crates/yororen-ui-core/src/rtl.rs` is a small set of helpers that
+flip common "start / end" concepts. They take a `TextDirection`
+and return the appropriate gpui type or set the appropriate field
+on a `StyleRefinement`.
 
 ```rust
 use yororen_ui::i18n::TextDirection;
 use yororen_ui::rtl;
 
-let direction = cx.theme().text_direction;
+let direction = cx.i18n().text_direction();
 ```
 
-#### Text Alignment
+### Text alignment
 
 ```rust
 let align = rtl::text_align_start(direction); // LTR: Left,  RTL: Right
 let align = rtl::text_align_end(direction);   // LTR: Right, RTL: Left
 ```
 
-#### Flex Direction
+### Flex direction
 
 ```rust
-let flex = rtl::flex_row(direction); // LTR: Row, RTL: RowReverse
-let flex = rtl::flex_col(direction); // Column (with ColumnReverse for vertical flip)
+let flex = rtl::flex_row(direction);  // LTR: Row, RTL: RowReverse
+let justify = rtl::justify_start();   // FlexStart (respects RowReverse)
+let justify = rtl::justify_end();     // FlexEnd
+let reversed = rtl::is_row_reverse(direction);
+let pair = rtl::flip_left_right(direction, ArrowDirection::Right, ArrowDirection::Left);
 ```
 
-#### Justification
+### Padding / margin / inset / corner radius
 
 ```rust
-let justify = rtl::justify_start(); // JustifyContent::FlexStart
-let justify = rtl::justify_end();   // JustifyContent::FlexEnd
+rtl::padding_start(&mut style, direction, px(8.));   // LTR: left,  RTL: right
+rtl::padding_end(&mut style, direction, px(8.));     // LTR: right, RTL: left
+rtl::margin_start(&mut style, direction, px(8.));
+rtl::margin_end(&mut style, direction, px(8.));
+rtl::place_start(&mut style, direction, px(10.));
+rtl::place_end(&mut style, direction, px(10.));
+rtl::place_start_0(&mut style, direction);
+rtl::place_end_0(&mut style, direction);
+
+rtl::corner_radius_start(&mut style, direction, px(4.));
+rtl::corner_radius_end(&mut style, direction, px(4.));
+rtl::corner_radius_start_none(&mut style, direction);
+rtl::corner_radius_end_none(&mut style, direction);
 ```
 
-#### Padding / Margin
+If your custom layout uses `.left_*` / `.right_*` directly instead
+of these helpers, it will render wrong in RTL locales. Use the
+helpers, or `gpui::div`'s built-in `.start_*` / `.end_*` methods
+where available.
+
+### Detecting RTL at runtime
 
 ```rust
-rtl::padding_start(&mut style, direction, px(8.));  // LTR: left,  RTL: right
-rtl::padding_end(&mut style, direction, px(8.));    // LTR: right, RTL: left
-rtl::margin_start(&mut style, direction, px(8.));   // LTR: left,  RTL: right
-rtl::margin_end(&mut style, direction, px(8.));     // LTR: right, RTL: left
-```
+use yororen_ui::i18n::I18nContext;
 
-#### Absolute Positioning (Inset)
-
-```rust
-rtl::place_start(&mut style, direction, px(10.)); // LTR: inset.left,  RTL: inset.right
-rtl::place_end(&mut style, direction, px(10.));   // LTR: inset.right, RTL: inset.left
-rtl::place_start_0(&mut style, direction);        // Set logical start to 0
-rtl::place_end_0(&mut style, direction);          // Set logical end to 0
-```
-
-#### Corner Radius
-
-```rust
-rtl::corner_radius_start(&mut style, direction, px(4.));     // LTR: left corners,  RTL: right corners
-rtl::corner_radius_end(&mut style, direction, px(4.));       // LTR: right corners, RTL: left corners
-rtl::corner_radius_start_none(&mut style, direction);        // Remove logical start radius
-rtl::corner_radius_end_none(&mut style, direction);          // Remove logical end radius
-```
-
-#### Icon / Value Flipping
-
-```rust
-let arrow = rtl::flip_left_right(direction, ArrowDirection::Right, ArrowDirection::Left);
-```
-
-### RTL-Aware Components
-
-The following components automatically handle RTL layout:
-
-**Text & Display:** `label`, `heading`, `badge`, `text`, `tooltip`
-
-**Buttons & Actions:** `button`, `button_group`, `icon_button`, `toggle_button`, `split_button`, `tag`
-
-**Inputs:** `text_input`, `text_area`, `password_input`, `search_input`, `number_input`, `file_path_input`, `keybinding_input`, `combo_box`, `select`
-
-**Lists & Trees:** `list_item`, `tree_item`, `tree_node`, `virtual_row`
-
-**Form:** `form`, `form_row`, `inline_error`, `validation_icon`
-
-**Selection:** `checkbox`, `radio`, `radio_group`, `switch`, `slider`, `dropdown_menu`
-
-**Feedback:** `toast`, `progress`, `skeleton`, `empty_state`
-
-**Overlays:** `modal`, `popover`, `notification_host`
-
-**Widgets:** `titlebar`, `disclosure`, `avatar`
-
-### RTL Layout Principles
-
-When RTL mode is enabled, the UI follows these principles:
-
-1. **Horizontal Layout Mirroring**
-   - Row flex containers use `RowReverse`
-   - Logical `start` maps to physical `right`, `end` maps to physical `left`
-   - Padding, margin, and insets operate on logical sides
-
-2. **Text Alignment**
-   - Default alignment follows `text_align_start(direction)`
-   - Label, heading, and badge default to right-aligned in RTL
-
-3. **Icon Flipping**
-   - Disclosure arrows point left when collapsed in RTL
-   - Directional icons should use `flip_left_right()`
-
-4. **Input & Cursor**
-   - Text inputs paint from the right edge in RTL
-   - Mouse click-to-cursor mapping accounts for RTL origin
-
-5. **Component-Specific Behavior**
-   - **Slider**: fill grows from the right, knob positioned from the right
-   - **Switch**: checked knob appears on the left (logical "on" side)
-   - **Progress**: indeterminate animation and fill anchored to right
-   - **Split button**: dropdown menu opens to the left, corners adjusted
-   - **Avatar**: status dot positioned on the left in RTL
-   - **Titlebar**: navigator slider animates from the right edge
-   - **Notifications**: host positioned at top-left in RTL
-
-### Modal Actions Row
-
-The `modal_actions_row` helper requires the text direction to ensure correct button ordering:
-
-```rust
-use yororen_ui::component::modal_actions_row;
-use yororen_ui::theme::ActiveTheme;
-
-.modal_actions_row(
-    cx.theme().text_direction,
-    [
-        button().child("Cancel").into_any_element(),
-        button().child("Confirm").into_any_element(),
-    ],
-)
-```
-
-### Detecting RTL at Runtime
-
-```rust
-use yororen_ui::theme::ActiveTheme;
-
-// Check if currently in RTL mode
-let is_rtl = cx.theme().is_rtl();
-
-// Get text direction
-let direction = cx.theme().text_direction;
-```
-
----
-
-## Component Integration
-
-### Using the localized() Method
-
-Components with i18n support provide a `.localized()` method that automatically uses translation placeholders:
-
-```rust
-use yororen_ui::component::{select, combo_box, file_path_input, keybinding_input};
-
-// Select component
-select()
-    .id("my-select")
-    .options(vec![...])
-    .localized()  // Use translation placeholders
-
-// ComboBox component
-combo_box()
-    .id("my-combobox")
-    .options(vec![...])
-    .localized()
-
-// FilePathInput
-file_path_input()
-    .id("my-file")
-    .localized()
-
-// KeybindingInput
-keybinding_input()
-    .id("my-keybinding")
-    .localized()
-```
-
-### Runtime Language Switching
-
-```rust
-use yororen_ui::i18n::{Locale, I18nContext};
-
-// Switch language
-cx.i18n().set_locale(Locale::new("zh-CN").unwrap());
-
-// Get current language info
-let locale = cx.i18n().locale();
 let is_rtl = cx.i18n().is_rtl();
+let direction = cx.i18n().text_direction();
 ```
 
----
+## Translation resource files
 
-## Translation Resource Files
-
-### File Location (v0.3)
-
-The **embedded** translation files shipped inside `yororen-ui-core`
-cover the three languages the core team maintains:
+v0.3 ships **three** embedded JSON files in the locale crates:
 
 ```
-crates/yororen-ui-core/locales/
-├── en.json    # English (default)
-├── zh-CN.json # Simplified Chinese
-└── ar.json    # Arabic (RTL)
+yororen-ui-locale-en/translations/en.json
+yororen-ui-locale-zh-CN/translations/zh-CN.json
+yororen-ui-locale-ar/translations/ar.json
 ```
 
-Additional languages can be loaded at runtime via
-`I18n::load_translations(locale, map)` (or by depending on a separate
-`yororen-ui-locale-*` crate that does this for you). The full list of
-language codes the runtime understands is `SupportedLocale` in
-`yororen_ui::i18n`.
+Each `yororen-ui-locale-<tag>` crate's `translation_map()` parses
+the bundled JSON via `parse_translation_value`
+(`crates/yororen-ui-core/src/i18n/loader.rs`) into a `TranslationMap`.
 
-> **v0.2 → v0.3 note:** Earlier versions embedded nine JSON files
-> (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `fr`, `de`, `es`, `ar`, `he`)
-> inside the single `yororen-ui` crate. v0.3 narrowed this to three
-> in `yororen-ui-core`; add more by depending on a locale package or
-> shipping your own JSON.
->
-> The legacy 9-language hardcoded placeholder table still lives in
-> `yororen-ui-core::i18n::defaults::DefaultPlaceholders` for backwards
-> compatibility, but is treated as deprecated. Prefer
-> `.placeholder("…")` on each component.
+Add more languages by either:
 
-### Translation File Format
+1. Depending on a third-party `yororen-ui-locale-<tag>` crate and
+   calling its `translation_map()` from `I18n::load_translations`.
+2. Authoring your own `TranslationMap` directly and merging it into
+   the active `I18n` via `I18n::merge_translations`.
 
-```json
-{
-  "select": {
-    "placeholder": "Select...",
-    "no_results": "No results found"
-  },
-  "combobox": {
-    "placeholder": "Select...",
-    "search_placeholder": "Search...",
-    "no_results": "No results"
-  },
-  "common": {
-    "ok": "OK",
-    "cancel": "Cancel",
-    "close": "Close",
-    "save": "Save",
-    "delete": "Delete"
-  },
-  "validation": {
-    "required": "This field is required",
-    "invalid_email": "Invalid email address",
-    "min_length": "Must be at least {min} characters"
-  },
-  "items": {
-    "one": "{count} item",
-    "other": "{count} items"
-  }
-}
-```
+## Supported languages
 
-### Nested Structure
+Languages whose plural + direction logic ships in
+`crates/yororen-ui-core/src/i18n/translate.rs` + `locale.rs`:
 
-Multi-level nested structures are supported:
+| Code | Language | RTL | Plural logic |
+|---|---|---|---|
+| en / en-US / en-GB | English | no | one / other |
+| zh / zh-CN / zh-TW | Chinese | no | other only |
+| ja | Japanese | no | other only |
+| ko | Korean | no | other only |
+| ar | Arabic | yes | six forms |
+| he | Hebrew | yes | inherits `ar` RTL, en plural |
+| fa | Persian | yes | RTL |
+| ur | Urdu | yes | RTL |
+| fr / pt / it / es / ca / gl | Romance | no | one / other |
+| de / nl / sv / da / no / fi / et / el | Germanic | no | one / other |
+| pl / cs / sk / sl / uk / ru / bg / sr / hr | Slavic | no | one / few / other |
+| ro / hu | Romanian / Hungarian | no | one / few / other |
 
-```json
-{
-  "dialog": {
-    "confirm": {
-      "title": "Confirm Action",
-      "message": "Are you sure you want to proceed?",
-      "yes": "Yes, proceed",
-      "no": "No, cancel"
-    }
-  }
-}
-```
+Other languages use the English fallback for plural rules; add a
+custom `TranslationMap` to extend as needed.
 
-Usage:
+## Best practices
 
-```rust
-cx.t("dialog.confirm.title");     // "Confirm Action"
-cx.t("dialog.confirm.message");   // "Are you sure..."
-cx.t("dialog.confirm.yes");       // "Yes, proceed"
-```
+1. **Always provide explicit placeholders** on components that
+   default to one. The v0.3 default placeholders are no longer
+   auto-derived from a hardcoded table.
+2. **Use positional `{}` placeholders**, not the legacy `{name}`
+   form. The runtime parser is non-greedy and ignores anything
+   between `{` and `}`, treating each `{}` as the next positional
+   slot.
+3. **Always pair a non-en locale with an `en` fallback** so a
+   partial catalog doesn't leak raw `common.cancel` keys into the
+   UI. Use `I18n::with_locale_fallback(current, en)`.
+4. **Use the `rtl::*` helpers** for any direction-sensitive style.
+   Never call `.left_*` / `.right_*` directly on a custom div.
+5. **Layer app strings on top of framework strings.** Framework
+   strings ship in the locale crates; your app strings merge via
+   `I18n::merge_translations(locale, app_map)` so the framework's
+   `common.save` continues to resolve.
 
----
+## Related pages
 
-## Supported Languages
-
-Currently supported languages and their features:
-
-| Code | Language | RTL | Number Format | Date Format |
-|------|----------|-----|---------------|-------------|
-| en | English | No | 1,234.56 | 2024-01-01 |
-| en-US | English (US) | No | 1,234.56 | 01/01/2024 |
-| en-GB | English (UK) | No | 1,234.56 | 01/01/2024 |
-| zh-CN | Simplified Chinese | No | 1,234.56 | 2024年01月01日 |
-| zh-TW | Traditional Chinese | No | 1,234.56 | 2024年01月01日 |
-| ja | Japanese | No | 1234.56 | 2024年01月01日 |
-| ko | Korean | No | 1,234.56 | 2024-01-01 |
-| ar | Arabic | Yes | ١٬٢٣٤٫٥٦ | 01/01/2024 |
-| he | Hebrew | Yes | 1,234.56 | 01/01/2024 |
-| fr | French | No | 1 234,56 | 01/01/2024 |
-| de | German | No | 1.234,56 | 01.01.2024 |
-| es | Spanish | No | 1.234,56 | 01/01/2024 |
-| ru | Russian | No | 1 234,56 | 01.01.2024 |
-
----
-
-## Related Topics
-
-- [Theming](Guide-Theming) - Theme system
-- [Accessibility](Design-Accessibility) - Accessibility
+- [Design-Three-Layer-Architecture](Design-Three-Layer-Architecture)
+  — i18n lives in the headless layer; renderers don't change strings.
+- [Design-Accessibility](Design-Accessibility) — `cx.i18n()` is
+  a global like any other.
+- [Theming](Guide-Theming) — themes are JSON; locales are JSON.

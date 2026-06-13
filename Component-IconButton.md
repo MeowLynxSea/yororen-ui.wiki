@@ -1,64 +1,43 @@
 # IconButton
 
-A button that displays only an icon.
+A square button that holds an icon instead of a caption.
 
-This is the preferred primitive for “close”, “more”, “settings” style actions where the icon is
-the only content.
-
-## Example
+## Import
 
 ```rust
-use gpui::px;
-use yororen_ui::component::{icon, icon_button, IconName};
-
-let close = icon_button()
-    .icon(icon(IconName::Close).size(px(14.)))
-    .on_click(|_ev, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::icon_button::icon_button;
 ```
 
-## When to use
+## Minimal example
 
-- Small icon-only actions in toolbars and input affordances
-- Close buttons inside overlays
+```rust
+use yororen_ui::headless::icon_button::icon_button;
+use yororen_ui::renderer::IconSource;
 
-## API
+icon_button("close-btn", cx)
+    .icon(IconSource::Named("x".into()))
+    .on_click(|_, _window, _cx| {
+        // close
+    })
+    .render(cx)
+```
 
-- `icon_button()`: constructor
-- `.icon(icon)`: set the icon (can also use `IconName` directly)
-- `id(...)`: stable identity
-- `clickable(bool)`
-- `disabled(bool)`
-- `variant(ActionVariantKind)`
-- `on_click(...)` / `on_hover(...)`
-- `bg(Hsla)` / `hover_bg(Hsla)`
-- `icon_size(px(...))`: size override for the provided icon
+## Props
 
-## Defaults
-
-- Size: `36x36`
-- Corner radius: `rounded_md`
-- Default icon size: `14px` (unless overridden)
+| Method | Purpose |
+| --- | --- |
+| `icon(source)` | The `IconSource` to render. |
+| `icon_size(px)` | Size of the icon (the button pads around it). |
+| `variant(v)` | One of the `ActionVariantKind` values. |
+| `disabled(v)` | Disable interaction. |
+| `on_click(closure)` | `Fn(&ClickEvent, &mut Window, &mut App) + 'static + Send + Sync`. |
 
 ## Notes
 
-- The button is focusable by default and uses a focus-visible border.
+- Factory takes `(id, cx)`. The `cx` is needed for the focus handle.
+- No state entity. Capture self with `cx.entity().clone()`.
+- `.render(cx)` returns `Stateful<Div>`.
 
-## Example: Neutral icon affordance
+## See also
 
-```rust
-use gpui::px;
-use yororen_ui::component::{icon, icon_button, IconName};
-
-let view = icon_button().icon(icon(IconName::Close)).icon_size(px(12.));
-```
-
-## Example: Variant
-
-```rust
-use yororen_ui::component::{icon, icon_button, IconName};
-use yororen_ui::theme::ActionVariantKind;
-
-let danger_close = icon_button().icon(icon(IconName::Close)).variant(ActionVariantKind::Danger);
-```
+Button, ToggleButton, Icon

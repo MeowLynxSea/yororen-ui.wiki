@@ -1,113 +1,209 @@
 # Changelog / release notes
 
-This project currently tracks changes via git history.
+> **This wiki documents Yororen UI v0.3.0.** Any page that still
+> shows v0.2-era examples has been rewritten; if a snippet on a wiki
+> page fails to compile, double-check the version banner at the top
+> of that page before reporting a bug.
 
-## v0.3 (2026-06-02) — Breaking release
+## v0.3.0 (2026-06-12) — Headless core, swappable renderers, JSON themes
 
-> ⚠️ **v0.3 is a breaking release.** See
-> [`MIGRATION.md`](../../MIGRATION.md) for the full list of changes
+> **v0.3 is a breaking release.** See
+> [Migration (v0.2 → v0.3)](Migration) for the full list of changes
 > and a step-by-step upgrade guide.
 
-### Highlights
-
-- **Workspace split** — `yororen-ui` is now a Cargo workspace:
-  - `yororen-ui-core` (headless primitives, animation, a11y, RTL, i18n
-    mechanism, embedded `en` / `zh-CN` / `ar` JSONs, 13 universal icons).
-  - `yororen-ui-theme-system` (the default neutral light/dark palette,
-    with `theme_system::install`, `theme_system::light()`,
-    `theme_system::dark()`, `theme_system::themeset()`).
-  - `yororen-ui` (meta-crate that re-exports the two above — same
-    surface area as v0.2, just organized differently).
-- **Design tokens** — every `Theme` now carries a `DesignTokens` struct
-  (`tokens.sizes`, `tokens.radii`, `tokens.spacing`, `tokens.typography`,
-  `tokens.motion`, `tokens.control.<component>`) replacing all
-  hardcoded `px(...)` literals in component code. Defaults are pinned
-  to the v0.2 pixel values, so existing apps see no visual change.
-- **Theme validation** — `yororen_ui::theme::validate(&theme)` returns
-  a list of `Issue`s (contrast, switch geometry, motion opacities).
-  Ship this in CI for custom themes.
-- **Icon API** — `IconName` was narrowed to 13 universal variants. The
-  5 app-specific variants (`Microsoft`, `Minecraft`, `Modpack`,
-  `Server`, `PingIndicator`) were removed; load them via
-  `IconPath::External("icons/your.svg")` instead.
-- **i18n split** — locale data is no longer monolithic. Core keeps the
-  i18n **mechanism** (`I18n`, `Locale`, `TextDirection`, `Translate`,
-  `cx.t()`, formatters) plus 3 embedded JSONs. The legacy 9-language
-  `DefaultPlaceholders` helper is treated as deprecated — pass
-  `.placeholder(...)` explicitly or depend on a `yororen-ui-locale-*`
-  package.
-- **Demo relocation** — `demo/<name>/` → `crates/yororen-ui-demos/<name>/`.
-  Six demos: `counter`, `todolist`, `file_browser`, `popover_placement`,
-  `toast_notification`, `tree_expanded`.
-- **CI** — new GitHub Actions workflow runs `cargo check`,
-  `cargo clippy --strict`, `cargo fmt --check`, and tests on every PR.
-- **Tree flex-row regression fix** — the `display: flex` regression
-  caused by `flex_row()` only setting `flex-direction` (not `display`)
-  is fixed in `TreeItem`; new code should always pair `.flex_row()`
-  with `.flex()` (or use `.h_flex()` / `.v_flex()`).
-
-### What doesn't change
-
-- `cx.theme()` / `ActiveTheme` API — same shape.
-- `cx.i18n()` / `cx.t(key)` / `cx.t_with_args(key, args)` — unchanged.
-- `cx.tn!(key, n = N)` macro — unchanged.
-- `TextDirection`, `Locale`, `I18n::with_embedded(...)` — unchanged.
-- All component prop names, all `IconName` variants listed in
-  `Component-Icon`, and the `assets::UiAsset` / `CompositeAssetSource`
-  helpers — unchanged.
-
-### Migration TL;DR
+### TL;DR
 
 ```toml
 # Cargo.toml
 [dependencies]
-yororen-ui = "0.3"
-yororen-ui-theme-system = "0.3"   # only if you use the preset theme
+yororen-ui = "0.3"          # meta-crate — re-exports core + default-renderer
+# yororen-ui-theme-system is gone. Themes are JSON files now.
 ```
 
 ```rust
+// main.rs
+use yororen_ui::renderer;
+use yororen_ui::assets::UiAsset;
+
+let app = gpui::Application::new().with_assets(UiAsset);
+app.run(|cx| {
+    renderer::install(cx, cx.window_appearance());
+    // ... open windows
+});
+```
+
+### Highlights
+
+- **Cargo workspace split.** `yororen-ui` is now a workspace of
+  four member crates, plus three locale crates and a demos folder:
+  - `yororen-ui-core` — headless primitives (`headless::XxxProps`),
+    animation, a11y, RTL, i18n mechanism, the `RendererRegistry`
+    global, the markers module, the `Theme` type, and 13 embedded
+    universal SVG icons.
+  - `yororen-ui-default-renderer` — the 38 default
+    `TokenXxxRenderer` impls, the `install` / `install_with`
+    bootstrap, and the bundled `system-light.json` /
+    `system-dark.json` themes.
+  - `yororen-ui-brutalism-renderer` (optional, behind the
+    `brutalism` feature) — 38 brutalist `BrutalXxxRenderer` impls
+    and the bundled `brutalism-light.json` / `brutalism-dark.json`
+    themes.
+  - `yororen-ui` (meta-crate) — re-exports the three above so a
+    single dependency is enough for the common case.
+  - `yororen-ui-locale-{en,zh-CN,ar}` — bundled JSON translations,
+    pulled in by the meta-crate by default.
+
+- **JSON-backed `Theme`.** The `Theme` type is a thin wrapper over
+  `serde_json::Value`. There is no Rust schema; the renderer reads
+  paths like `"action.primary.bg"` and
+  `"tokens.control.button.min_height"` at render time. Missing
+  paths fall back to renderer defaults. See
+  [Theming](Guide-Theming) for the path conventions and the
+  authoring workflow.
+
+- **38 default renderers + 38 brutalism renderers.** Each headless
+  factory has exactly one trait slot. The default renderer fills
+  all 38 with `TokenXxxRenderer` impls (rounded look, soft shadow,
+  subtle motion). The brutalism renderer fills all 38 with
+  `BrutalXxxRenderer` impls (sharp corners, thick black borders,
+  hard offset shadows, monospace typography, high-contrast solid
+  colors). Install the one you want at boot — the rest of the app
+  doesn't change.
+
+- **Brutalism feature flag.** The brutalism renderer is gated
+  behind `features = ["brutalism"]`. Apps that never use it pay no
+  compile time or binary size cost.
+
+- **Brutalism renderer replaces the removed `mini` renderer
+  feature.** The v0.2-era "mini" renderer was a 4-component demo;
+  brutalism is a full 38-component alternative, not a demo. It is
+  the canonical answer to "I want a different look without writing
+  my own renderer crate".
+
+- **`RendererRegistry` lives in core.** The registry is no longer
+  embedded inside `Theme`. It is a global installed by
+  `renderer::install`, keyed on the 38 markers in
+  `yororen-ui-core::renderer::markers`. Third-party renderer crates
+  can add their own markers for custom components.
+
+- **Demos relocated to `crates/yororen-ui-demos/`.** The
+  `demo/<name>/` folder is gone. Demos are workspace members now,
+  one folder per demo, each with its own `Cargo.toml`. Six demos
+  ship in v0.3.0:
+  - `counter` — the canonical first example.
+  - `gallery_demo` — every component in one scrolling window.
+  - `inputs_demo` — text inputs, selects, forms, validation.
+  - `layers_demo` — the three render pathways (`.apply(div)` /
+    `.render(cx)` / custom element) side by side.
+  - `theme_showcase` — live theme switching across multiple JSON
+    themes.
+  - `variant_showcase` — action / status / control variants.
+  See [Demos](Demos) for what each one demonstrates and how to run
+  it. Older demo folders (`todolist`, `file_browser`,
+  `popover_placement`, `tree_expanded`, `toast_notification`,
+  `flavor_gallery`, `theme_compare`, `i18n_showcase`,
+  `modal_a11y`, `meta`, `headless demo`) are still in
+  `crates/yororen-ui-demos/` on disk but are excluded from the
+  workspace until they are ported to the v0.3 headless API.
+
+- **New headless-architecture docs.** The wiki now has a dedicated
+  [3-layer architecture](Design-Three-Layer-Architecture) page, an
+  expanded [Design logic](Design-Logic) page that walks through the
+  three render pathways (`.apply(div)` / `.render(cx)` / custom
+  element) with a worked button example, and updated
+  [Recommended practices](Guide-Recommended-Practices) and
+  [Composing UI](Guide-Composing-UI) pages that match the v0.3
+  API surface.
+
+### Headless API is unchanged
+
+The headless factory calls are the public contract and did not
+move:
+
+```rust
+use yororen_ui::headless::button::button;
+use yororen_ui::headless::label::label;
+
+let themed = button("save", cx)
+    .caption("Save")
+    .on_click(|_, _, _| { /* ... */ })
+    .render(cx);
+
+let _ = label("count", "0", cx).render(cx);
+```
+
+The `.apply(div)` pathway is unchanged and still does a11y only
+(focus handle, click handler, id). The v0.3.0 `.raw_hover(...)`
+knob has been removed — the headless core no longer injects any
+visual feedback. To get an opacity dip on hover, chain
+`.hover(|s| s.opacity(0.9))` after `.apply(...)`.
+
+### What is *not* in v0.3.0
+
+- A screen-reader / ARIA bridge. gpui-ce 0.3 lacks public
+  AccessKit integration. Focus + keyboard nav + visual indicators
+  work; semantic announcement does not.
+- A designer surface. Theme customisation is editing a JSON file
+  and `cargo run`.
+- Cross-platform support beyond what `gpui` already supports.
+
+### Removed (from v0.2)
+
+- `yororen-ui-theme-system` Rust crate — replaced by
+  `themes/system-light.json` / `system-dark.json` in the
+  default-renderer crate.
+- `yororen-ui-theme-catppuccin`, `yororen-ui-theme-material`,
+  `yororen-ui-theme-mini` Rust crates — convert to JSON files.
+- The `mini` renderer feature — replaced by the
+  `brutalism` feature / `yororen-ui-brutalism-renderer` crate,
+  which is a full 38-component alternative, not a 4-component
+  demo.
+- `theme_system::install` / `theme_system::light()` /
+  `theme_system::dark()` — use `yororen_ui::renderer::install`
+  / `themes::system_light` / `themes::system_dark`.
+- `theme.renderers.get_button()` for new code (still works for
+  backward compat) — use `cx.renderer_arc::<markers::Button, dyn ButtonRenderer>()`.
+- `.raw_hover(...)` on headless props — chain `.hover(...)` after
+  `.apply(...)` instead.
+- The 5 app-specific `IconName` variants (`Microsoft`,
+  `Minecraft`, `Modpack`, `Server`, `PingIndicator`) — load them
+  via `IconPath::External("icons/your.svg")` and ship the SVG with
+  your app's `AssetSource`.
+
+### Migration TL;DR (full guide: [Migration](Migration))
+
+```rust
+// main.rs — before (v0.2)
 use yororen_ui::theme_system;
 theme_system::install(cx, cx.window_appearance());
+
+// main.rs — after (v0.3)
+use yororen_ui::renderer;
+renderer::install(cx, cx.window_appearance());
 ```
 
-…and replace the 5 removed `IconName` variants with
-`IconPath::External("icons/<name>.svg")`. That's it for most users.
+```toml
+# Cargo.toml — before
+[dependencies]
+yororen-ui = "0.2"
+yororen-ui-theme-system = "0.2"
 
-## Changes (2025-02-14)
-
-### ID System Improvements
-
-- **Auto-generated IDs**: Components now automatically generate unique UUID-based IDs (e.g., `ui:text-input:a1b2c3d4-...`) when no ID is provided via `.id()`. This prevents runtime panics and ID collisions.
-- **Recommended practice**: While IDs are now auto-generated, it is still recommended to provide stable IDs using `.id()` for components that manage state, as auto-generated IDs change on each render.
-
-## Breaking changes (2025-02-13)
-
-### ID System Changes
-
-- **Removed automatic ID generation**: Components no longer automatically generate IDs using `Location::caller()`. This was causing issues in virtualized lists where IDs would collide.
-- **Components requiring explicit IDs**: The following components now require an explicit `.id(...)` call and will panic if rendered without one:
-  - TextInput, Select, Checkbox, Radio, RadioGroup, Switch, Slider
-  - SearchInput, PasswordInput, TextArea, NumberInput
-  - FilePathInput, ComboBox, KeybindingInput
-  - DropdownMenu, ToggleButton, SplitButton
-- **Optional IDs**: Other components (Button, Card, Badge, etc.) now have optional IDs - provide one only if needed for state management.
-
-### New Features
-
-- **TextInput.max_length()**: New method to limit input characters.
-- **Modal.closable() / on_close()**: New methods to show close button and handle close events.
-- **constants.rs**: New module with named constants for animation durations and timing values.
-
-### Migration
-
-Before:
-```rust
-// This would generate different IDs on each render
-text_input().placeholder("Name")
+# Cargo.toml — after
+[dependencies]
+yororen-ui = "0.3"
+# yororen-ui-theme-system is gone. Themes are JSON files.
 ```
 
-After:
-```rust
-// Explicit ID required for stateful components
-text_input().id("username").placeholder("Name")
-```
+See the [Migration guide](Migration) for the full 8-section
+walkthrough (workspace change, install, JSON-backed theme,
+`RendererRegistry` move, brutalism, removed theme crates,
+headless API unchanged, summary checklist).
+
+## Earlier versions
+
+Earlier v0.2-era notes have been folded into the v0.3.0 entry
+above. The previous wiki Changelog carried change notes from
+2025-02-13 and 2025-02-14 around ID system changes and the
+auto-generated-ID rollout; those are subsumed by the v0.3.0
+headless-core rewrite, which replaces the v0.2 component-shape
+API with the `XxxProps` builder pattern.

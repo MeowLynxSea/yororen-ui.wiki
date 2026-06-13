@@ -1,47 +1,36 @@
 # ProgressCircle
 
-A circular determinate progress indicator.
+> **Removed in v0.3.** The v0.2 `ProgressCircle` headless component does not exist in the v0.3 headless layer.
 
-`ProgressCircle` renders a themed track ring and a progress arc based on `value`.
+## Import
 
-## When to use
+There is no `progress_circle` factory in `yororen_ui::headless`. There is nothing to import.
 
-- Compact progress in dense layouts
-- Places where a circular affordance reads better than a bar
+## What replaced it
 
-Not a good fit:
+There is no headless `progress_circle` factory. Use one of:
 
-- Indeterminate loading (use `Spinner`)
+- **`ProgressBar` (the linear `progress` factory)** for determinate progress — it has `value` / `max` / `label` / `indeterminate` props and lives at `yororen_ui::headless::progress::progress`.
+- **An inline SVG circle** at the app layer, animated via gpui's animation API.
+- **A plain text loading state** (e.g. `label("Loading…", cx).render(cx)`) if a spinner-style progress is not required.
 
-## API
-
-- `progress_circle()`: constructor (uses caller location to generate a default id)
-- `id(...)`: stable identity override
-- `value(f32)`: determinate progress in `[0.0, 1.0]` (clamped)
-- `size(ProgressCircleSize)`: preset size (`Sm` / `Md` / `Lg`)
-- `diameter(px(...))`: explicit diameter (overrides preset)
-- `stroke(px(...))`: explicit stroke thickness (overrides preset)
-- `track_color(Hsla)`: override track ring color
-- `indicator_color(Hsla)`: override progress arc color
-
-## Defaults
-
-- Size preset: `ProgressCircleSize::Md`
-- Stroke: preset-dependent
-- Track: `theme.border.muted`
-- Indicator: `theme.action.primary.bg`
-
-## Interaction and behavior
-
-- Determinate only (no indeterminate mode). Use `Spinner` for indeterminate loading.
-- `value` is clamped to `[0.0, 1.0]`.
-
-## Example
+## Minimal example (text fallback)
 
 ```rust
-use gpui::px;
-use yororen_ui::component::progress_circle;
+use yororen_ui::headless::label::label;
 
-let a = progress_circle().value(0.25);
-let b = progress_circle().diameter(px(40.)).stroke(px(5.)).value(0.66);
+label("loading", "Loading…", cx).render(cx)
 ```
+
+## Props
+
+There are no props. The v0.3 headless layer does not ship a `progress_circle` factory. Use `ProgressBar` (the linear `progress` factory) for determinate progress, an inline SVG circle at the app layer, or a plain text loading state.
+
+## Notes
+
+- The headless layer does not ship a `progress_circle` factory in v0.3.
+- For a determinate progress UI, prefer `ProgressBar` (linear). For a circular UI, build the SVG at the app layer.
+
+## See also
+
+ProgressBar, Spinner (removed in v0.3), Animation

@@ -1,62 +1,80 @@
 # Tooltip
 
-A tooltip view builder.
+A small text label that appears next to a trigger on hover or focus. The trigger stays visible always; the tooltip text floats over it via `gpui::deferred` when the state is open.
 
-Tooltips in Yororen UI are built as views. The common pattern is:
+The caller owns a `Entity<TooltipState>`.
 
-1) Create a tooltip builder via `tooltip("...")`
-2) Call `.build()` to obtain a view factory
-3) Attach it to an interactive element that supports `.tooltip(...)` (for example `ClickableSurface`)
-
-## When to use
-
-- Clarifying icon-only actions (e.g. close buttons)
-- Explaining non-obvious controls
-
-Not a good fit:
-
-- Critical or persistent information (use inline `Label` or help text)
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::{clickable_surface, tooltip};
-
-let view = clickable_surface()
-    .child("Hover me")
-    .tooltip(tooltip("Hello").build());
+use yororen_ui::headless::tooltip::{tooltip, TooltipState, TooltipPlacement};
 ```
 
-## API
+## Minimal example
 
-- `tooltip("...")` / `Tooltip::text("...")`: constructor
-- `placement(TooltipPlacement)`: placement hint (`Auto`, `Top`, `Right`, `Bottom`, `Left`)
-- `bg(Hsla)` / `text_color(Hsla)`
-- `build() -> impl Fn(&mut Window, &mut App) -> AnyView`: create a view factory
+```rust
+use yororen_ui::headless::tooltip::{tooltip, TooltipState, TooltipPlacement};
+use yororen_ui::headless::button::button;
+use gpui::Entity;
+
+let tooltip_state: Entity<TooltipState> = cx.new(|cx| {
+    let mut s = TooltipState::new(cx);
+    s.set_placement(TooltipPlacement::Top);
+    s.set_delay_ms(500);
+    s
+});
+
+tooltip(
+    "save-tip",
+    "Save the current file (⌘S)",
+    tooltip_state,
+)
+    .trigger(button("save-btn", cx).caption("Save").render(cx))
+    .render(cx)
+```
+
+A typical lifecycle — wire the trigger's hover / focus to toggle the state:
+
+```rust
+tooltip_state.update(cx, |s, _cx| s.open());
+// or, in a hover handler:
+.on_hover({
+    let entity = cx.entity();
+    move |hovered, _window, cx| {
+        entity.update(cx, |s, _cx| {
+            let mut state = s.tooltip_state.clone();
+            if hovered { state.update(cx, |s, _cx| s.open()); }
+            else { state.update(cx, |s, _cx| s.close()); }
+        });
+    }
+})
+```
+
+## State methods (called on `&Entity<TooltipState>` via `state.update(...)` or `state.read(...)`)
+
+| Method | Purpose |
+| --- | --- |
+| `new(app)` | Mint a fresh state. Returns `Entity<Self>`. |
+| `open()` / `close()` / `is_open()` | Show or hide the tooltip text. |
+| `set_placement(p)` | `TooltipPlacement` enum (e.g. `Top`, `BottomStart`, `Right`). |
+| `set_delay_ms(n)` | Delay (ms) before the tooltip appears. Default `0`. |
+| `set_on_close(f)` | `Fn(&mut Window, &mut App) + 'static + Send + Sync`. |
+
+## Props (the `TooltipProps` builder, set between factory and `.render`)
+
+| Method | Purpose |
+| --- | --- |
+| `has_custom_bg(v)` | Tell the renderer the caller overrode the background. |
+| `has_custom_fg(v)` | Tell the renderer the caller overrode the foreground. |
+| `trigger(el)` | The trigger element (rendered in normal flow). |
 
 ## Notes
 
-- Tooltip rendering/triggering is handled by the host element/GPUI; this type just defines the view.
+- Factory takes `(id, text, state: Entity<TooltipState>)` — three args. The text is the tooltip's content.
+- `.render(cx)` is one-arg and returns `Stateful<Div>`.
+- The trigger's hover / focus wiring is the caller's responsibility — pass a trigger element with the appropriate `on_hover` / `on_focus` handler that toggles the state.
+- The renderer paints the tooltip text via `gpui::deferred` so it floats over the trigger.
 
-## Defaults
+## See also
 
-- Placement: `TooltipPlacement::Auto`
-- Background: `theme.action.neutral.bg`
-- Text color: `theme.action.neutral.fg`
-
-## Example: Placement + custom colors
-
-```rust
-use gpui::rgb;
-use yororen_ui::component::{TooltipPlacement, clickable_surface, tooltip};
-
-let view = clickable_surface()
-    .child("Hover")
-    .tooltip(
-        tooltip("Pinned to top")
-            .placement(TooltipPlacement::Top)
-            .bg(rgb(0x121214))
-            .text_color(rgb(0xFFFFFF))
-            .build(),
-    );
-```
+Popover, ShortcutHint, Button

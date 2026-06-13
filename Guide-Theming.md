@@ -1,175 +1,287 @@
 # Theming
 
-> **v0.3:** The default light/dark palette now ships in the
-> `yororen-ui-theme-system` crate (re-exported from the meta-crate as
-> `yororen_ui::theme_system`). Components read **colors** and **design
-> tokens** from the same `cx.theme()`; tokens let you resize the entire UI
-> without touching component code.
+> **v0.3 note:** The theme is now a JSON-backed
+> `pub struct Theme(pub serde_json::Value)`. There is no Rust
+> schema — renderers read paths like `action.primary.bg` via
+> `cx.theme().get_color(…)`, and your code can do the same. The
+> two bundled system themes (`system-light.json` /
+> `system-dark.json`) ship inside
+> `crates/yororen-ui-default-renderer/themes/`. The brutalism
+> renderer ships its own themes in
+> `crates/yororen-ui-brutalism-renderer/themes/`.
 
 ## How theming works
 
-- Yororen UI stores the active palette in a `gpui::Global` called `GlobalTheme`.
-- Components access it via `ActiveTheme` (`cx.theme()`).
-- `Theme::tokens` exposes `DesignTokens` (sizes, radii, spacing,
-  typography, motion, and per-control geometry).
+- The active palette lives in a `gpui::Global` called
+  `GlobalTheme` (re-exported as `yororen_ui::theme`).
+- Components access it via `ActiveTheme` (`cx.theme()`), which
+  works in **both** `App` and `Context<'_, T>` so any render
+  closure can call it without casting.
+- The renderer reads the same paths. If a key is missing, it
+  falls back to renderer defaults via `get_color`'s
+  `Option<Hsla>` return type.
 
-## Recommended install (v0.3)
-
-```rust
-use gpui::App;
-use yororen_ui::theme_system;
-
-fn init_theme(cx: &mut App) {
-    theme_system::install(cx, cx.window_appearance());
-}
-```
-
-`theme_system::install` builds a `ThemeSet` containing the default light
-and dark palettes and registers it as the global theme. If your app has
-its own asset bundle you can still ship your own colors — depend on
-`yororen-ui-core` directly and call `GlobalTheme::new_with_themes(...)`
-yourself (see below).
-
-## Default behavior (core only)
-
-If you depend on `yororen-ui-core` directly (without the theme package)
-and want the default palette without the helper, you can still call:
+## Recommended install (v0.3 default)
 
 ```rust
 use gpui::App;
-use yororen_ui::theme::GlobalTheme;
+use yororen_ui::renderer;
 
-fn init_theme(cx: &mut App) {
-    cx.set_global(GlobalTheme::new(cx.window_appearance()));
+fn init_renderer(cx: &mut App) {
+    renderer::install(cx, cx.window_appearance());
 }
 ```
 
-Yororen UI will choose `Theme::default_light()` or `Theme::default_dark()` based on the current
-`WindowAppearance`.
+This is the one-call bootstrap. It picks `system-light.json` or
+`system-dark.json` by OS appearance, installs the global
+`Theme`, and registers the 38 default `TokenXxxRenderer` impls
+against the core `RendererRegistry`.
 
-## Custom palettes
-
-Use `ThemeSet` + `GlobalTheme::new_with_themes`.
-
-- Light theme is required.
-- Dark theme is optional.
-- If you **do not** provide a dark theme, Yororen UI will **always** use the light theme
-  (even when the system/window appearance is dark).
+If you build your own theme (brand palette, high-contrast
+variant, dark mode for a specific vertical), depend on
+`yororen-ui-default-renderer` directly and call `install_with`:
 
 ```rust
 use gpui::App;
-use yororen_ui::theme::{GlobalTheme, Theme, ThemeSet};
+use yororen_ui_default_renderer::{Theme, install_with};
 
-fn init_theme(cx: &mut App) {
-    let light = Theme::default_light();
+const MY_THEME: &str = include_str!("../themes/my-brand.json");
 
-    // Optional:
-    let dark = Theme::default_dark();
-
-    cx.set_global(GlobalTheme::new_with_themes(
-        cx.window_appearance(),
-        ThemeSet::new(light).dark(dark),
-    ));
+fn init_renderer(cx: &mut App) {
+    let theme = Theme::from_json(MY_THEME).expect("valid theme JSON");
+    install_with(cx, theme);
 }
 ```
 
-### Light-only (force light mode)
+`Theme::from_json` accepts any JSON object that has the keys
+your renderer reads (see "Theme contract" below). Missing keys
+fall back to renderer defaults.
+
+## JSON structure
+
+The bundled `themes/system-light.json` (verified at
+`crates/yororen-ui-default-renderer/themes/system-light.json`)
+has this top-level shape:
+
+```jsonc
+{
+  "surface":   { "base": "#FFFFFF", "canvas": "#F4F4F6", "raised": "#FBFBFD",
+                 "sunken": "#EFEFF2", "hover": "#E6E6EA", "popover": "#EFEFF2" },
+  "content":   { "primary": "#141416", "secondary": "#3E3E45",
+                 "tertiary": "#6B6B73", "disabled": "#9A9AA2",
+                 "on_primary": "#FFFFFF", "on_status": "#0B0B0D" },
+  "border":    { "default": "#D8D8DD", "muted": "#E3E3E8",
+                 "focus": "#2F63FF", "divider": "#E3E3E8" },
+  "action": {
+    "neutral": { "bg": "#F1F1F3", "hover_bg": "#E6E6EA",
+                 "active_bg": "#DADADF", "fg": "#141416",
+                 "disabled_bg": "#E7E7EA", "disabled_fg": "#9A9AA2" },
+    "primary": { "bg": "#121214", "hover_bg": "#2A2A2E",
+                 "active_bg": "#404045", "fg": "#FFFFFF",
+                 "disabled_bg": "#2A2A2E", "disabled_fg": "#D0D0D6" },
+    "danger":  { "bg": "#FFB4AE", "hover_bg": "#FFA099",
+                 "active_bg": "#FF8A82", "fg": "#0B0B0D",
+                 "disabled_bg": "#F0CBC7", "disabled_fg": "#9A9AA2" }
+  },
+  "status": {
+    "neutral": { "bg": "#E7E7EA", "fg": "#0B0B0D" },
+    "success": { "bg": "#B9F5C9", "fg": "#0B0B0D" },
+    "warning": { "bg": "#FFE1A6", "fg": "#0B0B0D" },
+    "danger":  { "bg": "#FFB4AE", "fg": "#0B0B0D" },
+    "error":   { "bg": "#FFB4AE", "fg": "#0B0B0D" },
+    "info":    { "bg": "#B6D9FF", "fg": "#0B0B0D" }
+  },
+  "shadow": { "elevation_1": "rgba(0,0,0,0.18)",
+              "elevation_2": "rgba(0,0,0,0.30)" },
+  "tokens": {
+    "sizes":      { "control_h_sm": 28, "control_h_md": 32, /* … */ },
+    "radii":      { "none": 0, "xs": 2, "sm": 4, "md": 6, "lg": 8, "xl": 12, "pill": 9999 },
+    "spacing":    { "gap_1": 4, "gap_2": 8, "gap_3": 12, /* … */ },
+    "typography": { "font_size_md": 14, "font_size_lg": 16, /* … */ },
+    "motion":     { "duration_fast": 150, "duration_normal": 200, /* … */ },
+    "control":    {
+      "button":   { "min_height": 36, "horizontal_padding": 16, "radius": 6 },
+      "input":    { "min_height": 32, "horizontal_padding": 12, "radius": 4 },
+      "modal":    { "min_width": 320, "max_width": 520, "padding": 24, "border_radius": 12 },
+      "select":   { "min_height": 32, "menu_max_height": 260 },
+      "switch":   { "track_w": 34, "track_h": 18, "knob_size": 14 }
+      // … one sub-object per component
+    }
+  }
+}
+```
+
+### Path scheme
+
+Anything reachable via
+`cx.theme().get_color("path.to.color")` or
+`cx.theme().get_number("path.to.number")` works. The renderer
+reads the same paths. Common ones:
+
+| Path | What it is | Used by |
+|---|---|---|
+| `surface.base` | default card / input background | Card, TextInput, Panel |
+| `surface.canvas` | window background | root |
+| `surface.raised` | elevated surface | Popover, Modal panel |
+| `surface.popover` | popover background | Popover, DropdownMenu |
+| `content.primary` | primary text | Text, Label, Heading |
+| `content.tertiary` | placeholder / hint text | TextInput, SearchInput |
+| `content.on_primary` | text on `action.primary.bg` | Primary Button |
+| `content.on_status` | text on `status.*.bg` | Badge, Toast |
+| `border.focus` | focus ring color | every focusable primitive |
+| `border.divider` | divider line | Divider |
+| `action.primary.bg` | primary button background | Primary Button |
+| `action.primary.hover_bg` | primary button hover | Primary Button |
+| `action.danger.bg` | danger button background | Danger Button |
+| `status.success.bg` / `.fg` | success color | Toast, Notification |
+| `status.error.bg` / `.fg` | error color | Toast, Notification |
+| `tokens.control.button.min_height` | button geometry | Button |
+| `tokens.control.input.min_height` | input geometry | every text input |
+| `tokens.control.modal.padding` | modal inner padding | Modal |
+| `tokens.control.switch.knob_size` | switch thumb size | Switch |
+| `tokens.motion.duration_fast` | 150 ms fast duration | Tooltip, Menu open |
+| `tokens.motion.duration_normal` | 200 ms default | most transitions |
+
+## Authoring a custom theme
+
+1. Copy `crates/yororen-ui-default-renderer/themes/system-light.json`
+   to `themes/my-brand.json` in your app crate.
+2. Edit the colors / tokens you want to override.
+3. Embed and pass to `install_with`:
 
 ```rust
-use gpui::App;
-use yororen_ui::theme::{GlobalTheme, Theme, ThemeSet};
+use yororen_ui_default_renderer::{Theme, install_with};
 
-fn init_theme(cx: &mut App) {
-    let light = Theme::default_light();
+const MY_THEME: &str = include_str!("../themes/my-brand.json");
 
-    // No `.dark(...)`.
-    cx.set_global(GlobalTheme::new_with_themes(
-        cx.window_appearance(),
-        ThemeSet::new(light),
-    ));
+fn main() {
+    let app = gpui::Application::new().with_assets(yororen_ui::assets::UiAsset);
+    app.run(|cx: &mut gpui::App| {
+        install_with(cx, Theme::from_json(MY_THEME).expect("valid theme JSON"));
+        // … rest of bootstrap …
+    });
 }
 ```
 
-### Customizing specific colors
+A minimal valid theme covers the top-level keys the renderers
+read: `surface`, `content`, `border`,
+`action.{neutral,primary,danger}`,
+`status.{success,warning,danger,error,info,neutral}`,
+`tokens.control.<component>`. Missing keys fall back to
+renderer defaults — so you can ship a theme that overrides only
+the colors that matter to your brand and inherit the rest.
 
-Start from a default theme and override individual fields. The example below changes the
-focus ring to indigo and uses a tinted canvas background:
+### Light + dark variants
+
+The bundled system themes are light / dark variants of the
+same shape. Pick one based on `cx.window_appearance()`:
 
 ```rust
-use gpui::{rgb, App};
-use yororen_ui::theme::{GlobalTheme, Theme, ThemeSet};
+use yororen_ui_default_renderer::{Theme, install_with, system_light, system_dark};
 
-fn init_theme(cx: &mut App) {
-    let mut light = Theme::default_light();
-
-    // Brand-colored focus ring
-    light.border.focus = rgb(0x6366F1).into();
-
-    // Slightly tinted canvas background
-    light.surface.canvas = rgb(0xF0F4FF).into();
-
-    // Custom primary action color (e.g. indigo button)
-    light.action.primary.bg = rgb(0x6366F1).into();
-    light.action.primary.hover_bg = rgb(0x4F46E5).into();
-    light.action.primary.active_bg = rgb(0x4338CA).into();
-
-    cx.set_global(GlobalTheme::new_with_themes(
-        cx.window_appearance(),
-        ThemeSet::new(light).dark(Theme::default_dark()),
-    ));
+fn init_renderer(cx: &mut gpui::App) {
+    let theme = match cx.window_appearance() {
+        gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark => system_dark(),
+        gpui::WindowAppearance::Light | gpui::WindowAppearance::VibrantLight => system_light(),
+    };
+    install_with(cx, theme);
 }
 ```
 
-> **Tip**: You can apply the same technique to build a fully custom dark theme by starting
-> from `Theme::default_dark()` and overriding the fields you need.
+`system_light()` / `system_dark()` are exported from
+`yororen-ui-default-renderer` and parse the bundled JSON files
+themselves (see
+`crates/yororen-ui-default-renderer/src/themes.rs:43-53`).
 
-## Theme contract (required colors)
+For a custom brand, ship both files and switch the same way.
+The renderer itself is the same; only the JSON differs.
 
-Yororen UI's `Theme` is not just a "primary color". It's a full color contract used across
-components.
+## Live theme switching
 
-When you provide a custom theme, you must provide a complete `Theme` value for the light palette
-(and optionally another complete `Theme` for the dark palette).
+For "Next theme" toolbar buttons, call
+`yororen_ui::theme::install(cx, theme)` inside the render
+closure on every frame. It's idempotent and cheap. The
+`theme_showcase` demo does this:
 
-### `Theme`
+```rust
+impl Render for ThemeApp {
+    fn render(&mut self, _w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Re-install on every render — cheap, lets a toolbar
+        // button advance `self.current` and retheme the window.
+        yororen_ui::theme::install(cx, self.current_theme());
+        let surface = cx.theme().get_color("surface.base").unwrap_or_default();
+        // … layout using surface …
+    }
+}
+```
 
-- `surface`
-  - `canvas`: app/window background
-  - `base`: default surface background (cards/inputs)
-  - `raised`: elevated surface (popovers/title areas)
-  - `sunken`: recessed surface (tracks, wells)
-  - `hover`: hover surface fill
+The four themes in `theme_showcase` are usually `system-light`,
+`system-dark`, and two inline `const CATPPUCCIN: &str =
+r##"{…}"##;` JSON strings. Bump
+`self.current = (self.current + 1) % themes.len()` in a click
+handler, `cx.notify()`, and the next render re-themes the
+window.
 
-- `content`
-  - `primary`: primary text
-  - `secondary`: secondary text
-  - `tertiary`: tertiary/hint text (placeholders)
-  - `disabled`: disabled text
-  - `on_primary`: text on top of `action.primary.bg`
-  - `on_status`: text on top of `status.*.bg`
+## The brutalism renderer
 
-- `border`
-  - `default`: default border
-  - `muted`: muted border
-  - `focus`: focus ring / focused border
-  - `divider`: divider line
+For a completely different visual (sharp corners, hard shadows,
+monospace, high-contrast), swap renderers:
 
-- `action`
-  - `neutral`, `primary`, `danger` (each is an `ActionVariant`)
+```rust
+use yororen_ui::brutalism_renderer;
 
-- `status`
-  - `success`, `warning`, `error`, `info` (each is a `StatusVariant`)
+fn init_renderer(cx: &mut gpui::App) {
+    brutalism_renderer::install(cx);
+}
+```
 
-- `shadow`
-  - `elevation_1`
-  - `elevation_2`
+This is feature-gated and pulls in the
+`yororen-ui-brutalism-renderer` crate, which:
 
-- `text_direction`: text direction (`Ltr` or `Rtl`). See [Internationalization](Design-Internationalization) for RTL support.
+- Loads its own JSON themes (`brutalism-light.json`,
+  `brutalism-dark.json`) from
+  `crates/yororen-ui-brutalism-renderer/themes/`.
+- Registers a parallel set of `BrutalXxxRenderer` impls that
+  **replace** (not layer with) the default ones.
+- Picks light/dark by `cx.window_appearance()`.
 
-### `ActionVariant`
+Use `brutalism_renderer::install_with_default_theme(cx)` to
+force the light variant regardless of OS appearance. Use
+`brutalism_renderer::install_with(cx, theme)` to ship a custom
+brutalism JSON.
 
-Each action variant must provide:
+The same `headless::button("save", cx).on_click(...).render(cx)`
+call works in **all three** renderers (default, brutalism,
+custom). The visual is what changes.
 
+## Theme contract (the keys renderers read)
+
+When you provide a custom theme, the renderers need at least
+these keys. Missing keys fall back to defaults.
+
+### `surface`
+- `base`: default surface (cards / inputs)
+- `canvas`: window background
+- `raised`: elevated surface (popovers, title areas)
+- `sunken`: recessed surface (tracks, wells)
+- `hover`: hover surface fill
+- `popover`: popover / dropdown panel background
+
+### `content`
+- `primary`: primary text
+- `secondary`: secondary text
+- `tertiary`: tertiary / hint (placeholders)
+- `disabled`: disabled text
+- `on_primary`: text on `action.primary.bg`
+- `on_status`: text on `status.*.bg`
+
+### `border`
+- `default`: default border
+- `muted`: muted border
+- `focus`: focus ring
+- `divider`: divider line
+
+### `action.{neutral, primary, danger}` — each is an `ActionVariant`
 - `bg`
 - `hover_bg`
 - `active_bg`
@@ -177,101 +289,50 @@ Each action variant must provide:
 - `disabled_bg`
 - `disabled_fg`
 
-### `StatusVariant`
-
-Each status variant must provide:
-
+### `status.{success, warning, danger, error, info, neutral}` — each is a `StatusVariant`
 - `bg`
 - `fg`
 
-## Accessibility and consistency tips
+### `shadow`
+- `elevation_1`
+- `elevation_2`
 
-- Ensure adequate contrast for at least these pairs:
-  - `surface.base` vs `content.primary`
-  - `action.neutral.bg` vs `action.neutral.fg`
-  - `action.primary.bg` vs `action.primary.fg`
-  - `status.*.bg` vs `status.*.fg`
-- Keep `content.on_primary` / `content.on_status` as "text on top of a solid color" values.
+### `tokens.sizes`, `tokens.radii`, `tokens.spacing`, `tokens.typography`, `tokens.motion`, `tokens.control.<component>`
 
-## Validating a theme (CI)
+The control sub-objects cover all components (button, input,
+switch, checkbox, radio, select, combo_box, slider, toast,
+modal, popover, dropdown, badge, tag, skeleton, progress,
+avatar, tooltip, disclosure, keybinding_input, split_button,
+search_input, number_input, file_path_input, icon_button,
+toggle_button, empty_state, list_item, tree_item, card,
+divider, form, notification, focus_ring). The
+`system-light.json` file has every key; ship it as your
+starting point.
 
-The `theme::validate` function returns a list of `Issue`s for a given
-`Theme`. The bundled light/dark palettes always pass with zero issues —
-run it on your custom themes in CI to catch low-contrast text and
-out-of-range token values before shipping.
+## Reading the theme from app code
 
-```rust
-use yororen_ui::theme::{validate, IssueKind};
-
-let issues = validate(&theme);
-for issue in &issues {
-    eprintln!("[theme] {}", issue.message);
-}
-assert!(issues.is_empty(), "theme validation failed");
-```
-
-Currently `validate` checks:
-
-- Contrast ratio for `surface.base`/`content.primary`,
-  `action.{neutral,primary,danger}`, all `status.*` (min 4.5:1),
-  and `border.focus` on `surface.base` (min 3.0:1).
-- Switch geometry: `tokens.control.switch.knob_size` must fit within
-  `track_h - padding*2`.
-- Range checks on `motion.pulse_min_opacity` / `motion.pulse_max_opacity`
-  (must lie in `[0.0, 1.0]`).
-
-`IssueKind` is a public enum (`ContrastTooLow`, `TokenOutOfRange`,
-`StatusTextInvisible`, `MalformedControlGeometry`) so you can write
-asserts in tests.
-
-## Design tokens (v0.3)
-
-Every `Theme` carries a `DesignTokens` struct that components read
-instead of hardcoded `px(...)` literals. Override fields in your custom
-theme to reshape the entire UI without editing component code.
+`ActiveTheme` is implemented for both `App` and
+`Context<'_, T>`, so `cx.theme()` works in any render closure
+without casting.
 
 ```rust
-use gpui::px;
-use yororen_ui::theme::{GlobalTheme, ThemeSet};
+use yororen_ui::theme::ActiveTheme;
 
-let mut dark = yororen_ui::theme_system::dark();
-
-// Larger switch thumb for a denser, more "physical" feel
-dark.tokens.control.switch.knob_size = px(18.);
-
-// Slightly tighter spacing globally
-dark.tokens.spacing.gap_2 = px(6.);
-
-// Slow down modal motion
-dark.tokens.motion.duration_modal_fade = std::time::Duration::from_millis(280);
-
-cx.set_global(GlobalTheme::new_with_themes(
-    cx.window_appearance(),
-    ThemeSet::new(yororen_ui::theme_system::light()).dark(dark),
-));
+let surface = cx.theme().get_color("surface.base").unwrap_or_default();
+let pad     = cx.theme().get_number("tokens.control.button.horizontal_padding").unwrap_or(16.0);
 ```
 
-Available namespaces (see `yororen_ui::theme::tokens`):
+`get_color` parses hex (`#RRGGBB` / `#RRGGBBAA`), named CSS
+colors, and `rgba(…)` strings. `get_number` reads `f64` JSON
+values. Both return `Option`, so missing keys are safe.
 
-- `tokens.sizes` — control heights (`control_h_xxs` … `control_h_xl`),
-  icon sizes (`icon_xxs` … `icon_xl`), avatar sizes, `status_dot`.
-- `tokens.radii` — `none`, `xs` (2), `sm` (4), `md` (6), `lg` (8),
-  `xl` (12), `pill` (9999).
-- `tokens.spacing` — `gap_0` … `gap_7` and `inset_xs` … `inset_xl`.
-- `tokens.typography` — `font_size_xxs` … `font_size_2xl`, line heights,
-  `weight_*`, `family_default`, `family_mono`.
-- `tokens.motion` — `duration_*` (in `Duration`) and `easing_*`
-  (`EasingFn` = `fn(f32) -> f32`), plus `pulse_*_opacity`,
-  `slide_distance`, `bounce_distance`.
-- `tokens.control` — one sub-struct per component
-  (`button`, `input`, `switch`, `checkbox`, `radio`, `select`,
-  `combo_box`, `slider`, `toast`, `modal`, `popover`, `dropdown`,
-  `badge`, `tag`, `skeleton`, `progress`, `avatar`, `tooltip`,
-  `disclosure`, `keybinding_input`, `split_button`, `search_input`,
-  `number_input`, `file_path_input`, `icon_button`, `toggle_button`,
-  `empty_state`, `list_item`, `tree_item`, `card`, `divider`, `form`,
-  `notification`, `focus_ring`).
+## See also
 
-**Defaults are pinned to the v0.2 pixel values** so existing apps see
-no visual change after the v0.3 migration.
-
+- [Guide-Quick-Start](Guide-Quick-Start) — bootstrap that picks
+  up these themes
+- [Guide-Composing-UI](Guide-Composing-UI) — examples of
+  reading the theme via `cx.theme()` in render closures
+- `codex-skills/yororen-ui-app-core` §4 — the `Theme` global
+  and `cx.theme()`
+- `codex-skills/yororen-ui-recipes` §6 — `theme_showcase` for
+  live theme switching

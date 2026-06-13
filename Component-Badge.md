@@ -1,43 +1,40 @@
 # Badge
 
-A small status pill.
+A small status or count chip. Variant + text + optional icon. Headless — visuals come from the registered `BadgeRenderer`.
 
-Badge is typically used for small “state” labels like `Beta`, `New`, `Experimental`, etc.
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::badge;
-
-let view = badge("Beta");
+use yororen_ui::headless::badge::badge;
 ```
 
-## When to use
-
-- Status markers: `Beta`, `Preview`, `Deprecated`
-- Tiny counts or labels that should stand out from surrounding text
-
-## API
-
-- `badge("...")`: constructor
-- `tone(Hsla)`: override background color
-
-## Defaults
-
-- Background: `theme.status.info.bg`
-- Foreground:
-  - default tone: `theme.status.info.fg`
-  - custom `tone(...)`: `theme.content.on_status`
-
-## Example: Custom tone
+## Minimal example
 
 ```rust
-use gpui::rgb;
-use yororen_ui::component::badge;
+use yororen_ui::headless::badge::badge;
+use yororen_ui::headless::badge::BadgeVariant;
+use yororen_ui::renderer::IconSource;
 
-let view = badge("Experimental").tone(rgb(0xFFE1A6));
+badge("new-badge", "New", cx)
+    .variant(BadgeVariant::Accent)
+    .icon(IconSource::Named("check".into()))
+    .render(cx)
 ```
+
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| (factory args) | `id: impl Into<ElementId>`, `text: impl Into<String>`, `cx: &mut App`. |
+| `variant(v)` | One of the `BadgeVariant` enum values (e.g. `Accent`, `Neutral`). |
 
 ## Notes
 
-- When you set a custom `tone`, the foreground switches to `theme.content.on_status` for contrast.
+- The factory takes `(id, text, _cx)` — text is required at construction time, not a builder field.
+- `IconSource` lives in `yororen_ui::renderer` (the renderer crate re-exports it from headless).
+- `.render(cx)` returns `Stateful<Div>`.
+- No state entity. Pure data; the renderer owns the visual styling per variant.
+
+## See also
+
+Tag, Avatar, Icon

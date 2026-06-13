@@ -1,58 +1,48 @@
 # ListItem
 
-A row content container for list-style UIs.
+A row in a list. Title plus optional description, leading icon, trailing icon, selected/disabled state, and click handler.
 
-`ListItem` provides standardized slots and a predictable row layout.
-It is not the virtualization boundary (use `VirtualRow` for that).
-
-## Example
+## Import
 
 ```rust
-use gpui::{div, px};
-use yororen_ui::component::{icon, label, list_item, IconName};
-
-let row = list_item()
-    .leading(icon(IconName::Search).size(px(16.)))
-    .content(label("Search").strong(true))
-    .secondary(label("Find in files").muted(true))
-    .trailing(div().child("⌘F"));
+use yororen_ui::headless::list_item::list_item;
 ```
 
-## When to use
+## Minimal example
 
-- Settings rows
-- Search results
-- File trees (often combined with `Disclosure`)
+```rust
+use yororen_ui::headless::list_item::list_item;
 
-## Recipes
+list_item("item-1", "Ada Lovelace", cx)
+    .description("mathematician")
+    .leading_icon("user".into())
+    .selected(self.selected_id == "item-1")
+    .on_click({
+        let entity = cx.entity();
+        move |_event, _window, cx| {
+            entity.update(cx, |s, _cx| s.selected_id = "item-1".into());
+        }
+    })
+    .render(cx)
+```
 
-- `Guide-Recipes-ListTreeRow`
+## Props
 
-## API
-
-- `list_item()`: constructor
-- `id(...)`: stable identity override
-- `leading(el)` / `content(el)` / `secondary(el)` / `trailing(el)`: standard slots
-- `hoverable(bool)`: enable hover background (default: `true`)
-- `selected(bool)`: apply selected background
-- `hover_bg(Hsla)` / `selected_bg(Hsla)`: override background colors
-
-## Layout rules
-
-- `ListItem` itself is full-width and uses a row layout with a content column.
-- The content column is `flex_grow()` so trailing content stays right-aligned.
-
-## Defaults
-
-- Minimum height: `32px`
-- Padding: `px_3` + `py_2`
-- Hover background: `theme.surface.hover` (when `hoverable(true)` and not selected)
-- Selected background: `theme.action.neutral.active_bg`
-
-See also:
-
-- `Design-Layout-Rules`
+| Method | Purpose |
+| --- | --- |
+| `description(s)` | Secondary line below the title. |
+| `leading_icon(s)` | Icon name shown on the left. |
+| `trailing_icon(s)` | Icon name shown on the right (e.g. a chevron). |
+| `selected(v)` | Apply the "selected" visual state. |
+| `disabled(v)` | Disable the click handler and dim the row. |
+| `on_click(closure)` | `Fn(&ClickEvent, &mut Window, &mut App) + 'static + Send + Sync`. |
 
 ## Notes
 
-- `ListItem` is not the virtualization boundary. Use `VirtualRow` for virtualization.
+- Factory takes `(id, title, _cx)`. Title is required at construction.
+- For a selectable list where only one item is selected, store the selected id in the parent view and pass `.selected(parent.selected_id == row_id)` for each row.
+- `.render(cx)` returns `Stateful<Div>`.
+
+## See also
+
+Select, ComboBox, TreeItem, ClickableSurface

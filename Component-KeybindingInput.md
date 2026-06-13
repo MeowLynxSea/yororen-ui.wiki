@@ -1,62 +1,52 @@
 # KeybindingInput
 
-A shortcut / keybinding capture field.
+A single-line text input that, when in `Capturing` mode, records the next keystroke as a keybinding combo instead of typing it. Used for "press a key to bind" settings rows.
 
-Behavior:
-
-- Click to enter capture mode.
-- Press a key chord (e.g. ⌘⇧K) to commit.
-- Display uses UI symbols for modifiers.
-
-KeybindingInput is designed to be self-contained: clicking it enters capture mode and the next
-non-modifier key press commits the binding.
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::keybinding_input;
-
-let view = keybinding_input()
-    .key(ElementId::from(("settings", "toggle_overlay")))
-    .placeholder("Press keys…")
-    .on_change(|binding, _window, _cx| {
-        // binding: SharedString (already formatted for UI)
-    });
+use yororen_ui::headless::keybinding_input::keybinding_input;
+use yororen_ui::headless::keybinding_input::KeybindingInputMode;
 ```
 
-## When to use
+## Minimal example
 
-- Preference screens where users can configure shortcuts
+```rust
+use yororen_ui::headless::keybinding_input::{keybinding_input, KeybindingInputMode};
 
-## API
+keybinding_input("bind-save")
+    .placeholder("Press a key combo…")
+    .mode(KeybindingInputMode::Idle)
+    .on_start_capture(|_window, _cx| {
+        // switch the input into capture mode
+    })
+    .on_change({
+        let entity = cx.entity();
+        move |new: &str, _window, cx| {
+            entity.update(cx, |s, _cx| s.binding = new.to_string());
+        }
+    })
+    .render(cx, window)
+```
 
-- `keybinding_input()`: constructor
-- `id(...) / key(...)`: stable identity
-- `value(SharedString)`: set current binding (controlled)
-- `placeholder("...")`
-- `localized()`: use i18n placeholders (see [Internationalization](Design-Internationalization))
-- `disabled(bool)`
-- `on_change(|binding, window, cx| ...)`: fired when a chord is committed
-- Styling: `bg/border/focus_border/text_color/height`
+## Props
 
-## Interaction and behavior
-
-- Click enters capture mode and focuses the control.
-- Modifier-only presses update the live display but do not commit.
-- The committed value is formatted via `format_keybinding_ui` (e.g. `⌘⇧K`, `⎋`).
-- Internally it intercepts keystrokes to avoid GPUI pending-input delay.
+| Method | Purpose |
+| --- | --- |
+| `mode(m)` | `KeybindingInputMode::Idle` (default) or `KeybindingInputMode::Capturing`. |
+| `placeholder(text)` | Hint text shown when empty. |
+| `disabled(v)` | Disable interaction. |
+| `on_change(closure)` | `Fn(&str, &mut Window, &mut App) + 'static + Send + Sync`. Fired with the captured combo as a string. |
+| `on_start_capture(closure)` | `Fn(&mut Window, &mut App) + 'static + Send + Sync`. The input is now capturing. |
+| `on_cancel_capture(closure)` | `Fn(&mut Window, &mut App) + 'static + Send + Sync`. The user dismissed capture (e.g. pressed Escape). |
 
 ## Notes
 
-- You still own persistence: store the returned `SharedString` in your settings model.
+- Factory takes `(id)` only. Like the other text-style inputs, the focus handle and the keyed state are minted by the renderer.
+- `.render(cx, window)` is two-arg and returns `AnyElement`. The `window` is required because the renderer hooks the `EntityInputHandler` for IME / paste.
+- The mode enum is **`KeybindingInputMode`** (not `KeybindingMode`); it has two variants: `Idle` (default) and `Capturing`. There is no `Chord` variant.
+- `on_change` and `on_start_capture` are typically called from a parent view that flips `mode(...)` between `Idle` and `Capturing` in response.
 
-## Defaults
+## See also
 
-- Height: `36px`
-- Placeholder: `"Press keys…"`
-
-## Tips
-
-- Store the returned formatted string if you only need display.
-- If you need a structured representation (modifiers + key), store your own model alongside it.
+TextInput, ShortcutHint, SearchInput

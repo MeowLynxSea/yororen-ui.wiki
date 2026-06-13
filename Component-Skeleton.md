@@ -1,60 +1,38 @@
 # Skeleton
 
-Skeleton placeholders for loading states.
+A loading placeholder. Renders a soft block in the same shape as the content it stands in for. No data, no state.
 
-Skeletons are purely visual placeholders. They don't own loading logic; your view/state decides
-when to render skeletons vs real content.
+## Import
 
-## When to use
+```rust
+use yororen_ui::headless::skeleton::skeleton;
+```
 
-- Loading lists and cards where final layout is known
-- Placeholder lines for text blocks
+## Minimal example
 
-Not a good fit:
+```rust
+use yororen_ui::headless::skeleton::skeleton;
 
-- Indeterminate “work in progress” where you want an explicit spinner (use `Spinner`)
+skeleton("avatar-placeholder", cx)
+    .block(true)
+    .rounded(true)
+    .render(cx)
+```
 
-## API
+## Props
 
-### `SkeletonLine`
-
-- `skeleton_line()`: constructor
-- `id(...)`: stable identity override
-- `width(px(...))`: optional fixed width (default: `w_full()`)
-- `height(px(...))`: line height (default: `12px`)
-- `tone(Hsla)`: override background tone
-
-### `SkeletonBlock`
-
-- `skeleton_block()`: constructor
-- `id(...)`: stable identity override
-- `width(px(...))`: optional fixed width (default: `w_full()`)
-- `height(px(...))`: block height (default: `80px`)
-- `rounded(bool)`: rounded corners (default: `true`)
-- `tone(Hsla)`: override background tone
-
-## Defaults
-
-- Skeletons pulse opacity in a loop.
-- Background tone defaults to `theme.surface.hover`.
+| Method | Purpose |
+| --- | --- |
+| `block(v)` | Render as a full-width block. |
+| `block_sharp(v)` | Like `block` but with sharp corners (no rounding). |
+| `rounded(v)` | Render with a soft rounded shape (default for the non-block variant). |
 
 ## Notes
 
-- Prefer skeletons when the final layout is known (better perceived performance than a spinner).
-- In virtualized lists, render skeleton rows like normal rows (keep stable `VirtualRow` keys).
+- Factory takes `(id, _cx)`.
+- The id is required so the renderer can keep the shimmer animation's keyed state.
+- `.render(cx)` returns `Div` (not `Stateful<Div>`) — the skeleton does not need a stateful element id.
 
-## Example
+## See also
 
-```rust
-use gpui::{div, px};
-use yororen_ui::component::{skeleton_block, skeleton_line};
-
-let view = div()
-    .flex()
-    .flex_col()
-    .gap_2()
-    .w(px(360.))
-    .child(skeleton_line().height(px(12.)).width(px(220.)))
-    .child(skeleton_line().height(px(12.)).width(px(320.)))
-    .child(skeleton_block().height(px(72.)).rounded(true));
-```
+ProgressBar, Spinner (removed in v0.3), EmptyState

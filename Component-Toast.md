@@ -1,98 +1,54 @@
 # Toast
 
-A single toast primitive.
+> **Removed in v0.3 as a headless component.** The v0.2 `Toast` headless component is gone.
 
-This is just the visual element (one toast). List/queue placement belongs in a widget layer.
+## Import
 
-## When to use
+There is no `toast` factory in `yororen_ui::headless`. There is nothing to import.
 
-- A single status notification (saved, network error, syncing, etc.)
-- Stacking, queuing, and auto-dismiss behavior should be handled at a higher layer (widget/app)
+## Props
 
-## Related
+The v0.2 `Toast` builder methods are gone. There are no props. The renderer crate exposes a `ToastRenderer` trait at `yororen_ui::renderer::toast::ToastRenderer` (re-exported from headless) that defines the **visual tokens** for a toast: background, foreground, padding, border radius, border, shadow alpha. Stack / queue / auto-dismiss logic is **not** provided — the v0.3 design is to put that policy in your application layer.
 
-- For toast queue management, persistence, and callbacks, see [NotificationCenter](Guide-Notification)
-- [Demos](Demos) - Complete working examples
+| Old v0.2 prop | v0.3 status |
+| --- | --- |
+| `caption(text)` | Composed from `popover(...)` + `label(...)` or a custom element at the app layer. |
+| `dismiss_after(ms)` | Drive auto-dismiss with a `cx.spawn` timer that calls `popover_state.close()`. |
+| `variant(kind)` | Rendered by the app using the `ToastRenderer` trait's tokens (or a custom `Popover` style). |
 
-## API
+## What replaced it
 
-- `toast()`: constructor
-- `.message("...")`: set the toast message
-- `kind(ToastKind)`:
-  - `Neutral | Success | Warning | Error | Info`
-- `icon(bool)`: whether to show the leading icon (default: `true`)
-- `wrap(bool)`:
-  - default `false`: **single-line + ellipsis** (recommended toast default)
-  - `true`: allow wrapping (typically used with `max_width`)
-- `width(px(...))`: fixed width
-- `max_width(px(...))`: max width (overflow either wraps or ellipsizes depending on `wrap`)
-- `content(...)`: custom content element (overrides `.message()`)
-- `trailing(...)`: element to render at the end of the toast row (e.g., close button)
-- `bg(...) / fg(...)`: override default theme colors
+The v0.3 headless layer does not ship a `toast()` factory. The renderer crate exposes a `ToastRenderer` trait at `yororen_ui::renderer::toast::ToastRenderer` (re-exported from headless) that defines the **visual tokens** for a toast: background, foreground, padding, border radius, border, shadow alpha. Stack / queue / auto-dismiss logic is **not** provided — the v0.3 design is to put that policy in your application layer.
 
-## Layout behavior
+Build toasts from `Popover` (or a custom `gpui::deferred` element) plus a small toast queue on the parent view.
 
-- By default, Toast sizes to fit its content.
-  - In a `flex_col()` container, to avoid cross-axis stretching, Toast sets `align_self = FlexStart`.
-- When you set `width` or `max_width`, the internal text area switches to a flexible layout so
-  ellipsis/wrapping works correctly.
-
-## Defaults
-
-- `kind(ToastKind::Neutral)`
-- `icon(true)`
-- `wrap(false)` (single-line + ellipsis)
-
-## Example
+## Minimal example (popover-based, dismissible)
 
 ```rust
-use yororen_ui::component::{toast, ToastKind};
+use yororen_ui::headless::popover::{popover, PopoverState, PopoverPlacement};
+use yororen_ui::headless::label::label;
+use gpui::Entity;
 
-let view = toast()
-    .message("Saved")
-    .kind(ToastKind::Success);
+let toast_state: Entity<PopoverState> = cx.new(|cx| {
+    let mut s = PopoverState::new(cx);
+    s.set_placement(PopoverPlacement::TopEnd);
+    s.set_dismiss_on_outside_click(true);
+    s
+});
+
+popover("toast", toast_state)
+    .content(label("toast-msg", "Saved.", cx).render(cx))
+    .render(cx)
 ```
 
-## Example: Fixed width
+The caller drives auto-dismiss (e.g. by `cx.spawn(async move |cx| { cx.background_executor().timer(Duration::from_secs(3)).await; state.update(cx, |s, _cx| s.close()); })`).
 
-```rust
-use gpui::px;
-use yororen_ui::component::{toast, ToastKind};
+## Notes
 
-let view = toast()
-    .message("Fixed width")
-    .kind(ToastKind::Info)
-    .width(px(260.));
-```
+- There is no `toast()` factory under `yororen_ui::headless`.
+- The `ToastRenderer` trait (in `yororen_ui::renderer::toast`) is renderer-internal — apps typically do not implement it. The default renderer (`yororen-ui-default-renderer`) ships one.
+- For the visual shape (background / foreground / padding / radius / border / shadow) consult the `ToastRenderer` trait's methods.
 
-## Example: Max width + wrapping
+## See also
 
-```rust
-use gpui::px;
-use yororen_ui::component::{toast, ToastKind};
-
-let view = toast()
-    .message("A longer message that should wrap")
-    .kind(ToastKind::Error)
-    .max_width(px(360.))
-    .wrap(true);
-```
-
-## Example: Custom content
-
-```rust
-use yororen_ui::component::{toast, ToastKind, label};
-
-let view = toast()
-    .kind(ToastKind::Info)
-    .wrap(true)
-    .max_width(px(300.))
-    .content(
-        div()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(label("Custom title").strong(true).inherit_color(true))
-            .child(label("Custom message body").inherit_color(true))
-    );
-```
+Popover, Notification (Guide), Migration

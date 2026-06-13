@@ -1,47 +1,41 @@
 # DragHandle
 
-A drag handle primitive (mouse down/move hooks + cursor).
+A draggable element that carries a typed `value` payload. The payload is read by the drop target on a successful drop; the headless layer does not prescribe a drag/drop protocol — the renderer supplies one.
 
-`DragHandle` is intentionally minimal: it gives you cursor styling (`grab` / `grabbing`) and
-mouse event hooks. Your app owns any drag state and reordering logic.
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::drag_handle;
-
-let view = drag_handle()
-    .on_drag_start(|_ev, _window, _cx| {
-        // ...
-    })
-    .on_drag_move(|_ev, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::drag_handle::drag_handle;
 ```
 
-## When to use
+## Minimal example
 
-- Reorderable lists (together with your own drag/reorder state)
-- “Grab handle” affordances in complex rows
+```rust
+use yororen_ui::headless::drag_handle::drag_handle;
 
-## API
+#[derive(Clone)]
+struct RowPayload {
+    id: u32,
+}
 
-- `drag_handle()`: constructor
-- `id(...)`: stable identity
-- `enabled(bool)`: disable interaction
-- `dragging(bool)`: render `grabbing` cursor / dragging visual state (controlled by caller)
-- `variant(ActionVariantKind)`: theme variant for bg/hover colors
-- `on_drag_start(|mouse_down, window, cx| ...)`
-- `on_drag_move(|mouse_move, window, cx| ...)`: only called while dragging
-- `on_drag_end(|mouse_move, window, cx| ...)`: called when mouse moves without dragging
-- `bg(Hsla)` / `hover_bg(Hsla)`
+drag_handle("row-42", cx)
+    .value(RowPayload { id: 42 })
+    .render(cx)
+```
+
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| `value<T: Any + Send + Sync>(v)` | Typed payload. Read by the drop target via `cx.entity().read(cx)` then `as_any().downcast_ref::<T>()`. |
 
 ## Notes
 
-- The component does not capture the mouse; it relies on GPUI drag detection (`ev.dragging()`).
+- Factory takes `(id, _cx)`. The id is required so the platform can route drag events.
+- `DragHandleProps` is intentionally minimal — there is **no** `.on_drag`, `.on_drop`, or `.child` on the props struct. Drag visual feedback and child content go through the renderer's own composition.
+- Cloning a `DragHandleProps` with a `value` set drops the value (the trait object isn't `Clone`); clone `.id.clone()` if you only need the id.
+- `.render(cx)` returns `Stateful<Div>`.
 
-## Defaults
+## See also
 
-- `enabled(true)`
-- `dragging(false)`
-- Variant: `ActionVariantKind::Neutral`
+ListItem, TreeItem, VirtualRow

@@ -1,52 +1,38 @@
 # Image
 
-Displays an image with loading + fallback placeholders.
+A headless image. Source is required at construction time (no `src` builder method).
 
-`Image` supports two sources:
-
-- Embedded `Arc<gpui::Image>`: Load from bytes using `image_from_bytes()`, typically PNG or JPEG format
-- A file path (`PathBuf`): Direct file system path to an image file
-
-## Example
+## Import
 
 ```rust
-use std::sync::Arc;
-use gpui::Image;
-use yororen_ui::component::image;
-
-// Load from file path
-let path = std::path::PathBuf::from("path/to/image.png");
-let view = image(path);
-
-// Or load from bytes
-let bytes = std::fs::read("path/to/image.png").unwrap();
-let img: Arc<Image> = yororen_ui::component::image_from_bytes(bytes).unwrap();
-let view = image(img);
+use yororen_ui::headless::image::image;
 ```
 
-## When to use
+## Minimal example
 
-- Thumbnails and content images
-- Displaying local images from a file path
+```rust
+use yororen_ui::headless::image::image;
+use yororen_ui::renderer::ImageSource;
 
-## API
+image("hero", ImageSource::Asset("banner.png".into()), cx)
+    .alt("Hero banner")
+    .render(cx)
+```
 
-- `image(source)`: constructor (`source` can be `Arc<Image>` or `PathBuf`)
-- `fit(ImageFit)`:
-  - `Contain` (default)
-  - `Cover`
+## Props
 
-Helper:
+| Method | Purpose |
+| --- | --- |
+| `alt(text)` | Alternative text for accessibility. The renderer surfaces it as `aria-label`. |
 
-- `image_from_bytes(Vec<u8>) -> Arc<Image>`: convenience to build a PNG image
+The factory's second argument is the `ImageSource`.
 
 ## Notes
 
-- Supported formats: PNG, JPEG, WebP (via gpui's Image decoding)
-- The view uses `with_loading(...)` and `with_fallback(...)` placeholders.
-- For large images, consider using lazy loading or downscaling to reduce memory usage.
+- Factory takes `(id, source, _cx)`.
+- `ImageSource` lives in `yororen_ui::renderer` (re-exported from headless). The exact variants depend on the renderer.
+- `.render(cx)` returns `Stateful<Div>`.
 
-## Defaults
+## See also
 
-- Fit: `ImageFit::Contain`
-- Placeholder background: `theme.surface.sunken`
+Avatar, Icon

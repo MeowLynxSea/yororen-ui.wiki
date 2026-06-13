@@ -1,78 +1,44 @@
 # Avatar
 
-Displays a user/avatar image.
+A user avatar: image, initials, or name. Optional status dot. Headless — visuals come from the registered `AvatarRenderer`.
 
-Avatar is a small image container with sensible defaults for user icons. Use `.w()` and `.h()`
-(or `.size()`) to set dimensions.
-
-- Default size: `40px`
-- Default shape: `AvatarShape::Circle`
-- Optional status dot: `.status(color)`
-
-## Example
+## Import
 
 ```rust
-use gpui::{px, Image};
-use std::sync::Arc;
-use yororen_ui::component::{avatar, AvatarShape};
-
-// Loading from bytes (e.g., file or network)
-let image_bytes = std::fs::read("path/to/avatar.png").ok();
-let image = image_bytes.and_then(|bytes| yororen_ui::component::image_from_bytes(bytes).ok());
-let view = avatar(image.map(Arc::new))
-    .w(px(40.))
-    .h(px(40.))
-    .shape(AvatarShape::Circle);
+use yororen_ui::headless::avatar::avatar;
 ```
 
-## When to use
-
-- User profile pictures
-- Account switchers / user menus
-- Small “who is this” identity chips (often combined with `Label`)
-
-Not a good fit:
-
-- Arbitrary content thumbnails (use `Image`)
-
-## API
-
-- `avatar(Option<Arc<Image>>)` / `Avatar::new(...)`: constructor
-- `shape(AvatarShape)`:
-  - `Circle` (default)
-  - `Square`
-- `bg(Hsla)`: background behind the image / fallback
-- `status(Hsla)`: render a small status dot (online / busy / etc.)
-- Styling: use `.w(px(...))` and `.h(px(...))` (or `.size(px(...))`) to set dimensions
-
-## Layout and behavior
-
-- When `image` is `None`, Avatar renders a simple fallback (`"?"`).
-- The status dot is positioned bottom-right and has a border matching `theme.surface.base` so it
-  reads well on top of the avatar.
-
-## Defaults
-
-- Size: `40px`
-- Shape: `Circle`
-- Fallback content: `"?"` when no image is provided
-
-## Example: Status dot
+## Minimal example
 
 ```rust
-use gpui::rgb;
-use yororen_ui::component::avatar;
+use yororen_ui::headless::avatar::avatar;
+use yororen_ui::renderer::IconSource;
 
-let view = avatar(None).status(rgb(0x00FF00));
+avatar("user-1", cx)
+    .name("Ada Lovelace")
+    .initials("AL")
+    .size(px(40.0))
+    .circle(true)
+    .render(cx)
 ```
 
-## Example: Square avatar + fallback background
+## Props
 
-```rust
-use gpui::rgb;
-use yororen_ui::component::{avatar, AvatarShape};
+| Method | Purpose |
+| --- | --- |
+| `src(source)` | Image source for the avatar (URL, asset path, etc.). |
+| `initials(s)` | Fallback initials when no `src` is available. |
+| `name(s)` | Display name (also drives `aria-label` and tooltip text). |
+| `size(px)` | Diameter / box size in pixels. |
+| `circle(v)` | `true` = circle crop; `false` = rounded square. |
+| `has_status(v)` | Show a status dot in the bottom-right corner. |
 
-let view = avatar(None)
-    .shape(AvatarShape::Square)
-    .bg(rgb(0xEFEFF2));
-```
+## Notes
+
+- The factory takes `(id, _cx)`. The id is required so the renderer can keep `ElementId` stable across re-renders.
+- No state entity is needed — `AvatarProps` is pure data.
+- `.render(cx)` returns `Stateful<Div>`. Use `.into_any_element()` if you need to embed it inside another element that only accepts `AnyElement`.
+
+## See also
+
+Badge, Icon, Image, Label

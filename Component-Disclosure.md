@@ -1,54 +1,46 @@
 # Disclosure
 
-A disclosure arrow (expanded/collapsed) visual primitive.
+A collapsible header. Toggles a panel of children open/closed.
 
-This is purely visual: it does not own state or toggle behavior.
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::disclosure;
-
-let collapsed = disclosure().expanded(false);
-let expanded = disclosure().expanded(true);
+use yororen_ui::headless::disclosure::disclosure;
 ```
 
-## When to use
+## Minimal example
 
-- Tree rows (expand/collapse)
-- Collapsible sections
+```rust
+use yororen_ui::headless::disclosure::disclosure;
 
-## Recipes
+disclosure("advanced", cx)
+    .open(self.show_advanced)
+    .on_toggle({
+        let entity = cx.entity();
+        move |new: bool, _window, cx| {
+            entity.update(cx, |s, _cx| s.show_advanced = new);
+        }
+    })
+    .child(text("advanced-label", "Advanced", cx).render(cx))
+    .render(cx)
+```
 
-- `Guide-Recipes-ListTreeRow`
+## Props
 
-## API
+| Method | Purpose |
+| --- | --- |
+| `open(v)` | Current open/closed state. |
+| `disabled(v)` | Disable the toggle. |
+| `on_toggle(closure)` | `Fn(bool, &mut Window, &mut App) + 'static + Send + Sync`. Fired with the new state. |
 
-- `disclosure()`: constructor
-- `id(...)`: stable identity
-- `expanded(bool)`: whether to render expanded state
-- `size(px(...))`: icon size (default: `14px`)
+The `Div` `IntoElement` chain (`.child(...)`, etc.) is the disclosure body — the renderer collapses/hides it based on `open`.
 
 ## Notes
 
-- By default it uses `ArrowRight` when collapsed and `ArrowDown` when expanded.
+- Factory takes `(id, _cx)`.
+- No state entity — the caller owns the boolean.
+- `.render(cx)` returns `Stateful<Div>`.
 
-## Defaults
+## See also
 
-- Size: `14px`
-- Color: `theme.content.tertiary`
-
-## Example: Tree row affordance
-
-`Disclosure` is usually paired with a row container (like `ListItem`).
-
-```rust
-use gpui::div;
-use yororen_ui::component::{disclosure, label, list_item};
-
-let expanded = false;
-
-let row = list_item()
-    .leading(disclosure().expanded(expanded))
-    .content(div().child(label("Servers").strong(true)));
-```
+Popover, Modal, Form

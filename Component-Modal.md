@@ -1,96 +1,65 @@
 # Modal
 
-A modal dialog *panel shell*.
+A dialog overlay with a scrim. The caller owns a `Entity<ModalState>` so it can open / close from outside.
 
-This component only renders the dialog panel (title/content/actions). It does **not** implement
-overlay placement, focus trapping, or keyboard dismissal. Those behaviors live at the application
-layer.
-
-## When to use
-
-- You already have an overlay (mask/layer management) at the app/widget layer, and you need a
-  **consistent-styled dialog panel**.
-- You want standardized slots: title / content / action row.
-
-Not a good fit:
-
-- You want the component to manage open/close, overlay, focus trapping, and Esc-to-dismiss.
-  Those are part of interaction lifecycle management and should live at the widget layer
-  (for example, a future `ModalLayer`).
-
-## API
-
-- `modal()`: constructor
-- `title(...)`: optional title
-- `content(...)`: main content
-- `actions(...)`: optional action row
-- `width(px(...))`: width (default: `520px`)
-- `closable(bool)`: show close button in header
-- `on_close(|window, cx| ...)`: callback when close button is clicked
-- `bg(...) / border(...)`: override theme colors
-
-Related helpers:
-
-- `modal_actions_row(direction, [...])`: right-aligned button row (pass `cx.theme().text_direction` for RTL support)
-- `modal_primary_action("...")`: primary button style (useful for confirm actions)
-
-## Defaults
-
-- Width: `520px`
-- Background: theme-driven (`theme.surface.raised` by default)
-
-## Example
+## Import
 
 ```rust
-use yororen_ui::component::{
-    button, modal, modal_actions_row,
-};
-use yororen_ui::theme::ActionVariantKind;
-
-let view = modal()
-    .title("Delete server?")
-    .content("This action cannot be undone.")
-    .actions(modal_actions_row(
-        cx.theme().text_direction,
-        [
-            button().variant(ActionVariantKind::Neutral).child("Cancel").into_any_element(),
-            button().variant(ActionVariantKind::Danger).child("Delete").into_any_element(),
-        ],
-    ));
+use yororen_ui::headless::modal::{modal, ModalState};
 ```
 
-## Example: Custom width + richer content
+## Minimal example
 
 ```rust
-use gpui::px;
-use yororen_ui::component::{label, modal, modal_actions_row, button};
-use yororen_ui::theme::ActionVariantKind;
+use yororen_ui::headless::modal::{modal, ModalState};
+use yororen_ui::headless::heading::heading;
+use yororen_ui::headless::label::label;
+use gpui::Entity;
 
-let view = modal()
-    .width(px(640.))
-    .title("Advanced settings")
-    .content(
-        label("Put any layout here: forms, lists, explanatory text, etc.")
-    )
-    .actions(modal_actions_row(
-        cx.theme().text_direction,
-        [
-            button().variant(ActionVariantKind::Neutral).child("Close").into_any_element(),
-            button().variant(ActionVariantKind::Primary).child("Save").into_any_element(),
-        ],
-    ));
+let modal_state: Entity<ModalState> = cx.new(|cx| {
+    let mut s = ModalState::new(cx);
+    s.set_dismiss_on_escape(true);
+    s.set_dismiss_on_scrim(true);
+    s.set_on_close({
+        let entity = cx.entity();
+        move |_reason, _window, cx| {
+            entity.update(cx, |s, _cx| s.show_modal = false);
+        }
+    });
+    s
+});
+
+// In render, place the modal at the **scroll-root level** and wrap
+// in `gpui::deferred(...).with_priority(2)` so it paints on top of
+// every other element:
+deferred(modal("confirm", modal_state)
+    .child(heading("confirm-title", HeadingLevel::H2, "Are you sure?", cx).render(cx))
+    .child(label("confirm-body", "This cannot be undone.", cx).render(cx))
+    .render(cx))
+.with_priority(2)
 ```
 
-## Example: Closable modal
+## Props (state methods on `&Entity<ModalState>` via `state.update(...)` / `state.read(...)`)
 
-```rust
-use yororen_ui::component::{label, modal};
+The headless `modal(id, state)` factory takes the id and the state entity. The body of the modal is composed by `.child(...)` / `.children(...)` (the standard `IntoElement` chain). All runtime control flows through methods on the state. The methods shown below are the 6 most common.
 
-let view = modal()
-    .title("Settings")
-    .closable(true)
-    .on_close(|window, cx| {
-        // Handle close - e.g., hide the modal
-    })
-    .content(label("Modal content here"));
-```
+| Method | Purpose |
+| --- | --- |
+| `new(app)` | Mint a fresh state. Returns `Entity<Self>`. |
+| `open()` / `close()` / `is_open()` / `is_visible()` | Show or hide. |
+| `set_dismiss_on_escape(v)` | Pressing Escape closes the modal. Default `true`. |
+| `set_dismiss_on_scrim(v)` | Clicking the scrim closes the modal. Default `true`. |
+| `set_initial_focus(h)` | Focus handle to focus when the modal opens (the renderer traps focus inside the dialog). |
+| `set_title(t)` | Optional label, exposed to `aria-modal` etc. |
+| `set_on_close(f)` | `Fn(ModalCloseReason, &mut Window, &mut App) + 'static + Send + Sync`. |
+
+## Notes
+
+- Factory takes `(id, state: Entity<ModalState>)`. The id must be stable.
+- `.render(cx)` is one-arg and returns `Stateful<Div>`. Children are added via `.child(...)` / `.children(...)` (the standard `IntoElement` chain).
+- **Placement requirement:** render the modal at the **scroll-root level** (not inside a scrollable container) and wrap it in `gpui::deferred(...).with_priority(2)`. The deferred wrapper ensures the modal paints after every other element (so the scrim covers the page), and `with_priority(2)` puts it on the modal layer of the priority ladder. Without the wrap, focus can leak and the scrim can render below the page content.
+- The renderer's animation is `AnimatedVisibility` — the modal slides / fades in/out automatically based on `is_open()`.
+
+## See also
+
+Popover, Drawer (planned), Form

@@ -1,58 +1,51 @@
 # TextArea
 
-A multi-line text input.
+A multi-line text input. Paste keeps newlines (unlike `text_input`, which replaces them with spaces).
 
-TextArea owns full text editing state (cursor/selection/marked text) and supports keyboard
-navigation.
-
-## Example
+## Import
 
 ```rust
-use gpui::ElementId;
-use yororen_ui::component::{text_area, EnterBehavior, WrapMode};
-
-let view = text_area()
-    .key(("settings", "notes"))
-    .placeholder("Notes")
-    .wrap(WrapMode::Soft)
-    .enter_behavior(EnterBehavior::Newline)
-    .on_change(|value, _window, _cx| {
-        // ...
-    });
+use yororen_ui::headless::text_area::text_area;
 ```
 
-## When to use
+## Minimal example
 
-- Multi-line notes/comments
-- Text editors for small documents
+```rust
+use yororen_ui::headless::text_area::text_area;
 
-## API
+text_area("bio")
+    .placeholder("Tell us about yourself…")
+    .max_length(2048)
+    .on_change({
+        let entity = cx.entity();
+        move |new: &str, _window, cx| {
+            entity.update(cx, |s, _cx| s.bio = new.to_string());
+        }
+    })
+    .render(cx, window)
+```
 
-- `text_area()`: constructor
-- `id(...) / key(...)`: stable identity
-- `placeholder("...")`
-- `disabled(bool)`
-- `wrap(WrapMode)`:
-  - `None` (default)
-  - `Soft`
-- `enter_behavior(EnterBehavior)`:
-  - `Newline` (default)
-  - `Submit`
-  - `Disabled`
-- `on_change(|value, window, cx| ...)`
-- Styling: `bg/border/focus_border/text_color/height`
+## Props
+
+| Method | Purpose |
+| --- | --- |
+| `placeholder(text)` | Hint shown when empty. |
+| `max_length(n)` | Hard cap on the value's UTF-8 byte length. |
+| `disabled(v)` | Disable interaction. |
+| `on_change(closure)` | `Fn(&str, &mut Window, &mut App) + 'static + Send + Sync`. |
+| `has_custom_bg(v)` / `custom_bg(hsla)` | Override the background. |
+| `has_custom_border(v)` / `custom_border(hsla)` | Override the border. |
+| `has_custom_focus_border(v)` / `custom_focus_border(hsla)` | Override the focus border. |
+| `custom_text_color(hsla)` | Override the text color. |
 
 ## Notes
 
-- Requires one-time registration via `yororen_ui::component::init(cx)`.
+- **Factory takes `(id)` only** — no `cx` argument.
+- **`.render(cx, window)` is two-arg** and returns `AnyElement`. The `window` is required for IME / paste.
+- Paste with newlines is preserved; `text_input` strips them.
+- `on_change` receives `&str`, not `SharedString`. Convert with `.to_string()`.
+- The state is minted internally by the renderer via `window.use_keyed_state(...)`.
 
-## Defaults
+## See also
 
-- Height: `120px`
-- Wrap mode: `WrapMode::None`
-- Enter behavior: `EnterBehavior::Newline`
-
-## Tips
-
-- Use `WrapMode::Soft` for note-taking fields.
-- Use `EnterBehavior::Submit` for chat/command inputs where Enter should submit.
+TextInput, SearchInput, Form
