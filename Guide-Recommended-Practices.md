@@ -75,12 +75,12 @@ Why `cx.entity()` and not `state.global_clone()`:
 The `inputs_demo` has all seven text inputs wired this way. Copy
 from `crates/yororen-ui-demos/inputs_demo/src/inputs_app.rs`.
 
-## 4) Stable `.id(...)` / `.key(...)` for stateful items
+## 4) Stable `.id(...)` for stateful items
 
 Every stateful child in a list, virtualized view, or any tree
 that can be reordered needs a stable id derived from your data:
 
-- **Append-only data** → use the row index as the key.
+- **Append-only data** → use the row index as the id.
 - **Mutable data** → use the row's primary key (id, uuid, path).
 
 ```rust

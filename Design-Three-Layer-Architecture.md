@@ -214,8 +214,8 @@ the gallery demo does exactly this.
   renderer.
 - [Layout rules](Design-Layout-Rules) — what headless factories *don't*
   decide.
-- [Keyed state](Design-Keyed-State) — why `.id(...)` / `.key(...)`
-  survive across re-renders.
+- [Keyed state](Design-Keyed-State) — why `.id(...)` survives across
+  re-renders.
 - [Virtualization](Design-Virtualization) — the special case where
   the headless layer is *closure-driven* and the renderer hands the
   closure to `gpui::list`.

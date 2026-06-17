@@ -31,8 +31,8 @@ The full architecture write-up lives in
   shipping a JSON file, not a fork.
 - **Performance-friendly UI by default.** Long lists go through
   `VirtualList` / `VirtualRow`. State changes invalidate the right
-  `Entity<T>` and nothing else. Stable `.id(...)` / `.key(...)` on
-  stateful children is the rule, not the suggestion.
+  `Entity<T>` and nothing else. Stable `.id(...)` on stateful
+  children is the rule, not the suggestion.
 - **Composability over coverage.** Every component is a `XxxProps`
   builder in the headless layer. Renderers are trait impls registered
   against a global `RendererRegistry`. You can write a custom

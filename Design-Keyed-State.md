@@ -56,32 +56,33 @@ Tuple IDs create a hierarchical structure: every `("settings", …)`
 sits in the `settings` namespace, which makes debug logs and
 focus traversal much easier to follow.
 
-## `id(...)` vs `key(...)`: still aliases
+## `id(...)`: the single identity API
 
-Both forms exist on every headless factory's `*Props`:
+Every headless factory exposes exactly one identity setter:
 
 ```rust
 // In ButtonProps (representative — every headless factory has this shape)
 pub fn id(mut self, id: impl Into<ElementId>) -> Self { ... }
-pub fn key(self, key: impl Into<ElementId>) -> Self { self.id(key) }
 ```
 
-`key(...)` is an **alias** for `id(...)` — semantically emphasizing
-"this is the list item's stable key". They are not separate APIs.
+Use `id(...)` for both general element identity and for list-row
+stable keys. In XML, `<For key={...}>` maps to the same underlying
+`ElementId` machinery — it gives each row a stable identity for
+recycling and state preservation.
 
 **Convention:**
 
 - Use `id(...)` in general — "this element's unique identifier".
-- Use `key(...)` in lists / virtualized views — "this row's stable
-  key for recycling".
+- In lists / virtualized views, pick an `id(...)` value that is stable
+  across reordering (e.g. the item's primary key, not its index).
 
-Either form will compile and behave identically; the convention is
-about readability at the call site.
+Note: an older `.key(...)` alias existed in early versions but was
+removed to avoid confusion with `<For key>`; only `.id(...)` remains.
 
 ## The 55 headless factories
 
-All 55 built-in headless components accept an `ElementId` and expose
-`.id(...)` / `.key(...)`. They are organized by category:
+All 55 built-in headless components accept an `ElementId` via
+`.id(...)`. They are organized by category:
 
 | Category | Factories |
 |---|---|

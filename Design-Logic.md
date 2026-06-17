@@ -22,8 +22,8 @@ Widget either owns the data layer (e.g. `virtual_list` owns a
   styled `Div` from the theme. No work for the caller.
 - **Use virtualization for long scrolling content.** See
   [Design-Virtualization](Design-Virtualization).
-- **Ensure stable identity** (`.id(...)` / `.key(...)`) for stateful
-  elements, especially under virtualization. See
+- **Ensure stable identity** (`.id(...)`) for stateful elements,
+  especially under virtualization. See
   [Design-Keyed-State](Design-Keyed-State).
 - **State goes in `Entity<T>`, not `Arc<Mutex<T>>`.** gpui-ce tracks
   which entities a render closure reads; `cx.notify()` on the entity
@@ -134,8 +134,7 @@ button" vs "headless button" split in the type system. The choice is
   the canonical mental model.
 - [Layout rules](Design-Layout-Rules) — what the headless layer
   doesn't decide.
-- [Keyed state](Design-Keyed-State) — id / key aliases and
-  virtualization.
+- [Keyed state](Design-Keyed-State) — stable ids and virtualization.
 - [Virtualization](Design-Virtualization) — closure-driven headless
   variant.
 - [Accessibility](Design-Accessibility) — the a11y modules.
