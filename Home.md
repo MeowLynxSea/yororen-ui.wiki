@@ -1,92 +1,52 @@
-# Yororen UI Wiki
+# Home
 
-This wiki documents **Yororen UI v0.3.0** — the headless-component,
-swappable-renderer build of the library.
+Yororen UI is a UI component library for [GPUI](https://github.com/zed-industries/zed) (via the [`gpui-ce`](https://crates.io/crates/gpui-ce) crate).
 
-## What is Yororen UI?
+A button is not a visual — it is a focusable, clickable thing with a label and an optional icon. The visual is a plug-in.
 
-A reusable UI Components + Widgets library on top of Zed's
-[`gpui`](https://github.com/zed-industries/zed) (via the
-`gpui-ce` crate). It is opinionated about three things:
+```text
+theme JSON  ─▶  renderer (XxxRenderer)  ─▶  headless (XxxProps)  ─▶  gpui-ce
+```
 
-1. **Headless core** — every component is a `XxxProps` builder in
-   `yororen-ui-core` with no bundled visual. The library decides
-   *what a button is* (focusable, clickable, label + optional icon),
-   not *what it looks like*.
-2. **Swappable renderer** — a separate renderer crate
-   (`yororen-ui-default-renderer` for the modern rounded look,
-   `yororen-ui-brutalism-renderer` for the neo-brutalism look)
-   registers trait impls against the core `RendererRegistry`. The
-   same headless call produces a completely different visual.
-3. **JSON-backed theme** — palettes and design tokens are
-   `serde_json::Value` files, not Rust code. Author a JSON file,
-   hand it to `default_renderer::install_with(cx, theme)`, ship.
+- **Headless** (`yororen-ui-core`) — data, state, a11y. No visual decisions.
+- **Renderer** (`yororen-ui-default-renderer` or `yororen-ui-brutalism-renderer`) — turns props into a styled div. Swap the renderer, change the entire look.
+- **Theme** — a JSON file. The renderer reads paths like `action.primary.bg`; missing paths fall back to renderer defaults.
 
-The full story lives in
-[Architecture: the 3-layer split](Design-Three-Layer-Architecture).
-The mental model in one line: *theme JSON → renderer → headless → gpui-ce*.
+## Get started
 
-## Getting started
-
-- [Quick start](Guide-Quick-Start) — bootstrap a gpui app with
-  `yororen_ui::renderer::install(...)` and render your first button.
-- [Recommended practices](Guide-Recommended-Practices) — the rules
-  the framework was built to enforce.
-- [Composing UI (common patterns)](Guide-Composing-UI) — list rows,
-  toolbar+content, modal forms.
-- [Theming](Guide-Theming) — read theme values, author a custom JSON
-  theme, swap at runtime.
-- [Animation](Guide-Animation), [Notification](Guide-Notification) —
-  the cross-cutting subsystems.
+- [Quick start](Guide-Quick-Start) — bootstrap a GPUI app and render your first component.
+- [Recommended practices](Guide-Recommended-Practices) — the rules every app converges on.
+- [Composing UI](Guide-Composing-UI) — list rows, toolbar + content, modal forms.
+- [Theming](Guide-Theming) — read tokens, write a JSON theme, swap at runtime.
 
 ## Architecture
 
-- [3-layer architecture](Design-Three-Layer-Architecture) — the
-  canonical mental model: headless + renderer + theme JSON.
-- [Design logic](Design-Logic) — components vs widgets, the three
-  render pathways (`.apply(div)` / `.render(cx)` / custom element).
-- [Keyed state](Design-Keyed-State), [Layout rules](Design-Layout-Rules),
-  [Virtualization](Design-Virtualization) — what the headless layer
-  doesn't decide for you.
-- [Accessibility](Design-Accessibility),
-  [Internationalization](Design-Internationalization) — the
-  composable a11y / i18n primitives in `yororen-ui-core`.
+- [3-layer architecture](Design-Three-Layer-Architecture) — the mental model.
+- [Keyed state](Design-Keyed-State) — why `.id(...)` survives re-renders.
+- [Layout rules](Design-Layout-Rules) — what headless factories don't decide.
+- [Virtualization](Design-Virtualization) — `VirtualList` and `VirtualRow`.
+- [Accessibility](Design-Accessibility) — `a11y/*` primitives.
+- [Internationalization](Design-Internationalization) — `cx.t(...)`, RTL, locales.
 
 ## Recipes
 
-Practical end-to-end examples, copy-and-adapt:
-
-- [Settings form (Form + inputs + validation)](Guide-Recipes-Settings-Form)
-- [Search + results list (SearchInput + VirtualList)](Guide-Recipes-VirtualList-Search)
-- [Context menu on a list row (Popover + right-click)](Guide-Recipes-ContextMenu)
-- [Tree row (VirtualRow + ListItem + Disclosure)](Guide-Recipes-ListTreeRow)
-- [Empty state](Guide-Recipes-EmptyState)
+- [Settings form](Guide-Recipes-Settings-Form) — `Form` + inputs + validation.
+- [Search + results](Guide-Recipes-VirtualList-Search) — `SearchInput` + `VirtualList`.
+- [Context menu](Guide-Recipes-ContextMenu) — `Popover` + right-click.
+- [List / tree row](Guide-Recipes-ListTreeRow) — `VirtualRow` + `ListItem`.
+- [Empty state](Guide-Recipes-EmptyState) — `EmptyState`.
 
 ## Demos
 
-Six runnable demos live in `crates/yororen-ui-demos/` (each is a
-workspace member; the root `Cargo.toml` `[workspace] members` list
-is the source of truth for what builds):
-
-- `counter` — minimal counter, the canonical first example.
-- `gallery_demo` — every component in one scrolling window.
-- `inputs_demo` — text inputs, selects, forms, validation.
-- `layers_demo` — the three render pathways side by side.
-- `theme_showcase` — live theme switching across multiple JSON
-  themes.
-- `variant_showcase` — action / status / control variants.
-
-See [Demos](Demos) for what each one demonstrates and how to run it.
+- [Demos](Demos) — 7 runnable apps under `crates/yororen-ui-demos/`.
 
 ## Reference
 
-- [Components](Components) — index of all component pages.
-- [Widgets](Widgets) — index of all widget pages.
-- [Migration](Migration) — breaking-change walkthrough
-  with before/after code.
-- [Changelog](Changelog) — release notes for v0.3.0.
+- [Components](Components) — every headless factory, one entry each.
+- [Widgets](Widgets) — composed multi-component patterns.
+- [Changelog](Changelog).
 
-## Project info
+## Project
 
 - [About](About) — what Yororen UI is and is not.
 - Repository: <https://github.com/MeowLynxSea/yororen-ui>

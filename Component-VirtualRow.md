@@ -1,36 +1,24 @@
 # VirtualRow
 
-A virtualised list: only the rows visible in the scroll viewport (plus a small overdraw) are mounted, no matter how many items the underlying controller reports. Two variants:
+A virtualised list. Only the rows visible in the scroll viewport (plus a small overdraw) are mounted, no matter how many items the controller reports.
+
+Two variants:
 
 - `virtual_list` — variable row heights.
 - `uniform_virtual_list` — fixed row height (cheaper, but every row must be the same height).
 
-## Import
-
 ```rust
-use yororen_ui::headless::virtual_list::virtual_list;
-use yororen_ui::headless::virtual_list::VirtualListController;
-use yororen_ui::headless::virtual_list::uniform_virtual_list;
-use yororen_ui::headless::virtual_list::UniformVirtualListController;
-```
-
-## Minimal example
-
-```rust
-use yororen_ui::headless::virtual_list::{virtual_list, VirtualListController};
 use yororen_ui::headless::label::label;
-use gpui::Entity;
+use yororen_ui::headless::virtual_list::{virtual_list, VirtualListController};
 
-let controller: Entity<VirtualListController> =
-    cx.new(|_| VirtualListController::with_default(10_000));
+let controller = cx.new(|_| VirtualListController::with_default(10_000));
 
-// In render:
 virtual_list("rows", &controller, cx)
-    .row(|ix, _window, _cx| label(format!("item-{ix}"), format!("Item {ix}"), _cx).render(_cx))
+    .row(|ix, _w, cx| label(format!("item-{ix}"), format!("Item {ix}"), cx).render(cx))
     .render(cx)
 
-// Later, to update the count:
-controller.update(cx, |c, _cx| c.reset(20_000));
+// later, to update the count:
+controller.update(cx, |c, _| c.reset(20_000));
 ```
 
 For the fixed-height variant:
@@ -39,32 +27,24 @@ For the fixed-height variant:
 use yororen_ui::headless::virtual_list::{uniform_virtual_list, UniformVirtualListController};
 
 let controller = cx.new(|_| UniformVirtualListController::with_default(1_000));
-
 uniform_virtual_list("rows", controller.read(cx).item_count(), &controller, cx)
-    .row(|ix, _window, _cx| label(format!("row-{ix}"), format!("Row {ix}"), _cx).render(_cx))
+    .row(|ix, _w, cx| label(format!("row-{ix}"), format!("Row {ix}"), cx).render(cx))
     .render(cx)
 ```
 
-## Props (`virtual_list`)
+## Props
 
 | Method | Purpose |
 | --- | --- |
 | `item_count(n)` | Override the count (otherwise read from the controller on each frame). |
-| `alignment(a)` | `ListAlignment::Top` (default) or `Center` / `Bottom`. |
-| `overdraw(px)` | Extra pixels above/below the viewport kept mounted. Default 16px. |
+| `alignment(a)` | `ListAlignment::Top` (default) / `Center` / `Bottom`. `virtual_list` only. |
+| `overdraw(px)` | Extra pixels above/below the viewport kept mounted. Default 16 px. `virtual_list` only. |
 | `sizing(b)` | `ListSizingBehavior` (auto / fixed). |
-| `row(closure)` | **Required.** Row builder: `Fn(usize, &mut Window, &mut App) -> AnyElement`. |
+| `row(closure)` | **Required.** `Fn(usize, &mut Window, &mut App) -> AnyElement`. |
 | `on_visible_range_change(closure)` | `Fn(Range<usize>, &mut Window, &mut App) + 'static + Send + Sync`. |
 
-`uniform_virtual_list` is the same except it has no `alignment` / `overdraw` (every row is the same height).
+The `controller` is owned by the caller — keep it as a field on the parent view. Factories take `(id, controller_ref, _cx)`.
 
-## Notes
+For "load more on scroll", append items in `on_visible_range_change` when the visible range approaches the end (call `controller.append(n)`).
 
-- Factories take `(id, controller_ref, _cx)`. The `controller` reference is held by the renderer.
-- The `controller` is owned by the caller — keep it as a field on the parent view.
-- `.render(cx)` returns `Stateful<Div>`. The render is a no-op if no `.row(...)` is set, so set the row closure before calling `.render`.
-- For a "load more on scroll" pattern, append items in `on_visible_range_change` when the visible range approaches the end (call `controller.append(n)`).
-
-## See also
-
-Tree, ListItem, Spinner (removed in v0.3)
+See also: [ListItem](Component-ListItem), [Tree](Component-Tree), [Widget-VirtualList](Widget-VirtualList).

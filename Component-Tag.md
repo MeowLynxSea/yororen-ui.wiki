@@ -1,29 +1,15 @@
 # Tag
 
-A clickable / closable / selectable chip. Distinct from `Badge` in that Tag carries a click and an optional close button; Badge is purely visual.
-
-## Import
-
-```rust
-use yororen_ui::headless::tag::tag;
-```
-
-## Minimal example
+A selectable / closable chip. Distinct from [Badge](Component-Badge): Tag carries a click and an optional × button; Badge is purely visual.
 
 ```rust
 use yororen_ui::headless::tag::tag;
 
 tag("lang-rust", "rust", cx)
-    .selected(self.filter == "rust")
     .closable(true)
-    .on_click({
+    .on_close({
         let entity = cx.entity();
-        move |_event, _window, cx| {
-            entity.update(cx, |s, _cx| s.filter = "rust".into());
-        }
-    })
-    .on_close(|_window, _cx| {
-        // remove the tag from the parent's set
+        move |_, cx| entity.update(cx, |s, _| s.tags.retain(|t| t != "rust"));
     })
     .render(cx)
 ```
@@ -32,18 +18,12 @@ tag("lang-rust", "rust", cx)
 
 | Method | Purpose |
 | --- | --- |
-| `disabled(v)` | Disable both `on_click` and `on_close`. |
-| `closable(v)` | Show the × close button. |
-| `selected(v)` | Apply the "selected" visual state. |
+| `selected(v)` | Apply the selected visual state. |
+| `closable(v)` | Show the × button. |
 | `on_click(closure)` | `Fn(&ClickEvent, &mut Window, &mut App) + 'static + Send + Sync`. |
-| `on_close(closure)` | `Fn(&mut Window, &mut App) + 'static + Send + Sync`. The × was clicked. |
+| `on_close(closure)` | `Fn(&mut Window, &mut App) + 'static + Send + Sync`. |
+| `disabled(v)` | Disable both `on_click` and `on_close`. |
 
-## Notes
+Label is set at construction. `.render(cx)` returns `Stateful<Div>`.
 
-- Factory takes `(id, label, _cx)`. The label is set at construction; there is no `.label(...)` builder.
-- The two callbacks have different shapes: `on_click` receives the click event, `on_close` does not (the renderer has already decided to fire it).
-- No state entity. `.render(cx)` returns `Stateful<Div>`.
-
-## See also
-
-Badge, Button, ListItem
+See also: [Badge](Component-Badge), [Button](Component-Button).

@@ -1,14 +1,6 @@
 # ButtonGroup
 
-A horizontal or vertical container that visually groups buttons. Each child is a `Stateful<Div>` (typically another `button(...)` element).
-
-## Import
-
-```rust
-use yororen_ui::headless::button_group::button_group;
-```
-
-## Minimal example
+A horizontal or vertical container that visually groups buttons.
 
 ```rust
 use yororen_ui::headless::button::button;
@@ -26,16 +18,12 @@ button_group("align", cx)
 
 | Method | Purpose |
 | --- | --- |
-| `vertical()` | Stack the children top-to-bottom (default: horizontal). |
+| `vertical()` | Stack children top-to-bottom (default: horizontal). |
 | `attached(v)` | Visually merge children into a single segmented control. |
 | `child(stateful)` | Append one rendered child (`Stateful<Div>`). |
 
-## Notes
+Children must be passed in already-rendered form — call `.render(cx)` on each child and pass the result to `.child(...)`.
 
-- Factory takes `(id, _cx)`.
-- Children are passed in already-rendered form (call `.render(cx)` on the child component first and pass the result to `.child(...)`).
-- `.render(cx)` returns `Stateful<Div>`.
+`.render(cx)` returns `Stateful<Div>`.
 
-## See also
-
-Button, IconButton, ToggleButton, SplitButton
+See also: [Button](Component-Button), [ToggleButton](Component-ToggleButton).

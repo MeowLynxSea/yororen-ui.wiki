@@ -1,14 +1,6 @@
 # Slider
 
-A horizontal slider for selecting a value within a range. Mouse drag is wired internally — callers do not need to provide a drag handler.
-
-## Import
-
-```rust
-use yororen_ui::headless::slider::slider;
-```
-
-## Minimal example
+A horizontal slider for selecting a value within a range. Drag is wired internally — no caller drag handler needed.
 
 ```rust
 use yororen_ui::headless::slider::slider;
@@ -19,9 +11,7 @@ slider("volume", cx)
     .step(1.0)
     .on_change({
         let entity = cx.entity();
-        move |new: f32, _window, cx| {
-            entity.update(cx, |s, _cx| s.volume = new);
-        }
+        move |new, _, cx| entity.update(cx, |s, _| s.volume = new);
     })
     .render(cx)
 ```
@@ -30,19 +20,12 @@ slider("volume", cx)
 
 | Method | Purpose |
 | --- | --- |
-| `value(v)` | Current value (clamped to `[min, max]` if outside). |
+| `value(v)` | Current value (clamped to `[min, max]`). |
 | `range(min, max)` | Min and max of the track. |
-| `step(s)` | Step size; the renderer snaps drag movements to multiples of `s`. |
+| `step(s)` | Step size; the renderer snaps drag to multiples of `s`. |
 | `disabled(v)` | Disable the drag handler. |
-| `on_change(closure)` | `Fn(f32, &mut Window, &mut App) + 'static + Send + Sync`. Fired continuously during drag. |
+| `on_change(closure)` | `Fn(f32, &mut Window, &mut App) + 'static + Send + Sync`. Fires continuously during drag. |
 
-## Notes
+Factory takes `(id, _cx)`. `.render(cx)` returns `Stateful<Div>`. No state entity.
 
-- Factory takes `(id, _cx)`.
-- No state entity. The renderer drives the drag and calls `on_change` on each tick.
-- The renderer uses a gpui drag with an empty drag preview so `on_drag_move` continues to fire even when the cursor leaves the track.
-- `.render(cx)` returns `Stateful<Div>`.
-
-## See also
-
-NumberInput, ProgressBar, Switch
+See also: [NumberInput](Component-NumberInput), [ProgressBar](Component-ProgressBar).

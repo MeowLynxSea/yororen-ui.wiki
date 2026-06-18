@@ -1,27 +1,19 @@
 # Form
 
-A composite that owns field values + errors and routes them to a single `on_submit` callback. The body of the form is built by `child(...)` calls passing field components (text inputs, selects, etc.).
-
-## Import
+A composite that gathers values + errors across its child fields and submits them in one `on_submit` callback.
 
 ```rust
 use yororen_ui::headless::form::form;
-```
-
-## Minimal example
-
-```rust
-use yororen_ui::headless::form::form;
-use yororen_ui::headless::text_input::text_input;
 use yororen_ui::headless::label::label;
+use yororen_ui::headless::text_input::text_input;
 
 form("login", cx)
     .value("email", self.email.clone())
     .error("email", self.email_error.clone())
     .on_submit({
         let entity = cx.entity();
-        move |values, _window, cx| {
-            entity.update(cx, |s, _cx| {
+        move |values, _, cx| {
+            entity.update(cx, |s, _| {
                 s.email = values.get("email").cloned().unwrap_or_default();
                 s.submitted = true;
             });
@@ -39,21 +31,14 @@ form("login", cx)
 | --- | --- |
 | `value(field, v)` | Set the current value of `field` (a `SharedString`-able name). |
 | `error(field, e)` | Set the current error message for `field`. |
-| `on_submit(closure)` | `Fn(HashMap<String, String>, &mut Window, &mut App) + 'static + Send + Sync`. Fired when the form is submitted with the merged field values. |
-| `submit(label)` | Add an auto-rendered submit button with the given label. |
-| `submit_button(cx)` | Returns `Option<AnyElement>` — a pre-wired submit button (or `None` if `submit` was not set). |
+| `on_submit(closure)` | `Fn(HashMap<String, String>, &mut Window, &mut App) + 'static + Send + Sync`. Fired when the form submits with the merged field values. |
+| `submit(label)` | Add an auto-rendered submit button with the given label (added to the form's children). |
+| `submit_button(cx)` | Returns `Option<AnyElement>` — a handle to the submit button (for focus control). |
 | `trigger_submit(w, cx)` | Programmatically submit (e.g. from a keyboard shortcut). |
+| `child(el)` | Add a field component (text input, select, label, …) to the body. |
 
-The body is built by `.child(...)` (the standard `Div` chain).
+The parent view owns values + errors (typically as `HashMap<String, String>`). `on_submit` receives a fresh hashmap gathered from the children's state at submit time.
 
-## Notes
+`.render(cx)` returns `Stateful<Div>`. No state entity.
 
-- Factory takes `(id, _cx)`.
-- No state entity — the parent view owns the values + errors (typically as `HashMap<String, String>`).
-- The `on_submit` callback receives a fresh `HashMap<String, String>` with the latest field values (the form gathers them from the children's state at submit time).
-- The `submit(...)` builder adds a button **to the form's children**; you do not need to add it yourself. Use `submit_button(cx)` to get a handle to it (e.g. to control focus).
-- `.render(cx)` returns `Stateful<Div>`.
-
-## See also
-
-TextInput, Form (next-steps), Modal
+See also: [TextInput](Component-TextInput), [Modal](Component-Modal), [FormField](Component-FormField).

@@ -2,64 +2,43 @@
 
 A dialog overlay with a scrim. The caller owns a `Entity<ModalState>` so it can open / close from outside.
 
-## Import
-
 ```rust
 use yororen_ui::headless::modal::{modal, ModalState};
-```
 
-## Minimal example
-
-```rust
-use yororen_ui::headless::modal::{modal, ModalState};
-use yororen_ui::headless::heading::heading;
-use yororen_ui::headless::label::label;
-use gpui::Entity;
-
-let modal_state: Entity<ModalState> = cx.new(|cx| {
-    let mut s = ModalState::new(cx);
+let modal_state = ModalState::new(&mut **cx);
+modal_state.update(cx, |s, _| {
     s.set_dismiss_on_escape(true);
     s.set_dismiss_on_scrim(true);
     s.set_on_close({
         let entity = cx.entity();
-        move |_reason, _window, cx| {
-            entity.update(cx, |s, _cx| s.show_modal = false);
-        }
+        move |_reason, _w, cx| entity.update(cx, |s, _| s.show_modal = false);
     });
-    s
 });
 
-// In render, place the modal at the **scroll-root level** and wrap
-// in `gpui::deferred(...).with_priority(2)` so it paints on top of
-// every other element:
-deferred(modal("confirm", modal_state)
+modal("confirm", modal_state)
     .child(heading("confirm-title", HeadingLevel::H2, "Are you sure?", cx).render(cx))
-    .child(label("confirm-body", "This cannot be undone.", cx).render(cx))
-    .render(cx))
-.with_priority(2)
+    .child(label("confirm-body",  "This cannot be undone.", cx).render(cx))
+    .render(cx)
 ```
 
-## Props (state methods on `&Entity<ModalState>` via `state.update(...)` / `state.read(...)`)
+Wrap the rendered modal in `gpui::deferred(...).with_priority(2)` and place it at the scroll-root level so the scrim covers every other element.
 
-The headless `modal(id, state)` factory takes the id and the state entity. The body of the modal is composed by `.child(...)` / `.children(...)` (the standard `IntoElement` chain). All runtime control flows through methods on the state. The methods shown below are the 6 most common.
+## State methods
 
 | Method | Purpose |
 | --- | --- |
 | `new(app)` | Mint a fresh state. Returns `Entity<Self>`. |
 | `open()` / `close()` / `is_open()` / `is_visible()` | Show or hide. |
-| `set_dismiss_on_escape(v)` | Pressing Escape closes the modal. Default `true`. |
-| `set_dismiss_on_scrim(v)` | Clicking the scrim closes the modal. Default `true`. |
-| `set_initial_focus(h)` | Focus handle to focus when the modal opens (the renderer traps focus inside the dialog). |
-| `set_title(t)` | Optional label, exposed to `aria-modal` etc. |
+| `set_dismiss_on_escape(v)` | Escape closes. Default `true`. |
+| `set_dismiss_on_scrim(v)` | Scrim click closes. Default `true`. |
+| `set_initial_focus(h)` | Focus handle to focus on open. |
+| `set_title(t)` | Optional label surfaced to `aria-modal`. |
 | `set_on_close(f)` | `Fn(ModalCloseReason, &mut Window, &mut App) + 'static + Send + Sync`. |
 
-## Notes
+`ModalCloseReason` is `Escape` / `ScrimClick` / `Programmatic`.
 
-- Factory takes `(id, state: Entity<ModalState>)`. The id must be stable.
-- `.render(cx)` is one-arg and returns `Stateful<Div>`. Children are added via `.child(...)` / `.children(...)` (the standard `IntoElement` chain).
-- **Placement requirement:** render the modal at the **scroll-root level** (not inside a scrollable container) and wrap it in `gpui::deferred(...).with_priority(2)`. The deferred wrapper ensures the modal paints after every other element (so the scrim covers the page), and `with_priority(2)` puts it on the modal layer of the priority ladder. Without the wrap, focus can leak and the scrim can render below the page content.
-- The renderer's animation is `AnimatedVisibility` — the modal slides / fades in/out automatically based on `is_open()`.
+Factory takes `(id, state: Entity<ModalState>)`. `.render(cx)` returns `Stateful<Div>`; body is added via `.child(...)` / `.children(...)`.
 
-## See also
+The animation is `AnimatedVisibility` — the modal slides / fades in and out automatically based on `is_open()`.
 
-Popover, Drawer (planned), Form
+See also: [Popover](Component-Popover), [Form](Component-Form).

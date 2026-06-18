@@ -1,23 +1,12 @@
 # Badge
 
-A small status or count chip. Variant + text + optional icon. Headless — visuals come from the registered `BadgeRenderer`.
-
-## Import
+A small status or count chip.
 
 ```rust
-use yororen_ui::headless::badge::badge;
-```
+use yororen_ui::headless::badge::{badge, BadgeVariant};
 
-## Minimal example
-
-```rust
-use yororen_ui::headless::badge::badge;
-use yororen_ui::headless::badge::BadgeVariant;
-use yororen_ui::renderer::IconSource;
-
-badge("new-badge", "New", cx)
+badge("new", "New", cx)
     .variant(BadgeVariant::Accent)
-    .icon(IconSource::Named("check".into()))
     .render(cx)
 ```
 
@@ -25,16 +14,10 @@ badge("new-badge", "New", cx)
 
 | Method | Purpose |
 | --- | --- |
-| (factory args) | `id: impl Into<ElementId>`, `text: impl Into<String>`, `cx: &mut App`. |
-| `variant(v)` | One of the `BadgeVariant` enum values (e.g. `Accent`, `Neutral`). |
+| `variant(v)` | `BadgeVariant::Accent` / `Neutral` (default). |
+| `icon(source)` | Leading `IconSource`. |
+| `has_custom_bg(v)` | Tells the renderer the caller has overridden the background. |
 
-## Notes
+Text is set at construction; there is no `.text(...)` builder. `.render(cx)` returns `Stateful<Div>`. No state entity.
 
-- The factory takes `(id, text, _cx)` — text is required at construction time, not a builder field.
-- `IconSource` lives in `yororen_ui::renderer` (the renderer crate re-exports it from headless).
-- `.render(cx)` returns `Stateful<Div>`.
-- No state entity. Pure data; the renderer owns the visual styling per variant.
-
-## See also
-
-Tag, Avatar, Icon
+See also: [Tag](Component-Tag), [Avatar](Component-Avatar).

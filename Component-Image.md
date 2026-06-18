@@ -1,21 +1,13 @@
 # Image
 
-A headless image. Source is required at construction time (no `src` builder method).
-
-## Import
-
-```rust
-use yororen_ui::headless::image::image;
-```
-
-## Minimal example
+An image element with optional alt text.
 
 ```rust
 use yororen_ui::headless::image::image;
 use yororen_ui::renderer::ImageSource;
 
-image("hero", ImageSource::Asset("banner.png".into()), cx)
-    .alt("Hero banner")
+image("cover", ImageSource::Asset("covers/1.jpg".into()), cx)
+    .alt("Cover")
     .render(cx)
 ```
 
@@ -23,16 +15,6 @@ image("hero", ImageSource::Asset("banner.png".into()), cx)
 
 | Method | Purpose |
 | --- | --- |
-| `alt(text)` | Alternative text for accessibility. The renderer surfaces it as `aria-label`. |
+| `alt(text)` | Alt text, surfaced as `aria-label`. |
 
-The factory's second argument is the `ImageSource`.
-
-## Notes
-
-- Factory takes `(id, source, _cx)`.
-- `ImageSource` lives in `yororen_ui::renderer` (re-exported from headless). The exact variants depend on the renderer.
-- `.render(cx)` returns `Stateful<Div>`.
-
-## See also
-
-Avatar, Icon
+`.render(cx)` returns `Stateful<Div>`. The exact `ImageSource` variants depend on your renderer.

@@ -1,33 +1,18 @@
 # Divider
 
-A thin visual separator. Horizontal (default) or vertical.
-
-## Import
-
-```rust
-use yororen_ui::headless::divider::divider;
-```
-
-## Minimal example
+A horizontal or vertical line.
 
 ```rust
 use yororen_ui::headless::divider::divider;
 
-divider("section-1-divider", cx).render(cx)
+divider("section", cx).render(cx)              // horizontal (default)
+divider("split", cx).vertical().render(cx)    // vertical
 ```
 
 ## Props
 
 | Method | Purpose |
 | --- | --- |
-| `vertical()` | Render a vertical divider (default is horizontal). |
+| `vertical()` | Render a vertical divider. Default is horizontal. |
 
-## Notes
-
-- Factory takes `(id, _cx)`.
-- `.render(cx)` returns `Div` (not `Stateful<Div>`) — the divider does not need a stateful element id.
-- No props beyond orientation.
-
-## See also
-
-Spacer, Heading, Text
+`.render(cx)` returns `Div` (not `Stateful<Div>`) — the divider does not need a focusable id. Color from `border.divider`, geometry from `tokens.control.divider.*`.

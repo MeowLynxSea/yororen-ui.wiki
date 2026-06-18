@@ -1,20 +1,12 @@
 # Text
 
-A body text run. The simplest typographic component.
-
-## Import
-
-```rust
-use yororen_ui::headless::text::text;
-```
-
-## Minimal example
+A bare text run. Use [Label](Component-Label) when you need muted / strong / truncate semantics.
 
 ```rust
 use yororen_ui::headless::text::text;
 
-text("body", "Hello, world.", cx)
-    .size(px(14.0))
+text("caption", "Last updated 2 minutes ago", cx)
+    .size(px(14.))
     .render(cx)
 ```
 
@@ -24,14 +16,4 @@ text("body", "Hello, world.", cx)
 | --- | --- |
 | `size(px)` | Render size in pixels. |
 
-The factory takes `(id, text, _cx)`. The text content is set at construction.
-
-## Notes
-
-- `text` is also the name of the function and its second argument. The module path is `yororen_ui::headless::text::text` (factory) and `yororen_ui::headless::text::TextProps` (struct).
-- No state entity.
-- `.render(cx)` returns `Stateful<Div>`.
-
-## See also
-
-Label, Heading, EmptyState
+Text is set at construction. `.render(cx)` returns `Stateful<Div>`.

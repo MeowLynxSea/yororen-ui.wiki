@@ -1,23 +1,16 @@
 # EmptyState
 
-A visual block for "no data" / "no results" states: optional icon, title, description.
-
-## Import
+A "no data" / "no results" block: optional icon, title, description, optional action.
 
 ```rust
 use yororen_ui::headless::empty_state::empty_state;
-```
-
-## Minimal example
-
-```rust
-use yororen_ui::headless::empty_state::empty_state;
-use yororen_ui::renderer::IconSource;
+use yororen_ui::headless::icon::IconSource;
 
 empty_state("no-results", cx)
-    .icon(IconSource::Named("search".into()))
+    .icon(IconSource::Named(IconName::Search))
     .title("No matches")
     .description("Try a different keyword.")
+    .action(/* any element, e.g. a button */)
     .render(cx)
 ```
 
@@ -26,15 +19,12 @@ empty_state("no-results", cx)
 | Method | Purpose |
 | --- | --- |
 | `icon(source)` | Optional leading `IconSource`. |
-| `title(text)` | Main heading (e.g. "No results"). |
+| `title(text)` | Main heading. |
 | `description(text)` | Supporting line below the title. |
+| `action(el)` | Optional action element (typically a [Button](Component-Button)). |
 
-## Notes
+All fields are optional — pass only what you have.
 
-- Factory takes `(id, _cx)`.
-- All three fields are optional. Pass only what you have.
-- `.render(cx)` returns `Stateful<Div>`.
+Factory takes `(id, _cx)`. `.render(cx)` returns `Stateful<Div>`.
 
-## See also
-
-Card, Text, Heading
+See also: [Card](Component-Card), [Heading](Component-Heading).

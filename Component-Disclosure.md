@@ -1,14 +1,6 @@
 # Disclosure
 
-A collapsible header. Toggles a panel of children open/closed.
-
-## Import
-
-```rust
-use yororen_ui::headless::disclosure::disclosure;
-```
-
-## Minimal example
+A collapsible header. Toggles a panel of children open / closed.
 
 ```rust
 use yororen_ui::headless::disclosure::disclosure;
@@ -17,11 +9,9 @@ disclosure("advanced", cx)
     .open(self.show_advanced)
     .on_toggle({
         let entity = cx.entity();
-        move |new: bool, _window, cx| {
-            entity.update(cx, |s, _cx| s.show_advanced = new);
-        }
+        move |new, _, cx| entity.update(cx, |s, _| s.show_advanced = new);
     })
-    .child(text("advanced-label", "Advanced", cx).render(cx))
+    .child(/* the body that gets collapsed */)
     .render(cx)
 ```
 
@@ -31,16 +21,9 @@ disclosure("advanced", cx)
 | --- | --- |
 | `open(v)` | Current open/closed state. |
 | `disabled(v)` | Disable the toggle. |
-| `on_toggle(closure)` | `Fn(bool, &mut Window, &mut App) + 'static + Send + Sync`. Fired with the new state. |
+| `on_toggle(closure)` | `Fn(bool, &mut Window, &mut App) + 'static + Send + Sync`. |
+| `child(el)` | The body the renderer collapses/hides based on `open`. |
 
-The `Div` `IntoElement` chain (`.child(...)`, etc.) is the disclosure body — the renderer collapses/hides it based on `open`.
+Factory takes `(id, _cx)`. `.render(cx)` returns `Stateful<Div>`. No state entity — the parent view owns the boolean.
 
-## Notes
-
-- Factory takes `(id, _cx)`.
-- No state entity — the caller owns the boolean.
-- `.render(cx)` returns `Stateful<Div>`.
-
-## See also
-
-Popover, Modal, Form
+See also: [Modal](Component-Modal), [Popover](Component-Popover).

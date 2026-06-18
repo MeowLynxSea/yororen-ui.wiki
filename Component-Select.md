@@ -1,44 +1,28 @@
 # Select
 
-A dropdown trigger that picks exactly one option from a list. Like `combo_box` but the trigger is not editable — it shows the current value (or the placeholder).
-
-The caller owns a `Entity<SelectState>`.
-
-## Import
+A dropdown trigger that picks exactly one option from a list. Trigger is not editable — use [ComboBox](Component-ComboBox) when you need search-as-you-type.
 
 ```rust
-use yororen_ui::headless::select::{select, SelectState, SelectOption};
-```
+use yororen_ui::headless::select::{select, SelectOption, SelectState};
 
-## Minimal example
-
-```rust
-use yororen_ui::headless::select::{select, SelectState, SelectOption};
-use gpui::Entity;
-
-let select_state: Entity<SelectState> = cx.new(|cx| {
-    let mut s = SelectState::new(cx);
+let select_state = SelectState::new(&mut **cx);
+select_state.update(cx, |s, _| {
     s.set_options(vec![
         SelectOption::new("light", "Light"),
-        SelectOption::new("dark", "Dark"),
+        SelectOption::new("dark",  "Dark"),
         SelectOption::new("system", "System"),
     ]);
     s.set_placeholder("Theme…");
     s.set_on_change({
         let entity = cx.entity();
-        move |value: SharedString, _window, cx| {
-            entity.update(cx, |s, _cx| s.theme = value.to_string());
-        }
+        move |value, _, cx| entity.update(cx, |s, _| s.theme = value.to_string());
     });
-    s
 });
 
 select("theme-picker", select_state).render(cx)
 ```
 
-## Props (state methods on `&Entity<SelectState>` via `state.update(...)` / `state.read(...)`)
-
-The headless `select(id, state)` factory takes the id and the state entity. All runtime control flows through methods on the state. The methods shown below are the 6 most common; the full list is in the source.
+## State methods
 
 | Method | Purpose |
 | --- | --- |
@@ -50,17 +34,9 @@ The headless `select(id, state)` factory takes the id and the state entity. All 
 | `set_placeholder(p)` | Hint shown when no value is picked. |
 | `set_on_change(f)` | `Fn(SharedString, &mut Window, &mut App) + 'static + Send + Sync`. |
 | `highlight(i)` / `highlight_next()` / `highlight_prev()` | Move the highlighted option. |
-| `pick(value, w, cx)` | Pick `value` (a `SharedString`). The `value` arg is **mandatory**. |
-| `select_highlighted(w, cx)` | Pick whatever option is currently highlighted. |
+| `pick(value, w, cx)` | Pick `value` (a `SharedString`); closes + fires `on_change`. |
+| `select_highlighted(w, cx)` | Pick the currently highlighted option. |
 
-## Notes
+`.render(cx)` is one-arg and returns `Stateful<Div>`. `set_options(...)` takes `Vec<SelectOption>` (built with `SelectOption::new(value, label)`); disable an option with `.disabled(true)`.
 
-- Factory takes `(id, state: Entity<SelectState>)`.
-- `.render(cx)` is one-arg and returns `Stateful<Div>`.
-- For an editable variant (type to filter), use `ComboBox` instead.
-- `set_options(...)` takes a `Vec<SelectOption>` (built with `SelectOption::new(value, label)`), not `Vec<SharedString>`.
-- To disable an individual option, chain `.disabled(true)` on the `SelectOption` value.
-
-## See also
-
-ComboBox, Listbox, RadioGroup, Form
+See also: [ComboBox](Component-ComboBox), [Listbox](Component-Listbox), [RadioGroup](Component-RadioGroup).

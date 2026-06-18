@@ -1,11 +1,9 @@
 # Yororen UI Wiki
 
+This wiki documents **Yororen UI v0.3.0** — the headless-core, swappable-renderer build.
+
 - [Home](Home)
 - [About](About)
-
-## Migration
-
-- [Migration](Migration) — single-crate → workspace, headless + JSON theme + renderer registry
 
 ## Guides
 
@@ -31,7 +29,6 @@
 ## Architecture
 
 - [3-layer architecture](Design-Three-Layer-Architecture)
-- [Design logic](Design-Logic)
 - [Keyed state](Design-Keyed-State)
 - [Layout rules](Design-Layout-Rules)
 - [Virtualization](Design-Virtualization)
@@ -46,12 +43,11 @@
 
 ## Widgets
 
-- [TitleBar](Widget-TitleBar)
 - [VirtualList](Widget-VirtualList)
 
 ## Components
 
-### Foundation / Primitives
+### Foundation
 
 - [Avatar](Component-Avatar)
 - [Badge](Component-Badge)
@@ -65,26 +61,23 @@
 - [Tag](Component-Tag)
 - [Text](Component-Text)
 
-### Interaction
-
-- [FocusRing](Component-FocusRing)
-- [Tooltip](Component-Tooltip)
-
-### Buttons
+### Action surfaces
 
 - [Button](Component-Button)
 - [ButtonGroup](Component-ButtonGroup)
+- [FocusRing](Component-FocusRing)
 - [IconButton](Component-IconButton)
 - [ShortcutHint](Component-ShortcutHint)
 - [SplitButton](Component-SplitButton)
 - [ToggleButton](Component-ToggleButton)
+- [Tooltip](Component-Tooltip)
 
 ### Inputs
 
 - [Checkbox](Component-Checkbox)
 - [ComboBox](Component-ComboBox)
 - [FilePathInput](Component-FilePathInput)
-- [Form](Component-Form)
+- [Form](Component-Form) / [FormField](Component-FormField)
 - [KeybindingInput](Component-KeybindingInput)
 - [NumberInput](Component-NumberInput)
 - [PasswordInput](Component-PasswordInput)
@@ -97,7 +90,7 @@
 - [TextArea](Component-TextArea)
 - [TextInput](Component-TextInput)
 
-### List / Data
+### List / data
 
 - [Disclosure](Component-Disclosure)
 - [Listbox](Component-Listbox)
@@ -113,7 +106,7 @@
 - [DropdownMenu](Component-DropdownMenu)
 - [Modal](Component-Modal)
 
-### Progress / Status
+### Progress / status
 
 - [ProgressBar](Component-ProgressBar)
 - [Skeleton](Component-Skeleton)

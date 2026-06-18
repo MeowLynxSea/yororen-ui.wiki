@@ -1,28 +1,18 @@
 # Tree
 
-A tree view. Carries the `TreeData` model and the current `expanded` / `selected` ids. Children are `tree_item(...)` rows; the renderer draws the connector lines and indent guides.
-
-## Import
+A tree view. Carries the `TreeData` model and the current `expanded` / `selected` ids.
 
 ```rust
-use yororen_ui::headless::tree::tree;
-use yororen_ui::headless::tree::TreeData;
-use yororen_ui::headless::tree::node_id;
-```
-
-## Minimal example
-
-```rust
-use yororen_ui::headless::tree::{tree, TreeData, node_id};
+use yororen_ui::headless::tree::{node_id, tree, TreeData};
 use yororen_ui::headless::tree_item::tree_item;
 
 let data = {
     let mut d = TreeData::new();
-    let root = node_id("root");
-    let docs = node_id("docs");
+    let root   = node_id("root");
+    let docs   = node_id("docs");
     let readme = node_id("readme");
-    d.add(root.clone(), docs.clone(), "docs");
-    d.add(docs.clone(), readme.clone(), "README.md");
+    d.add(root.clone(),   docs.clone(),   "docs");
+    d.add(docs.clone(),   readme.clone(), "README.md");
     d
 };
 
@@ -30,6 +20,9 @@ tree("files", cx)
     .data(data)
     .expanded(node_id("docs"))
     .selected(node_id("readme"))
+    .child(tree_item("docs-row", node_id("docs"), "docs", cx)
+        .depth(0).has_children(true).expanded(true)
+        .render(cx, window))
     .render(cx)
 ```
 
@@ -38,18 +31,12 @@ tree("files", cx)
 | Method | Purpose |
 | --- | --- |
 | `data(d)` | The `TreeData` model. |
-| `expanded(id)` | The currently expanded node id. Pass an `id` you got from `node_id("…")`. |
+| `expanded(id)` | The currently expanded node id. |
 | `selected(id)` | The currently selected node id. |
+| `child(el)` | A rendered [TreeItem](Component-TreeItem). |
 
-The body of the tree is built by nested `tree_item(...)` calls as children of the rendered `tree`.
+`node_id(s)` interns a `&str` / `String` into a `TreeNodeId` — cheap to call repeatedly.
 
-## Notes
+The parent view owns `expanded` and `selected`. `.render(cx)` returns `Stateful<Div>`. No state entity.
 
-- Factory takes `(id, _cx)`.
-- No state entity — the parent view owns the `expanded` / `selected` ids.
-- `node_id(s)` is a helper that interns a `&str` (or `String`) into a `TreeNodeId`. It is cheap to call repeatedly.
-- `.render(cx)` returns `Stateful<Div>`.
-
-## See also
-
-TreeItem, ListItem, VirtualRow
+See also: [TreeItem](Component-TreeItem), [ListItem](Component-ListItem), [VirtualRow](Component-VirtualRow).

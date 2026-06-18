@@ -151,7 +151,7 @@ Use when implementing or fixing:
 Use when the user asks for a complete working example:
 
 - A copy-from-the-demos recipe (counter / layers / inputs
-  / gallery / theme switch).
+  / gallery / theme switch / XML-DSL pair).
 - A screen layout pattern (settings page, dashboard,
   detail pane).
 - Composing a modal + form, virtualized list, or theme
@@ -194,5 +194,5 @@ Practical approach:
 - Run `cargo metadata --format-version 1` in the app repo.
 - Find the `yororen_ui` package `manifest_path`.
 - Read docs/examples in that checkout (`README.md`, the
-  six demos under `crates/yororen-ui-demos/`, and the
+  demos under `crates/yororen-ui-demos/`, and the
   headless sources under `crates/yororen-ui-core/src/headless/`).
