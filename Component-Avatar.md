@@ -16,7 +16,7 @@ avatar("user-1", cx)
 
 | Method | Purpose |
 | --- | --- |
-| `src(source)` | Image source. |
+| `src(source)` | Image source: an `http(s)://` URL or a filesystem path (relative paths resolve against the process working directory). When set, the image is shown; otherwise initials/name are used. |
 | `initials(s)` | Fallback when no `src`. |
 | `name(s)` | Display name + `aria-label`. |
 | `size(px)` | Diameter. |
