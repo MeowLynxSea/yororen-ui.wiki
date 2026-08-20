@@ -93,6 +93,7 @@ This wiki documents **Yororen UI v0.3.0** — the headless-core, swappable-rende
 ### List / data
 
 - [Disclosure](Component-Disclosure)
+- [GridView](Component-GridView)
 - [Listbox](Component-Listbox)
 - [ListItem](Component-ListItem)
 - [Menu](Component-Menu)

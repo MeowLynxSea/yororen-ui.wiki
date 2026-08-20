@@ -27,9 +27,9 @@ The headless layer is the source of truth. The renderer is swappable. The theme 
 | RTL flip | `rtl` + `i18n::TextDirection` | Locale-driven layout adjustment. |
 | `cx.t("key.path")` | `i18n::Translate` for `App` | Framework + app strings share one resolver. |
 
-## The 55 components
+## The 56 components
 
-The headless layer ships 55 factory functions, each with a marker type in `yororen-ui-core::renderer::markers`. The default renderer and the brutalism renderer each implement all 55 traits.
+The headless layer ships 56 factory functions, each with a marker type in `yororen-ui-core::renderer::markers`. The default renderer and the brutalism renderer each implement all 56 traits.
 
 ```
 Button, ButtonGroup, IconButton, ToggleButton,
@@ -44,7 +44,7 @@ ListItem, TreeItem, KeybindingInput, SplitButton,
 EmptyState, Image, KeybindingDisplay, ShortcutHint,
 Icon, Text, Spacer, Overlay, Menu,
 FormField, RadioGroup, Table, Tree,
-VirtualList, UniformVirtualList
+GridView, VirtualList, UniformVirtualList
 ```
 
 ## Three consumption patterns

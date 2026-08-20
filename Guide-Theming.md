@@ -16,7 +16,7 @@ The two bundled system themes (`system-light.json` / `system-dark.json`) ship in
 yororen_ui::renderer::install(cx, cx.window_appearance());
 ```
 
-One call: picks `system-light.json` or `system-dark.json` by OS appearance, installs the global `Theme`, and registers the 55 default `XxxRenderer` impls.
+One call: picks `system-light.json` or `system-dark.json` by OS appearance, installs the global `Theme`, and registers the 56 default `XxxRenderer` impls.
 
 ## A custom theme
 

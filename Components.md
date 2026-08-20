@@ -25,7 +25,7 @@ button("save", cx).on_click(...).render(cx).child("Save")
 
 ## State ownership
 
-For composites that own interaction state (`Modal`, `Select`, `Popover`, `DropdownMenu`, `Tooltip`, `ComboBox`, `Listbox`, `Menu`, `Tree`, `Table`, `VirtualList`, `Form`), the factory returns a props builder; the actual state entity lives elsewhere and is wired through:
+For composites that own interaction state (`Modal`, `Select`, `Popover`, `DropdownMenu`, `Tooltip`, `ComboBox`, `Listbox`, `GridView`, `Menu`, `Tree`, `Table`, `VirtualList`, `Form`), the factory returns a props builder; the actual state entity lives elsewhere and is wired through:
 
 - **`cx.entity().clone()`** — the canonical way to hand a callback a handle to your own `Entity<MyState>`.
 - **`cx.new(|_| XxxState::new())`** — mint the component's own state entity.
@@ -86,6 +86,7 @@ The component owns interaction state (caret, selection, scroll, animation, open/
 ### List / data
 
 - [Disclosure](Component-Disclosure)
+- [GridView](Component-GridView)
 - [Listbox](Component-Listbox)
 - [ListItem](Component-ListItem)
 - [Menu](Component-Menu)
@@ -116,7 +117,7 @@ This binds the keymap for the seven text inputs against the `UITextInput` contex
 
 ## Marker types
 
-`cx.renderer_arc::<markers::Xxx, dyn XxxRenderer>()` is the lookup key for the per-component renderer. `markers` is re-exported at `yororen_ui::headless::markers`. The 55 markers are defined in `yororen-ui-core::renderer::markers`.
+`cx.renderer_arc::<markers::Xxx, dyn XxxRenderer>()` is the lookup key for the per-component renderer. `markers` is re-exported at `yororen_ui::headless::markers`. The 56 markers are defined in `yororen-ui-core::renderer::markers`.
 
 ## What's not in `yororen-ui-core::headless`
 
