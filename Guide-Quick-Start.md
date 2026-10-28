@@ -26,7 +26,7 @@ fn init(cx: &mut App) {
 
 `renderer::install` does three things in one call: picks `system-light.json` or `system-dark.json` by OS appearance, installs it as the global `Theme`, and registers the 56 default `TokenXxxRenderer` impls against the global `RendererRegistry`.
 
-Swap the renderer with `yororen_ui::brutalism_renderer::install(cx)` (sharp corners, hard shadows) or pass a custom theme with `yororen_ui_default_renderer::install_with(cx, my_theme)`. See [Theming](Guide-Theming).
+Swap the renderer with `yororen_ui::winui_renderer::install(cx, cx.window_appearance())` or pass a custom theme with `yororen_ui_default_renderer::install_with(cx, my_theme)`. See [Theming](Guide-Theming).
 
 ## 3) Text-input keymap
 

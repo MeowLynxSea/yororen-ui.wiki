@@ -5,10 +5,10 @@ Yororen UI is a UI component library built on [GPUI](https://github.com/zed-indu
 | Layer | Crate | Role |
 |---|---|---|
 | Headless | `yororen-ui-core` | data, state machine, a11y, i18n, RTL, animation. No visual decisions. |
-| Renderer | `yororen-ui-default-renderer` (modern) or `yororen-ui-brutalism-renderer` (sharp) | turns props into a styled div. One trait impl per headless component. |
+| Renderer | `yororen-ui-default-renderer` (modern) or `yororen-ui-winui-renderer` (WinUI) | turns props into a styled div. One trait impl per headless component. |
 | Theme | a JSON file | palette + tokens the renderer reads by path. |
 
-The meta-crate [`yororen-ui`](https://crates.io/crates/yororen-ui) re-exports core + the default renderer + 3 bundled locales, so most apps need one dependency. Add the `brutalism` or `xml` feature to opt into the alternative renderer or the XML DSL.
+The meta-crate [`yororen-ui`](https://crates.io/crates/yororen-ui) re-exports core + the default renderer + 3 bundled locales, so most apps need one dependency. Add the `winui` or `xml` feature to opt into the alternative renderer or the XML DSL.
 
 ## Goals
 

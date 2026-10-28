@@ -9,7 +9,7 @@ theme JSON  ─▶  renderer (XxxRenderer)  ─▶  headless (XxxProps)  ─▶ 
 | Layer | Crate | Role |
 |---|---|---|
 | Headless | `yororen-ui-core` | data + state + a11y + i18n. **No visual decisions.** |
-| Renderer | `yororen-ui-default-renderer` *or* `yororen-ui-brutalism-renderer` | turns props into a styled div. One trait impl per component. |
+| Renderer | `yororen-ui-default-renderer` *or* `yororen-ui-winui-renderer` | turns props into a styled div. One trait impl per component. |
 | Theme | a JSON file | palette + design tokens the renderer reads by path. |
 
 The headless layer is the source of truth. The renderer is swappable. The theme is data.
@@ -29,7 +29,7 @@ The headless layer is the source of truth. The renderer is swappable. The theme 
 
 ## The 56 components
 
-The headless layer ships 56 factory functions, each with a marker type in `yororen-ui-core::renderer::markers`. The default renderer and the brutalism renderer each implement all 56 traits.
+The headless layer ships 56 factory functions, each with a marker type in `yororen-ui-core::renderer::markers`. The default renderer and the WinUI renderer each implement all 56 traits.
 
 ```
 Button, ButtonGroup, IconButton, ToggleButton,
@@ -72,10 +72,10 @@ The `layers_demo` puts all three side by side in one window.
 | If you want… | Use |
 |---|---|
 | A custom theme, but the default look | `yororen_ui_default_renderer::install_with(cx, my_theme)` |
-| A completely different visual (sharp corners, hard shadows) | `yororen_ui::brutalism_renderer::install(cx)` (feature-gated) |
+| A completely different visual (WinUI palette, compact controls) | `yororen_ui::winui_renderer::install(cx, appearance)` (feature-gated) |
 | A custom renderer for one component | `cx.register_renderer_arc::<markers::Button, dyn ButtonRenderer>(Arc::new(MyButtonRenderer))` |
 
-Swapping `default_renderer::install` for `brutalism_renderer::install` flips the entire app's look while leaving every headless call untouched. The same `button("save", cx).on_click(...).render(cx)` produces a different button — same state, same a11y, different pixels.
+Swapping `default_renderer::install` for `winui_renderer::install` flips the entire app's look while leaving every headless call untouched. The same `button("save", cx).on_click(...).render(cx)` produces a different button — same state, same a11y, different pixels.
 
 ## Live theme switching
 

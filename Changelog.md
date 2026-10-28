@@ -11,13 +11,13 @@ yororen-ui = "0.3"        # meta-crate — re-exports core + default renderer + 
 
 ### Highlights
 
-- **Workspace split** — `yororen-ui-core` (headless), `yororen-ui-default-renderer` (55 `TokenXxxRenderer` impls), `yororen-ui-brutalism-renderer` (feature-gated, 55 `BrutalXxxRenderer` impls), `yororen-ui` (meta-crate), three locale crates (`en`, `zh-CN`, `ar`), and an XML DSL crate pair (`yororen-ui-xml` + `yororen-ui-xml-macro`).
+- **Workspace split** — `yororen-ui-core` (headless), `yororen-ui-default-renderer` (55 `TokenXxxRenderer` impls), `yororen-ui-winui-renderer` (feature-gated, 55 `WinUIXxxRenderer` impls), `yororen-ui` (meta-crate), three locale crates (`en`, `zh-CN`, `ar`), and an XML DSL crate pair (`yororen-ui-xml` + `yororen-ui-xml-macro`).
 
 - **JSON-backed `Theme`** — `Theme` is a thin wrapper over `serde_json::Value`. No Rust schema. Renderers read paths like `action.primary.bg` and `tokens.control.button.min_height` at render time. Missing paths fall back to renderer defaults.
 
-- **55 component markers** — defined in `yororen-ui-core/src/renderer/markers.rs`. Each marker is the key into the global `RendererRegistry`; the default and brutalism renderers each implement all 55 trait slots.
+- **55 component markers** — defined in `yororen-ui-core/src/renderer/markers.rs`. Each marker is the key into the global `RendererRegistry`; the default and WinUI renderers each implement all 55 trait slots.
 
-- **Two renderers, same headless** — `renderer::install(cx, appearance)` picks the modern rounded look; `brutalism_renderer::install(cx)` picks sharp corners, hard shadows, monospace. Same headless code; different pixels.
+- **Two renderers, same headless** — `renderer::install(cx, appearance)` picks the modern rounded look; `winui_renderer::install(cx, appearance)` picks the WinUI look. Same headless code; different pixels.
 
 - **8 demos** — `counter`, `gallery_demo`, `inputs_demo`, `layers_demo`, `theme_showcase`, `variant_showcase`, plus the XML-DSL pair `gallery_xml` and `showcase_xml`. See [Demos](Demos).
 

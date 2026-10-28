@@ -2,7 +2,7 @@
 
 The theme is a JSON-backed `pub struct Theme(pub serde_json::Value)`. There is no Rust schema — renderers read paths like `action.primary.bg` via `cx.theme().get_color(...)`, and your code can do the same.
 
-The two bundled system themes (`system-light.json` / `system-dark.json`) ship inside `crates/yororen-ui-default-renderer/themes/`. The brutalism renderer ships its own themes in `crates/yororen-ui-brutalism-renderer/themes/`.
+The two bundled system themes (`system-light.json` / `system-dark.json`) ship inside `crates/yororen-ui-default-renderer/themes/`. The WinUI renderer ships its own themes in `crates/yororen-ui-winui-renderer/themes/`.
 
 ## How it works
 
@@ -155,19 +155,19 @@ impl Render for ThemeApp {
 
 The `theme_showcase` demo does exactly this with four themes.
 
-## The brutalism renderer
+## The WinUI renderer
 
-A completely different visual (sharp corners, hard shadows, monospace, high contrast). Swap renderers:
+A completely different visual (WinUI palette, compact controls, accent focus rings). Swap renderers:
 
 ```rust
-use yororen_ui::brutalism_renderer;
+use yororen_ui::winui_renderer;
 
-brutalism_renderer::install(cx);                          // light/dark by appearance
-brutalism_renderer::install_with_default_theme(cx);       // force light
-brutalism_renderer::install_with(cx, my_brutalism_theme); // custom brutalism JSON
+winui_renderer::install(cx, cx.window_appearance());                     // light/dark by appearance
+winui_renderer::install_with(cx, winui_renderer::themes::winui_light()); // force light
+winui_renderer::install_with(cx, my_winui_theme);                        // custom WinUI JSON
 ```
 
-The same `headless::button("save", cx).on_click(...).render(cx)` call works in all three renderers. The visual is what changes.
+The same `headless::button("save", cx).on_click(...).render(cx)` call works in every bundled renderer. The visual is what changes.
 
 ## See also
 

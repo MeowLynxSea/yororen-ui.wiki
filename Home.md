@@ -9,7 +9,7 @@ theme JSON  ─▶  renderer (XxxRenderer)  ─▶  headless (XxxProps)  ─▶ 
 ```
 
 - **Headless** (`yororen-ui-core`) — data, state, a11y. No visual decisions.
-- **Renderer** (`yororen-ui-default-renderer` or `yororen-ui-brutalism-renderer`) — turns props into a styled div. Swap the renderer, change the entire look.
+- **Renderer** (`yororen-ui-default-renderer` or `yororen-ui-winui-renderer`) — turns props into a styled div. Swap the renderer, change the entire look.
 - **Theme** — a JSON file. The renderer reads paths like `action.primary.bg`; missing paths fall back to renderer defaults.
 
 ## Get started

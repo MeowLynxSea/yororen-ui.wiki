@@ -18,7 +18,7 @@ Every UI primitive is split into two crates:
 | You want | Use |
 |---|---|
 | Default rounded look | `headless::button::button(...).render(cx)` after `renderer::install(cx, ...)` |
-| Brutalism look | Same call, after `brutalism_renderer::install(cx)` |
+| WinUI look | Same call, after `winui_renderer::install(cx, appearance)` |
 | Full visual control | `headless::button::button(...).apply(div().bg(...))` |
 | Brand-new animation / look | Implement a custom `XxxRenderer`, register via `cx.register_renderer_arc::<m::Button, dyn ButtonRenderer>(...)` |
 

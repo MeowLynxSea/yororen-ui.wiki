@@ -1,6 +1,6 @@
 # Composing UI
 
-How to combine Yororen UI primitives into common application layouts. Every code sample uses headless factories + `.render(cx)` so the renderer is free to paint the default, brutalism, or your custom way — without code changes in your app.
+How to combine Yororen UI primitives into common application layouts. Every code sample uses headless factories + `.render(cx)` so the renderer is free to paint the default, WinUI, or your custom way — without code changes in your app.
 
 ## 1) Toolbar + content
 
