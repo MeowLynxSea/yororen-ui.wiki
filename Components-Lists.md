@@ -394,7 +394,7 @@ pips_pager("pages", self.pager.clone()).render(cx)
 | `set_max_visible_pips(Option<usize>)` | Elide long page counts |
 | `set_nav_buttons(bool)` | Previous/next chevrons |
 | `next/prev/go_to(page, …)` | Programmatic navigation |
-| `skip_forward/backward(…)` | Jump a whole window |
+| `skip_forward/backward(…)` | Jump one elided window, or a single page when no window is set |
 | `set_on_change(f)` | `Fn(usize, &mut Window, &mut App)` |
 
 The pager owns the current page. Clicking a pip, a chevron, or pressing arrows/Home/End updates it and fires `on_change`.

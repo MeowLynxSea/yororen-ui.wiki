@@ -128,6 +128,7 @@ number_input("quantity")
 | `.value(f64)` | Initial value |
 | `.min(f64)` / `.max(f64)` | Clamp range |
 | `.step(f64)` | Stepper increment |
+| `.disabled(bool)` | Disable the field and both steppers; no value change or callbacks |
 | `.on_change(f)` | `Fn(f64, &mut Window, &mut App)` |
 | `.on_increment(f)` / `.on_decrement(f)` | Stepper callbacks, `Fn(f64, &mut Window, &mut App)` |
 

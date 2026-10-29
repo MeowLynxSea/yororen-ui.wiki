@@ -107,6 +107,12 @@ combo_box("city", self.city.clone()).render(cx, window)
 | `select_highlighted(window, cx)` | Commit the highlighted option |
 | `set_on_change(f)` | `Fn(SharedString, &mut Window, &mut App)` |
 
+With `set_editable(false)` the control is selection-only: the trigger
+text cannot be edited, and the option list is never filtered by the
+selected label. Reopening it always lists every option, so the user can
+switch values without clearing the text. Filtering by the typed text only
+applies while `editable` is `true`.
+
 `combo_box` renders through `.render(cx, window)` because it embeds a text input and registers an IME handler.
 
 ## Listbox
